@@ -2,8 +2,14 @@ import QtQuick
 import Quickshell
 
 ShellRoot {
+    function report(subject, url) {
+        const candidate = Qt.createComponent(url, Component.PreferSynchronous);
+        console.log(candidate.status === Component.Ready ? `${subject}-compiles` : `${subject}-fails ${candidate.errorString()}`);
+    }
+
     Component.onCompleted: {
-        const candidate = Qt.createComponent("CandidateShell.qml", Component.PreferSynchronous);
-        console.log(candidate.status === Component.Ready ? "candidate-compiles" : `candidate-fails ${candidate.errorString()}`);
+        for (const theme of Quickshell.env("CHECKED_THEMES").split(" ").filter(name => name))
+            report(`theme-${theme}`, `modules/kit/themes/${theme}.qml`);
+        report("candidate", "CandidateShell.qml");
     }
 }

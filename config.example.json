@@ -2,6 +2,11 @@
   "theme": "promethee",
   "accent": "#df633a",
   "animations": true,
+  "bar": ["promethee", "crypto"],
+  "modules": {
+    "promethee": { "socket": "", "binary": "" },
+    "crypto": { "binary": "" }
+  },
   "layout": "columns",
   "refreshSeconds": 3,
   "metrics": ["ram", "swap", "cpu", "disk"],

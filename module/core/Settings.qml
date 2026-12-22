@@ -1,0 +1,48 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+Singleton {
+    id: root
+    property bool invalid: false
+    property var values: defaults
+
+    readonly property var defaults: ({
+        theme: "promethee",
+        accent: "",
+        bar: ["promethee", "crypto"],
+        modules: {},
+        animations: true,
+        layout: "columns",
+        refreshSeconds: 3,
+        metrics: ["ram", "swap", "cpu", "disk"],
+        fields: ["used", "total", "free", "percent"],
+        warnings: { ram: 95, swap: 85, disk: 90, cpu: 90 },
+        machines: [{ name: "Local", icon: "desktop_windows" }]
+    })
+
+    function option(module, key) {
+        return values.modules?.[module]?.[key] ?? "";
+    }
+
+    function parse(text) {
+        try {
+            const parsed = JSON.parse(text);
+            const warnings = Object.assign({}, defaults.warnings, parsed.warnings);
+            values = Object.assign({}, defaults, parsed, { warnings });
+            invalid = false;
+        } catch (error) {
+            console.warn("[ii-machines] invalid config:", error);
+            invalid = true;
+        }
+    }
+
+    FileView {
+        path: `${Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"}/ii-machines/config.json`
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: root.parse(text())
+    }
+}
