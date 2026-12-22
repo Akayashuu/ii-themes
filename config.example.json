@@ -1,7 +1,10 @@
 {
+  "theme": "promethee",
+  "accent": "#df633a",
+  "layout": "columns",
   "refreshSeconds": 3,
-  "metrics": ["ram", "swap", "disk", "cpu"],
-  "fields": ["used", "free", "total"],
+  "metrics": ["ram", "swap", "cpu", "disk"],
+  "fields": ["used", "total", "free", "percent"],
   "warnings": { "ram": 95, "swap": 85, "disk": 90, "cpu": 90 },
   "machines": [
     {

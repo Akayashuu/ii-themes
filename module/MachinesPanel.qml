@@ -1,69 +1,67 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
-import Quickshell.Io
+import qs.modules.common
 
-ColumnLayout {
+Rectangle {
     id: root
     property bool active: false
-    property bool configInvalid: false
-    property var columnWidths: ({})
-    property var settings: defaults
-    spacing: 8
+    readonly property bool stacked: MachineSettings.values.layout === "rows"
+    readonly property int cardWidth: 270
+    readonly property int gutter: 16
 
-    readonly property var defaults: ({
-        refreshSeconds: 3,
-        metrics: ["ram", "swap", "disk", "cpu"],
-        fields: ["used", "free", "total"],
-        warnings: { ram: 95, swap: 85, disk: 90, cpu: 90 },
-        machines: [{ name: "Local", icon: "desktop_windows" }]
-    })
+    implicitWidth: content.implicitWidth + gutter * 2
+    implicitHeight: content.implicitHeight + gutter * 2
+    radius: Appearance.rounding.small
+    color: MachineSettings.card
+    border.width: 1
+    border.color: MachineSettings.line
 
-    function applyConfig(text) {
-        try {
-            const parsed = JSON.parse(text);
-            const warnings = Object.assign({}, defaults.warnings, parsed.warnings);
-            columnWidths = {};
-            settings = Object.assign({}, defaults, parsed, { warnings });
-            configInvalid = false;
-        } catch (error) {
-            console.warn("[ii-machines] invalid config:", error);
-            configInvalid = true;
+    ColumnLayout {
+        id: content
+        anchors.centerIn: parent
+        spacing: root.gutter
+
+        MachineLabel {
+            visible: MachineSettings.invalid
+            color: MachineSettings.alert
+            text: "config.json invalide, réglages précédents conservés"
         }
-    }
 
-    function reserveColumn(metric, width) {
-        if (width > (columnWidths[metric] ?? 0))
-            columnWidths = Object.assign({}, columnWidths, { [metric]: width });
-    }
+        GridLayout {
+            flow: root.stacked ? GridLayout.TopToBottom : GridLayout.LeftToRight
+            rows: root.stacked ? -1 : 1
+            columns: root.stacked ? 1 : -1
+            rowSpacing: root.gutter
+            columnSpacing: root.gutter
 
-    FileView {
-        id: configFile
-        path: `${Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"}/ii-machines/config.json`
-        watchChanges: true
-        onFileChanged: reload()
-        onLoaded: root.applyConfig(text())
-    }
+            Repeater {
+                model: MachineSettings.values.machines
+                delegate: GridLayout {
+                    id: slot
+                    required property var modelData
+                    required property int index
+                    Layout.alignment: Qt.AlignTop
+                    Layout.fillHeight: true
+                    columns: root.stacked ? 1 : 2
+                    rowSpacing: root.gutter
+                    columnSpacing: root.gutter
 
-    MachineRow {
-        visible: root.configInvalid
-        warning: true
-        icon: "error"
-        label: "config.json invalide, derniers réglages valides conservés"
-    }
-
-    Repeater {
-        model: root.settings.machines
-        delegate: MachineSection {
-            required property var modelData
-            required property int index
-            Layout.fillWidth: true
-            machine: modelData
-            settings: root.settings
-            active: root.active
-            columnWidths: root.columnWidths
-            separated: index > 0
-            onColumnMeasured: (metric, width) => root.reserveColumn(metric, width)
+                    Rectangle {
+                        visible: slot.index > 0
+                        Layout.fillWidth: root.stacked
+                        Layout.fillHeight: !root.stacked
+                        implicitWidth: 1
+                        implicitHeight: 1
+                        color: MachineSettings.line
+                    }
+                    MachineCard {
+                        Layout.preferredWidth: root.cardWidth
+                        Layout.alignment: Qt.AlignTop
+                        machine: slot.modelData
+                        active: root.active
+                    }
+                }
+            }
         }
     }
 }

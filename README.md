@@ -23,10 +23,13 @@ Affiche la RAM, le swap, le disque et le CPU de plusieurs machines dans le popup
 
 | Clé | Valeurs |
 |---|---|
+| `theme` | `promethee` (carte sombre, DM Sans) ou `shell` (couleurs et police d'ii) |
+| `accent` | couleur de la barre principale, vide pour celle du thème |
+| `layout` | `columns` (machines côte à côte) ou `rows` (empilées) |
 | `refreshSeconds` | intervalle de rafraîchissement |
-| `metrics` | `ram`, `swap`, `disk`, `cpu`, dans l'ordre voulu |
-| `fields` | `used`, `free`, `total`, `percent` |
-| `warnings` | seuil en pourcentage par métrique |
+| `metrics` | `ram`, `swap`, `cpu`, `disk` : la première hors disque est mise en avant, les disques ont leur encart |
+| `fields` | `used`, `free`, `total`, `percent` : le premier est le gros chiffre, les autres le détail |
+| `warnings` | seuil d'alerte en pourcentage par métrique |
 | `machines` | `name`, `icon`, `host` (alias SSH, absent pour la machine locale), `disks` (`"auto"` ou liste de points de montage), `battery` |
 
 `metrics` et `fields` peuvent aussi être définis par machine.
