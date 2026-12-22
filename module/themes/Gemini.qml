@@ -30,6 +30,9 @@ Theme {
         gap: 9
         clearing: 226
         words: ({
+            music: "Harmonies",
+            day: "La journée",
+            tasks: "À faire",
             promethee: "Double focus",
             level: "Magnitude",
             apps: "Constellation du jour",

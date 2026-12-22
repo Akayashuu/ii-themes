@@ -47,6 +47,9 @@ Theme {
         padding: 13
         clearing: 226
         words: ({
+            music: "Chant de baleine",
+            day: "La plongée",
+            tasks: "Au fond du sac",
             promethee: "Deep focus",
             level: "Palier",
             apps: "Banc du jour",

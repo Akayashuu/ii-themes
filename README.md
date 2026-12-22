@@ -1,6 +1,6 @@
 # ii-machines
 
-Un kit de modules et de thèmes pour illogical-impulse (Quickshell) : machines (RAM, swap, disque, CPU), Promethee et crypto. Un thème est un seul fichier et peut redessiner chaque module. Le kit se réinstalle tout seul après chaque mise à jour du shell.
+Un kit de modules et de thèmes pour illogical-impulse (Quickshell) : machines (RAM, swap, disque, CPU), Promethee, crypto, date et musique. Un thème est un seul fichier et peut redessiner chaque module. Le kit se réinstalle tout seul après chaque mise à jour du shell.
 
 ## Installation
 
@@ -13,7 +13,8 @@ Un kit de modules et de thèmes pour illogical-impulse (Quickshell) : machines (
 | Commande | Effet |
 |---|---|
 | `ii-machines edit` | ouvre les réglages du popup, appliqués à la sauvegarde |
-| `ii-machines theme` | liste les thèmes ; `theme city` en choisit un, `theme next` passe au suivant, `theme random` en tire un à chaque ouverture |
+| `ii-machines theme` | liste les thèmes ; `theme city` en choisit un, `theme next` passe au suivant |
+| `ii-machines theme random` | tire un thème au hasard ; `theme random space japan` se limite à une liste, `theme random hour` change toutes les heures |
 | `ii-machines new aurore` | crée le thème `aurore` et affiche le chemin de son fichier |
 | `ii-machines extensions` | ouvre la liste des autres extensions à réinstaller |
 | `ii-machines apply` | réinstalle ce qui manque, sans rien faire si tout est à jour |
@@ -25,7 +26,8 @@ Un kit de modules et de thèmes pour illogical-impulse (Quickshell) : machines (
 
 | Clé | Valeurs |
 |---|---|
-| `theme` | un des thèmes animés ci-dessous, `random` (un thème animé au hasard à chaque ouverture) ou `promethee` (carte sombre standard, DM Sans) |
+| `theme` | un des thèmes animés ci-dessous, `random` (tirage au hasard) ou `promethee` (carte sombre standard, DM Sans) |
+| `random` | réglages du tirage, voir [Mode aléatoire](#mode-aléatoire) |
 | `animations` | `false` fige le pixel art |
 | `accent` | couleur principale, vide pour celle du thème |
 | `bar` | modules affichés dans la barre, dans l'ordre : `promethee`, `crypto` |
@@ -38,6 +40,20 @@ Un kit de modules et de thèmes pour illogical-impulse (Quickshell) : machines (
 | `machines` | `name`, `icon`, `host` (alias SSH, absent pour la machine locale), `disks` (`"auto"` ou liste de points de montage), `battery`, `scene` (nom d'un thème animé, ou `sea` pour celle d'`ascii` : une scène propre à cette machine, dans le rendu standard uniquement) |
 
 `metrics` et `fields` peuvent aussi être définis par machine.
+
+### Mode aléatoire
+
+```json
+"theme": "random",
+"random": { "themes": ["space", "japan", "campfire"], "every": "hour" }
+```
+
+| Clé | Valeurs |
+|---|---|
+| `themes` | les thèmes à tirer, vide pour tous les thèmes animés |
+| `every` | `popup` (nouveau thème à chaque popup), `hour` ou `day` |
+
+La même chose en une commande : `ii-machines theme random space japan campfire hour`. `all` vide la liste. Un nom inconnu est refusé par la commande et ignoré dans le fichier.
 
 ### Thèmes animés
 
@@ -79,6 +95,14 @@ Promethee et crypto ont leur version de chaque thème, et le cours des dernière
 
 ![Promethee et crypto dans six thèmes](docs/modules.webp)
 
+### Date et musique
+
+![La date et la musique dans six thèmes](docs/popups.webp)
+
+Le survol de l'horloge ouvre la date : heure, avancée de la journée, phase de lune, calendrier du mois et tâches d'ii. Celui de la musique montre la pochette, le titre, la position et l'album. Le son façonne le relief en direct si `cava` est installé, sinon chaque titre a son propre relief, fixe.
+
+Les clics de la musique ne changent pas : gauche ouvre le lecteur, milieu met en pause, droit passe au titre suivant.
+
 ## Ajouter un thème
 
 ```sh
@@ -87,7 +111,7 @@ ii-machines apply
 ii-machines theme aurore
 ```
 
-Le fichier créé dans `~/.config/ii-machines/themes` contient déjà un panorama animé, visible dans les trois popups. Il est aussi réinstallé à chaque sauvegarde du dossier. Un thème qui ne compile pas est laissé de côté avec une notification, les autres restent. Pour l'ajouter au dépôt, il suffit de le déplacer dans `module/themes`.
+Le fichier créé dans `~/.config/ii-machines/themes` contient déjà un panorama animé, visible dans les cinq popups. Il est aussi réinstallé à chaque sauvegarde du dossier. Un thème qui ne compile pas est laissé de côté avec une notification, les autres restent. Pour l'ajouter au dépôt, il suffit de le déplacer dans `module/themes`.
 
 Un thème minimal ne donne que ses couleurs :
 
@@ -105,7 +129,7 @@ Les autres teintes (`inset`, `band`, `line`, `track`, `muted`, `neutral`, `faint
 
 ### Dessiner un panorama
 
-L'emplacement `kit.backdrop` suffit à passer les trois popups en plein paysage. Il est dessiné une seule fois derrière toutes les machines, donc tout se calcule à partir de `width`, jamais d'une position fixe.
+L'emplacement `kit.backdrop` suffit à passer les cinq popups en plein paysage. Il est dessiné une seule fois derrière toutes les machines, donc tout se calcule à partir de `width`, jamais d'une position fixe.
 
 ```qml
 import QtQuick
@@ -142,15 +166,16 @@ Theme {
 
 | Élément | Rôle |
 |---|---|
-| `World.surfaceAt(x)` | hauteur du sol à `x` : RAM de chaque machine, progression du niveau ou cours de la crypto |
+| `World.surfaceAt(x)` | hauteur du sol à `x` : RAM de chaque machine, progression du niveau, cours de la crypto, lumière du jour ou son en cours |
 | `World.horizon`, `World.swing` | hauteur moyenne et amplitude du relief |
-| `World.module` | `machines`, `promethee` ou `crypto` |
+| `World.module` | composition à suivre : `machines`, `promethee` ou `crypto`. La date reprend celle de `promethee`, la musique celle de `crypto` |
+| `World.subject` | module réellement affiché, `clock` et `music` compris |
 | `World.stations`, `World.sleepers` | nombre de machines, et lesquelles dorment |
 | `World.travel`, `World.crossing(distance, largeur)` | distance parcourue au rythme du CPU, et position d'un personnage qui traverse tout le panorama |
 | `PixelScene.still`, `PixelScene.cue` | décor fixe, redessiné seulement quand `cue` change : à utiliser pour tout ce qui ne bouge pas |
 | `PixelSprite`, `PixelText` | personnage animé, texte en pixels |
 
-`skin: Skin { ... }` règle les panneaux posés sur le paysage : `plate`, `edge`, `ink`, `dim`, `glow`, `sky`, `skyDim`, `skyShade`, `dusk` (voile d'une machine hors ligne), `border`, `radius`, `gap`, `padding`, `clearing` (hauteur de ciel libre) et `words`, qui renomme les titres `promethee`, `level`, `apps`, `crypto`, `coins` et `portfolio`.
+`skin: Skin { ... }` règle les panneaux posés sur le paysage : `plate`, `edge`, `ink`, `dim`, `glow`, `sky`, `skyDim`, `skyShade`, `dusk` (voile d'une machine hors ligne), `border`, `radius`, `gap`, `padding`, `clearing` (hauteur de ciel libre) et `words`, qui renomme les titres `promethee`, `level`, `apps`, `crypto`, `coins`, `portfolio`, `clock`, `day`, `calendar`, `tasks` et `music`.
 
 ### Redessiner un module
 
@@ -172,7 +197,7 @@ Theme {
 
 | Emplacement | Contenu | Propriétés reçues |
 |---|---|---|
-| `kit.backdrop` | paysage des trois popups | `vitals`, `relief`, `stations`, `sleepers`, `module` |
+| `kit.backdrop` | paysage des cinq popups | `vitals`, `relief`, `stations`, `sleepers`, `module` |
 | `kit.plate` | fond d'un panneau | `place`, `hot`, `title` |
 | `kit.meter` | jauge | `ratio`, `ink` |
 | `machines.popup` | popup ressources entier | aucune |
@@ -185,9 +210,14 @@ Theme {
 | `crypto.badge` | crypto dans la barre, clics déjà gérés | aucune |
 | `crypto.popup` | popup crypto entier | aucune |
 | `crypto.scene` | animation du popup crypto, rendu standard | `vitals` |
+| `clock.popup` | popup de la date entier | aucune |
+| `clock.scene` | animation du popup de la date, rendu standard | `vitals` |
+| `music.popup` | popup de la musique entier | aucune |
+| `music.scene` | animation du popup de la musique, rendu standard | `vitals` |
+| `bar.music` | musique dans la barre, clics déjà gérés | aucune |
 | `bar.clock` | horloge de la barre, horizontale ou verticale | aucune |
 
-`vitals` contient `awake`, `asleep`, `level`, `agitation` et `stormy`. `Style.vertical` indique le sens de la barre. Les données viennent des singletons `Promethee` et `Crypto`, et des services d'ii.
+`vitals` contient `awake`, `asleep`, `level`, `agitation` et `stormy`. `Style.vertical` indique le sens de la barre. Les données viennent des singletons `Promethee`, `Crypto`, `Clock` et `Music`, et des services d'ii.
 
 Exemples : `Matrix.qml` remplace l'horloge, `Claude.qml` remplace le badge Promethee, `Ascii.qml` montre un panorama complet, `Gpt.qml` des popups entièrement redessinés.
 

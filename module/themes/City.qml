@@ -30,6 +30,9 @@ Theme {
         padding: 12
         clearing: 258
         words: ({
+            music: "Autoradio",
+            day: "Le trajet",
+            tasks: "Missions",
             promethee: "Night shift",
             level: "Étage",
             apps: "Enseignes du soir",

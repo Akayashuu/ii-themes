@@ -10,6 +10,9 @@ Singleton {
     id: root
     readonly property bool random: Settings.values.theme === "random"
     readonly property string name: random ? surprise : Settings.values.theme
+    readonly property var lottery: Settings.values.random
+    readonly property bool steady: lottery.every === "hour" || lottery.every === "day"
+    readonly property string drawRules: random ? JSON.stringify(lottery) : ""
     property string surprise: ""
     property int openPopups: 0
     property Theme theme: standard
@@ -42,6 +45,7 @@ Singleton {
         return dmSans.status === FontLoader.Ready ? dmSans.name : Appearance.font.family.main;
     }
 
+    onDrawRulesChanged: refreshSurprise()
     onNameChanged: theme = load(name) ?? standard
     Component.onCompleted: theme = load(name) ?? standard
 
@@ -70,20 +74,45 @@ Singleton {
         return trend === "up" ? positive : trend === "down" ? alert : muted;
     }
 
-    function drawSurprise() {
-        const candidates = [];
+    function candidates() {
+        const wished = lottery.themes.filter(name => load(name) !== null);
+        if (wished.length > 0)
+            return wished;
+        const names = [];
         for (let index = 0; index < files.count; index++) {
             const base = files.get(index, "fileBaseName");
-            candidates.push(base[0].toLowerCase() + base.slice(1));
+            names.push(base[0].toLowerCase() + base.slice(1));
         }
-        const others = candidates.filter(candidate => candidate !== surprise);
-        while (others.length > 0) {
-            const [drawn] = others.splice(Math.floor(Math.random() * others.length), 1);
-            if (load(drawn)?.scene) {
+        return names;
+    }
+
+    function luck() {
+        if (!steady)
+            return Math.random();
+        const stamp = Qt.formatDateTime(new Date(), lottery.every === "day" ? "yyyyMMdd" : "yyyyMMddhh");
+        const wave = Math.sin(Number(stamp) % 99991 * 12.9898) * 43758.5453;
+        return wave - Math.floor(wave);
+    }
+
+    function refreshSurprise() {
+        if (random && openPopups === 0 && files.status === FolderListModel.Ready)
+            drawSurprise();
+    }
+
+    function drawSurprise() {
+        const pool = candidates().filter(name => steady || name !== surprise);
+        const chance = luck();
+        while (pool.length > 0) {
+            const [drawn] = pool.splice(Math.floor(chance * pool.length), 1);
+            if (lottery.themes.includes(drawn) || isAnimated(load(drawn))) {
                 surprise = drawn;
                 return;
             }
         }
+    }
+
+    function isAnimated(candidate) {
+        return candidate !== null && (candidate.scene !== null || candidate.panoramic);
     }
 
     function popupOpened() {
@@ -101,6 +130,12 @@ Singleton {
         id: standard
     }
 
+    SystemClock {
+        enabled: root.random && root.steady
+        precision: SystemClock.Hours
+        onHoursChanged: root.refreshSurprise()
+    }
+
     Timer {
         id: nextSurprise
         interval: 700
@@ -112,10 +147,7 @@ Singleton {
         folder: Qt.resolvedUrl("../themes")
         nameFilters: ["*.qml"]
         showDirs: false
-        onStatusChanged: {
-            if (status === FolderListModel.Ready && root.surprise === "")
-                root.drawSurprise();
-        }
+        onStatusChanged: root.refreshSurprise()
     }
 
     FontLoader {

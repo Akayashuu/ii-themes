@@ -46,6 +46,9 @@ Theme {
         skyDim: "#8fc79d"
         skyShade: "#cc000000"
         words: ({
+            music: "Signal",
+            day: "Cycle",
+            tasks: "Instructions",
             promethee: "Réveille-toi",
             level: "Accès",
             apps: "Processus",

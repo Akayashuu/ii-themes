@@ -48,6 +48,9 @@ Theme {
         skyDim: "#b9ccd8"
         skyShade: "#b3000000"
         words: ({
+            music: "Radio Tux",
+            day: "uptime",
+            tasks: "todo.txt",
             promethee: "focus.service",
             level: "niveau",
             apps: "processus",

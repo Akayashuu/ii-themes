@@ -41,6 +41,9 @@ Theme {
         radius: 4
         clearing: 232
         words: ({
+            music: "Chaîne hi-fi",
+            day: "Lecture",
+            tasks: "À regarder",
             promethee: "▶ Lecture",
             level: "Chapitre",
             apps: "Au programme",

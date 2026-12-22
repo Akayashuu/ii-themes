@@ -20,6 +20,9 @@ Theme {
         padding: 12
         clearing: 226
         words: ({
+            music: "Veillée",
+            day: "La journée",
+            tasks: "Avant de dormir",
             promethee: "Veillée",
             level: "Bûche",
             apps: "Autour du feu",

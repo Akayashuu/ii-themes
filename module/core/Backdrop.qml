@@ -8,7 +8,12 @@ Slot {
     property var sleepers: [vitals.asleep]
     property string module: "machines"
     readonly property var land: shown
+    readonly property string layout: ({ clock: "promethee", music: "crypto" })[module] ?? module
 
     name: "kit.backdrop"
-    given: ({ vitals, relief, stations, sleepers, module })
+    given: ({ vitals, relief, stations, sleepers, module: layout })
+    onShownChanged: {
+        if (shown?.subject !== undefined)
+            shown.subject = Qt.binding(() => root.module);
+    }
 }

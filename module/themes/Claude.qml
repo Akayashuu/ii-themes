@@ -1,8 +1,10 @@
 import QtQuick
 import qs.modules.common
+import qs.modules.kit.clock
 import qs.modules.kit.core
 import qs.modules.kit.crypto
 import qs.modules.kit.machines
+import qs.modules.kit.music
 import qs.modules.kit.promethee
 
 Theme {
@@ -115,6 +117,8 @@ Theme {
         property string status
         property bool resting: false
         property color ink: Style.accent
+        property int figureSize: 27
+        property real inset: 114
         property var poses: []
         property int stride: 420
         width: parent.width
@@ -129,7 +133,7 @@ Theme {
         }
         Column {
             x: 102
-            width: parent.width - 114
+            width: parent.width - inset
             anchors.verticalCenter: parent.verticalCenter
             spacing: 2
             KitLabel {
@@ -137,7 +141,9 @@ Theme {
                 text: name
             }
             KitLabel {
-                font.pixelSize: 27
+                width: parent.width
+                elide: Text.ElideRight
+                font.pixelSize: figureSize
                 font.weight: Font.Bold
                 color: resting ? Style.muted : ink
                 text: figure
@@ -523,6 +529,175 @@ Theme {
                 width: parent.width - 36
                 hint: focus.report.hint
                 action: Promethee.available ? "Tableau →" : ""
+            }
+        }
+    }
+
+    Override {
+        slot: "clock.popup"
+
+        Panorama {
+            id: agenda
+            implicitWidth: 350
+            implicitHeight: transcript.implicitHeight + 16 + 122
+            radius: 10
+            vitals: Clock.vitals
+            module: "clock"
+
+            Column {
+                id: transcript
+                x: 16
+                y: 16
+                width: parent.width - 32
+                spacing: 12
+
+                Welcome {
+                    name: `${Clock.weekday} ${Clock.dayMonth}`
+                    figure: Clock.time
+                    remark: `jour ${Clock.dayOfYear}, semaine ${Clock.week}`
+                    status: `:${Clock.seconds}`
+                    poses: critterFrames.slice(0, 2)
+                }
+                Request {
+                    text: "> on est quel jour ?"
+                }
+                Call {
+                    tool: "Bash"
+                    argument: "cal"
+                    ClockCalendar {
+                        width: parent.width
+                        curve: 4
+                        rowHeight: 17
+                    }
+                }
+                Call {
+                    tool: "Update Todos"
+                    argument: `${Clock.tasks.length}`
+                    light: Clock.tasks.length > 0 ? Style.accent : Style.positive
+                    Repeater {
+                        model: Clock.tasks.length > 0 ? Clock.tasks.slice(0, 5).map(task => `☐ ${task}`) : ["☒ Rien en attente"]
+                        delegate: KitLabel {
+                            required property string modelData
+                            width: parent?.width ?? 0
+                            elide: Text.ElideRight
+                            color: Style.neutral
+                            text: modelData
+                        }
+                    }
+                }
+                Call {
+                    tool: "Bash"
+                    argument: "uptime"
+                    Result {
+                        label: "Journée"
+                        ratio: Clock.dayRatio
+                        value: `allumé ${Clock.uptimeLabel}`
+                    }
+                }
+                Thinking {
+                    beat: agenda.land?.beat ?? 0
+                    verb: "Ticking…"
+                    aside: "(esc to interrupt)"
+                }
+            }
+            Shortcuts {
+                x: 18
+                y: parent.height - 28
+                width: parent.width - 36
+                hint: "? pour les raccourcis"
+                action: `Lune : ${Clock.moon.toLowerCase()}`
+            }
+        }
+    }
+
+    Override {
+        slot: "music.popup"
+
+        Panorama {
+            id: concert
+            readonly property string blocks: " ▁▂▃▄▅▆▇█"
+            implicitWidth: 420
+            implicitHeight: transcript.implicitHeight + 16 + 122
+            radius: 10
+            vitals: Music.vitals
+            module: "music"
+
+            Column {
+                id: transcript
+                x: 16
+                y: 16
+                width: parent.width - 32
+                spacing: 12
+
+                Item {
+                    width: parent.width
+                    height: 100
+                    Welcome {
+                        name: Music.stateLabel
+                        figure: Music.available ? Music.title : "Rien ne joue"
+                        figureSize: 19
+                        remark: Music.artist
+                        inset: 196
+                        resting: !Music.playing
+                        stride: 260
+                        poses: Music.playing ? critterFrames.slice(0, 2) : critterFrames.slice(2)
+                    }
+                    MusicCover {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 16
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 68
+                        height: 68
+                        radius: 6
+                    }
+                }
+                Request {
+                    text: Music.available ? "> c'est quoi ce son ?" : "> mets un peu de musique"
+                }
+                Call {
+                    visible: Music.available
+                    tool: "Play"
+                    argument: Music.source
+                    light: Music.playing ? Style.positive : Style.muted
+                    Result {
+                        visible: Music.timed
+                        label: Music.elapsed
+                        ratio: Music.ratio
+                        value: `reste ${Music.remaining}`
+                    }
+                    KitLabel {
+                        visible: Music.album !== ""
+                        width: parent.width
+                        elide: Text.ElideRight
+                        color: Style.neutral
+                        text: `Album : ${Music.album}`
+                    }
+                }
+                Call {
+                    visible: Music.available
+                    tool: "Listen"
+                    argument: "cava"
+                    light: Music.playing ? Style.positive : Style.muted
+                    KitLabel {
+                        font.pixelSize: 12
+                        lineHeight: 13
+                        lineHeightMode: Text.FixedHeight
+                        color: Music.playing ? Style.accent : Style.muted
+                        text: [8, 0].map(floor => Music.relief.map(level => concert.blocks[Math.max(0, Math.min(8, Math.round(level * 16) - floor))].repeat(2)).join("")).join("\n")
+                    }
+                }
+                Thinking {
+                    beat: concert.land?.beat ?? 0
+                    verb: Music.playing ? "Grooving…" : Music.available ? "En pause…" : "Prêt"
+                    aside: Music.timed ? `(${Music.elapsed} / ${Music.total} · esc to interrupt)` : ""
+                }
+            }
+            Shortcuts {
+                x: 18
+                y: parent.height - 28
+                width: parent.width - 36
+                hint: Music.hint
+                action: "Suivante →"
             }
         }
     }

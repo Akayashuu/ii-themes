@@ -26,6 +26,9 @@ Theme {
         border: 2
         clearing: 146
         words: ({
+            music: "Sonnerie",
+            day: "Batterie",
+            tasks: "Rappels",
             promethee: "Snake II",
             level: "Longueur",
             apps: "Proies du jour",

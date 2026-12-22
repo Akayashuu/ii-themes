@@ -1,7 +1,9 @@
 import QtQuick
+import qs.modules.kit.clock
 import qs.modules.kit.core
 import qs.modules.kit.crypto
 import qs.modules.kit.machines
+import qs.modules.kit.music
 import qs.modules.kit.promethee
 
 Theme {
@@ -455,6 +457,190 @@ Theme {
                 hint: coach.report.hint
                 action: Promethee.available ? "Tableau" : ""
                 idle: Promethee.vitals.asleep
+            }
+        }
+    }
+
+    Override {
+        slot: "clock.popup"
+
+        Panorama {
+            id: planner
+            implicitWidth: 340
+            implicitHeight: talk.implicitHeight + 32 + 78
+            radius: 20
+            vitals: Clock.vitals
+            module: "clock"
+
+            Column {
+                id: talk
+                x: 16
+                y: 16
+                width: parent.width - 32
+                spacing: 13
+
+                Banner {
+                    name: Clock.weekday
+                    model: Clock.dayMonth
+                    status: `Semaine ${Clock.week}`
+                }
+                Question {
+                    text: "Il est quelle heure ?"
+                }
+                Answer {
+                    turn: Number(Clock.seconds) * 6
+                    Statement {
+                        text: Clock.time
+                        remark: `Jour ${Clock.dayOfYear}, la journée est faite à ${Math.round(Clock.dayRatio * 100)} %.`
+                    }
+                    Rectangle {
+                        width: parent.width
+                        height: month.implicitHeight + 24
+                        radius: 14
+                        color: Style.skin.plate
+                        border.width: 1
+                        border.color: Style.skin.edge
+                        ClockCalendar {
+                            id: month
+                            x: 10
+                            y: 12
+                            width: parent.width - 20
+                            curve: 9
+                        }
+                    }
+                }
+                Question {
+                    text: "J'ai quoi à faire ?"
+                }
+                Answer {
+                    KitLabel {
+                        visible: Clock.tasks.length === 0
+                        height: 26
+                        verticalAlignment: Text.AlignVCenter
+                        text: "Rien en attente, profite."
+                    }
+                    Repeater {
+                        model: Clock.tasks.slice(0, 5)
+                        delegate: KitLabel {
+                            required property string modelData
+                            width: parent.width
+                            elide: Text.ElideRight
+                            text: `•  ${modelData}`
+                        }
+                    }
+                }
+            }
+            Composer {
+                hint: `Allumé depuis ${Clock.uptimeLabel}`
+                action: `Lune ${Clock.moon.toLowerCase()}`
+            }
+        }
+    }
+
+    Override {
+        slot: "music.popup"
+
+        Panorama {
+            id: voice
+            implicitWidth: 420
+            implicitHeight: talk.implicitHeight + 32 + 78
+            radius: 20
+            vitals: Music.vitals
+            module: "music"
+
+            Column {
+                id: talk
+                x: 16
+                y: 16
+                width: parent.width - 32
+                spacing: 13
+
+                Banner {
+                    name: "Musique"
+                    model: "mode vocal"
+                    status: Music.stateLabel
+                }
+                Question {
+                    text: Music.available ? "C'est quoi ce morceau ?" : "Mets un peu de musique"
+                }
+                Answer {
+                    idle: !Music.playing
+                    turn: Music.position * 40
+                    Row {
+                        visible: Music.available
+                        width: parent.width
+                        spacing: 14
+                        MusicCover {
+                            id: sleeve
+                            width: 76
+                            height: 76
+                            radius: 14
+                            grain: 1
+                        }
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - sleeve.width - 14
+                            spacing: 4
+                            KitLabel {
+                                width: parent.width
+                                wrapMode: Text.Wrap
+                                maximumLineCount: 2
+                                elide: Text.ElideRight
+                                font.pixelSize: 19
+                                font.weight: Font.DemiBold
+                                text: Music.title
+                            }
+                            KitLabel {
+                                width: parent.width
+                                elide: Text.ElideRight
+                                color: Style.neutral
+                                text: [Music.artist, Music.album].filter(part => part).join(" · ")
+                            }
+                        }
+                    }
+                    KitLabel {
+                        visible: !Music.available
+                        height: 26
+                        verticalAlignment: Text.AlignVCenter
+                        text: "Rien ne joue pour l'instant."
+                    }
+                    Bullet {
+                        visible: Music.timed
+                        label: Music.elapsed
+                        value: Music.total
+                        ratio: Music.ratio
+                    }
+                }
+                Item {
+                    visible: Music.available
+                    width: parent.width
+                    height: 84
+                    Row {
+                        id: waveform
+                        anchors.centerIn: parent
+                        height: 80
+                        spacing: 6
+                        Repeater {
+                            model: 24
+                            delegate: Rectangle {
+                                required property int index
+                                y: (80 - height) / 2
+                                width: 8
+                                height: 8 + 72 * (Music.relief[index] ?? 0)
+                                radius: 4
+                                color: Music.playing ? Style.text : Style.muted
+                                Behavior on height {
+                                    NumberAnimation { duration: 90 }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Composer {
+                hint: Music.hint
+                action: "Suivante"
+                idle: !Music.playing
             }
         }
     }

@@ -7,6 +7,7 @@ Item {
     property int stations: 1
     property var sleepers: []
     property string module: "machines"
+    property string subject: module
     property real horizon: module === "promethee" ? 178 : 147
     property real swing: module === "promethee" ? 48 : 102
     readonly property bool awake: vitals.awake

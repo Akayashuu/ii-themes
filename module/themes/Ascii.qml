@@ -43,6 +43,9 @@ Theme {
         plate: Qt.alpha("#06131f", 0.72)
         edge: Qt.alpha(Style.accent, 0.55)
         words: ({
+            music: "Chant de l'orque",
+            day: "La marée",
+            tasks: "À faire",
             promethee: "Journal de bord",
             level: "Profondeur",
             apps: "Équipage du jour",

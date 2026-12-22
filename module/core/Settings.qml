@@ -12,6 +12,7 @@ Singleton {
 
     readonly property var defaults: ({
         theme: "promethee",
+        random: { themes: [], every: "popup" },
         accent: "",
         bar: ["promethee", "crypto"],
         modules: {},
@@ -32,7 +33,9 @@ Singleton {
         try {
             const parsed = JSON.parse(text);
             const warnings = Object.assign({}, defaults.warnings, parsed.warnings);
-            values = Object.assign({}, defaults, parsed, { warnings });
+            const random = Object.assign({}, defaults.random, parsed.random);
+            random.themes = [].concat(random.themes ?? []).filter(name => typeof name === "string");
+            values = Object.assign({}, defaults, parsed, { warnings, random });
             invalid = false;
         } catch (error) {
             console.warn("[ii-machines] invalid config:", error);

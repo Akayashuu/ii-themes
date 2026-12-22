@@ -9,6 +9,9 @@ LazyLoader {
     property Item hoverTarget
     required property string slot
     required property Component panel
+    signal opened()
+    signal closed()
+
     active: root.hoverTarget !== null && root.hoverTarget.containsMouse
 
     component: PanelWindow {
@@ -22,8 +25,14 @@ LazyLoader {
             return Math.max(0, Math.min(value, room));
         }
 
-        Component.onCompleted: Style.popupOpened()
-        Component.onDestruction: Style.popupClosed()
+        Component.onCompleted: {
+            Style.popupOpened();
+            root.opened();
+        }
+        Component.onDestruction: {
+            Style.popupClosed();
+            root.closed();
+        }
 
         screen: root.hoverTarget?.QsWindow.window?.screen ?? null
         color: "transparent"
@@ -56,8 +65,10 @@ LazyLoader {
         Slot {
             id: content
             readonly property real radius: shown?.radius ?? 0
-            anchors.fill: parent
-            anchors.margins: Appearance.sizes.elevationMargin
+            x: Appearance.sizes.elevationMargin
+            y: Appearance.sizes.elevationMargin
+            width: Math.max(0, popupWindow.width - Appearance.sizes.elevationMargin * 2)
+            height: Math.max(0, popupWindow.height - Appearance.sizes.elevationMargin * 2)
             name: root.slot
             fallback: root.panel
         }

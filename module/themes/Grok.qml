@@ -45,6 +45,9 @@ Theme {
         skyDim: "#b8b8b8"
         skyShade: "#cc000000"
         words: ({
+            music: "Fréquence",
+            day: "Rotation",
+            tasks: "Objectifs",
             promethee: "Horizon",
             level: "Orbite",
             apps: "Matière absorbée",

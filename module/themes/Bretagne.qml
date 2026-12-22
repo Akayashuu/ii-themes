@@ -18,6 +18,9 @@ Theme {
         padding: 14
         clearing: 222
         words: ({
+            music: "Fest-noz",
+            day: "La marée",
+            tasks: "À quai",
             promethee: "Kentoc'h mervel",
             level: "Vent force",
             apps: "Équipage du jour",

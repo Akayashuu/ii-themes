@@ -38,7 +38,7 @@ Row {
     Segment {
         color: Style.muted
         opacity: 0.6
-        text: "·".repeat(root.cells - root.filled)
+        text: "·".repeat(Math.max(0, root.cells - root.filled))
     }
     Segment {
         color: Style.muted

@@ -1,5 +1,6 @@
 {
   "theme": "promethee",
+  "random": { "themes": [], "every": "popup" },
   "accent": "#df633a",
   "animations": true,
   "bar": ["promethee", "crypto"],

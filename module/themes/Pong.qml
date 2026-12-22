@@ -19,6 +19,9 @@ Theme {
         skyShade: Qt.alpha("#0a0a0a", 0.9)
         border: 3
         words: ({
+            music: "Bip bop",
+            day: "Manche",
+            tasks: "Balles en jeu",
             promethee: "Échange",
             level: "Set",
             apps: "Tableau des scores",

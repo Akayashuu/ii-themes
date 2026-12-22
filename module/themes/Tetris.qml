@@ -30,6 +30,9 @@ Theme {
         skyShade: Qt.alpha("#000000", 0.8)
         border: 3
         words: ({
+            music: "Korobeiniki",
+            day: "La partie",
+            tasks: "Pièces à poser",
             promethee: "Tetris",
             level: "Level",
             apps: "Lignes du jour",

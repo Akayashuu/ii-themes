@@ -160,6 +160,9 @@ Theme {
         padding: 15
         clearing: 238
         words: ({
+            music: "Nyan nyan",
+            day: "L'arc-en-ciel",
+            tasks: "À faire",
             promethee: "Course au loin",
             level: "Vitesse",
             apps: "Parfums du jour",

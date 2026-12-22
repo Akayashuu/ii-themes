@@ -276,6 +276,40 @@ uninstall() {
     restore_upstream "$shell_dir"
 }
 
+describe_draw() {
+    local config=$1
+    jq -r '(.random.themes // []) as $themes
+        | "  tirage : " + (if ($themes | length) > 0 then ($themes | join(", ")) else "tous les thèmes animés" end)
+        + ({ hour: ", un par heure", day: ", un par jour" }[.random.every // "popup"] // ", un par ouverture")' "$config"
+}
+
+choose_draw() {
+    local config=$1 word every='' reset=false updated known drawn=()
+    shift
+    known=$(themes | grep -vx random)
+    for word in "$@"; do
+        case $word in
+            popup | hour | day) every=$word ;;
+            all) reset=true ;;
+            *)
+                if ! grep -qx -- "$word" <<<"$known"; then
+                    echo "Thème inconnu : $word (${known//$'\n'/ })" >&2
+                    return 2
+                fi
+                drawn+=("$word")
+                ;;
+        esac
+    done
+    updated=$(jq --arg every "$every" --argjson reset "$reset" '
+        .theme = "random"
+        | .random = { themes: (.random.themes // []), every: (.random.every // "popup") }
+        | if $every != "" then .random.every = $every else . end
+        | if $reset or ($ARGS.positional | length) > 0 then .random.themes = $ARGS.positional else . end
+    ' "$config" --args "${drawn[@]}")
+    printf '%s\n' "$updated" >"$config"
+    describe_draw "$config"
+}
+
 choose_theme() {
     local config=$settings_dir/config.json wanted=${1:-} current candidate updated themes
     mapfile -t themes < <(themes)
@@ -284,6 +318,11 @@ choose_theme() {
         for candidate in "${themes[@]}"; do
             [[ $candidate == "$current" ]] && echo "* $candidate" || echo "  $candidate"
         done
+        [[ $current != random ]] || describe_draw "$config"
+        return
+    fi
+    if [[ $wanted == random ]]; then
+        choose_draw "$config" "${@:2}"
         return
     fi
     if [[ $wanted == next ]]; then
@@ -319,9 +358,9 @@ new_theme() {
 
 case ${1:-} in
     install | apply | uninstall) "$1" ;;
-    theme) choose_theme "${2:-}" ;;
+    theme) choose_theme "${@:2}" ;;
     new) new_theme "${2:-}" ;;
     edit) "${EDITOR:-nano}" "$settings_dir/config.json" ;;
     extensions) "${EDITOR:-nano}" "$settings_dir/extensions" ;;
-    *) echo "Usage : ii-machines install | apply | uninstall | theme [nom | next | random] | new nom | edit | extensions" >&2; exit 2 ;;
+    *) echo "Usage : ii-machines install | apply | uninstall | theme [nom | next | random [noms… | all] [popup | hour | day]] | new nom | edit | extensions" >&2; exit 2 ;;
 esac

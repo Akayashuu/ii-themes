@@ -95,6 +95,9 @@ Theme {
         gap: 11
         clearing: 238
         words: ({
+            music: "Chants de Noël",
+            day: "La tournée",
+            tasks: "Liste au Père Noël",
             promethee: "Atelier du Nord",
             level: "Lutin niveau",
             apps: "Cadeaux du jour",

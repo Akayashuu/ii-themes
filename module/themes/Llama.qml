@@ -60,6 +60,9 @@ Theme {
         padding: 12
         clearing: 232
         words: ({
+            music: "Flûte de pan",
+            day: "L'ascension",
+            tasks: "Dans la sacoche",
             promethee: "Carnet de trek",
             level: "Altitude",
             apps: "Compagnons de cordée",

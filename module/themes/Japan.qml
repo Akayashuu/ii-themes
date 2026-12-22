@@ -88,6 +88,9 @@ Theme {
         padding: 14
         clearing: 234
         words: ({
+            music: "Karaoké",
+            day: "La journée",
+            tasks: "À faire",
             promethee: "Atelier zen",
             level: "Dan",
             apps: "Estampes du jour",

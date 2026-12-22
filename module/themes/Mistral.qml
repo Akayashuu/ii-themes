@@ -70,6 +70,9 @@ Theme {
         padding: 13
         clearing: 238
         words: ({
+            music: "Mistral gagnant",
+            day: "Le vent tourne",
+            tasks: "À faire",
             promethee: "Vent dans le dos",
             level: "Force du vent",
             apps: "Rafales du jour",

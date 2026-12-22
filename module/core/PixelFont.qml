@@ -15,23 +15,40 @@ Singleton {
         "♥": [14, 31, 62, 31, 14],
         "▶": [127, 62, 28, 8, 0],
         "★": [36, 60, 31, 60, 36],
-        "■": [62, 62, 62, 62, 62]
+        "■": [62, 62, 62, 62, 62],
+        "°": [2, 5, 2],
+        "·": [8],
+        "•": [28, 28, 28],
+        "×": [20, 8, 20]
+    })
+    readonly property var marks: ({
+        "\u0300": [0, 1, 2, 0, 0],
+        "\u0301": [0, 0, 2, 1, 0],
+        "\u0302": [0, 2, 1, 2, 0],
+        "\u0303": [0, 2, 1, 2, 1],
+        "\u0308": [0, 1, 0, 1, 0],
+        "\u0327": [0, 0, 128, 64, 0]
     })
     readonly property var cache: ({})
 
-    function columnsOf(character) {
-        if (cache[character])
-            return cache[character];
+    function columnsOf(cluster) {
+        if (cache[cluster])
+            return cache[cluster];
+        const character = cluster[0];
         const slot = character.charCodeAt(0) - 32;
         let columns = extras[character];
         if (!columns && slot >= 0 && slot * 10 < sheet.length)
             columns = [0, 1, 2, 3, 4].map(index => parseInt(sheet.slice(slot * 10 + index * 2, slot * 10 + index * 2 + 2), 16));
         columns = columns ?? [0, 0, 0, 0, 0];
+        if (cluster.length > 1 && /[a-zC]/.test(character)) {
+            const crown = [...cluster.slice(1)].map(mark => marks[mark] ?? [0, 0, 0, 0, 0]);
+            columns = columns.map((bits, index) => crown.reduce((sum, mark) => sum | mark[index], character === "i" ? bits & 126 : bits));
+        }
         if (character === " ")
             columns = [0, 0, 0];
         else if (!/\d/.test(character))
             columns = trim(columns);
-        cache[character] = columns;
+        cache[cluster] = columns;
         return columns;
     }
 
@@ -40,11 +57,19 @@ Singleton {
         return inked.length ? columns.slice(inked[0], inked[inked.length - 1] + 1) : columns;
     }
 
+    function plain(text) {
+        return text.normalize("NFD").replace(/…/g, "...").replace(/[\u2010-\u2015\u2212]/g, "-").replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, "\"")
+            .replace(/œ/g, "oe").replace(/[\u200b-\u200d\ufe0f]/g, "").replace(/\s+/g, " ");
+    }
+
+    function covers(text) {
+        return Array.from(plain(text)).every(character => character >= " " && character <= "z" || extras[character] || character >= "\u0300" && character <= "\u036f");
+    }
+
     function layout(text) {
-        const plain = text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/…/g, "...").replace(/\s/g, " ");
         const columns = [];
-        for (const character of plain)
-            columns.push(...columnsOf(character), 0);
+        for (const cluster of plain(text).match(/.[\u0300-\u036f]*/gu) ?? [])
+            columns.push(...columnsOf(cluster), 0);
         columns.pop();
         return columns;
     }

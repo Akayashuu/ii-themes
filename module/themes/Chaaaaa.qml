@@ -41,6 +41,9 @@ Theme {
         radius: 16
         gap: 12
         words: ({
+            music: "Ronron",
+            day: "Ma journée",
+            tasks: "À faire (ou pas)",
             promethee: "Chaaaaa",
             level: "Ronronnement",
             apps: "Chattos du jour",

@@ -131,6 +131,9 @@ Theme {
         gap: 9
         clearing: 246
         words: ({
+            music: "Ondes",
+            day: "Orbite",
+            tasks: "Check-list",
             promethee: "Journal de bord",
             level: "Grade",
             apps: "Cargaison du jour",

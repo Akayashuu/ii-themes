@@ -47,6 +47,9 @@ Theme {
         border: 3
         clearing: 232
         words: ({
+            music: "Jukebox",
+            day: "Vague",
+            tasks: "Missions",
             promethee: "1UP Focus",
             level: "Vague",
             apps: "Envahisseurs du jour",

@@ -31,6 +31,9 @@ Theme {
         padding: 12
         clearing: 238
         words: ({
+            music: "Chanson",
+            day: "La journée",
+            tasks: "Au programme",
             promethee: "Au boulot",
             level: "Étage",
             apps: "Brigade du jour",
