@@ -1,0 +1,10 @@
+[Unit]
+Description=Install extensions into illogical-impulse
+After=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=@SOURCE@/ii-machines apply
+
+[Install]
+WantedBy=graphical-session.target

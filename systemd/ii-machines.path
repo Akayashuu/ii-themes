@@ -1,0 +1,8 @@
+[Unit]
+Description=Reinstall illogical-impulse extensions after an upgrade
+
+[Path]
+PathChanged=%h/.config/quickshell/ii/modules/ii/bar
+
+[Install]
+WantedBy=default.target
