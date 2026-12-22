@@ -1,15 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.modules.kit.core
-import qs.services
 
 KitBox {
     id: root
-
-    function toneOf(label) {
-        const change = Crypto.numeric(label);
-        return Style.trendColor(change > 0 ? "up" : change < 0 ? "down" : "flat");
-    }
 
     RowLayout {
         Layout.fillWidth: true
@@ -18,10 +12,10 @@ KitBox {
             Layout.fillWidth: true
             caps: true
             font.pixelSize: 10
-            text: Translation.tr("Watched")
+            text: "Suivies"
         }
         CryptoCells {
-            labels: ["1 h", "24 h", "7 d"]
+            labels: ["1 h", "24 h", "7 j"]
         }
     }
 
@@ -64,7 +58,7 @@ KitBox {
             CryptoCells {
                 readonly property var changes: [row.modelData.change_1h, row.modelData.change_24h, row.modelData.change_7d]
                 labels: changes
-                tones: changes.map(root.toneOf)
+                tones: changes.map(label => Crypto.toneOf(label))
             }
         }
     }

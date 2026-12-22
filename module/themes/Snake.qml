@@ -1,10 +1,573 @@
 import QtQuick
 import qs.modules.kit.core
+import qs.modules.kit.crypto
+import qs.modules.kit.machines
 
 Theme {
+    id: theme
     card: "#0d1208"
     accent: "#a4d13f"
     text: "#e9f2d8"
+
+    readonly property color glass: "#a9bf4c"
+    readonly property color pen: "#1f2b10"
+    readonly property color pencil: "#3b4a20"
+    readonly property color ember: "#bccf74"
+
+    skin: Skin {
+        plate: "#b4c95c"
+        edge: theme.pen
+        ink: theme.pen
+        dim: theme.pencil
+        glow: theme.pen
+        sky: theme.pen
+        skyDim: theme.pencil
+        skyShade: "transparent"
+        border: 2
+        clearing: 146
+        words: ({
+            promethee: "Snake II",
+            level: "Longueur",
+            apps: "Proies du jour",
+            crypto: "Serpent 24 h",
+            coins: "Pommes suivies",
+            portfolio: "Garde-manger"
+        })
+    }
+
+    component Blocks: Row {
+        id: blocks
+        required property real ratio
+        property color ink: theme.pen
+        readonly property int count: Math.max(1, Math.floor((width + 2) / 10))
+        height: 8
+        spacing: 2
+
+        Repeater {
+            model: blocks.count
+            delegate: Rectangle {
+                required property int index
+                width: 8
+                height: 8
+                color: index + 0.5 < blocks.ratio * blocks.count || index === 0 && blocks.ratio > 0 ? blocks.ink : Qt.alpha(blocks.ink, 0.13)
+            }
+        }
+    }
+
+    Override {
+        slot: "kit.meter"
+
+        Blocks {}
+    }
+
+    Override {
+        slot: "kit.plate"
+
+        Rectangle {
+            id: pane
+            required property int place
+            required property bool hot
+            required property string title
+            color: Style.skin.plate
+            border.width: hot ? 4 : 2
+            border.color: Style.skin.edge
+
+            Repeater {
+                model: 4
+                delegate: Rectangle {
+                    required property int index
+                    x: index % 2 ? pane.width - 2 : 0
+                    y: index > 1 ? pane.height - 2 : 0
+                    width: 2
+                    height: 2
+                    color: theme.glass
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "kit.backdrop"
+
+        World {
+            id: board
+            readonly property bool charting: module === "crypto"
+            readonly property bool dark: asleep && module === "machines"
+            readonly property color pen: dark ? theme.ember : theme.pen
+            readonly property int cell: module === "machines" ? 12 : 10
+            readonly property int across: Math.max(8, Math.floor(width / cell))
+            readonly property int down: Math.max(8, Math.floor(height / cell))
+            readonly property real pitch: height / down
+            readonly property var route: charting ? followPrice() : circleScreens()
+            readonly property int body: charting ? route.length : Math.max(4, Math.round(vitals.level * (route.length - 12)))
+            readonly property int crawled: Math.floor(travel * 0.7)
+            readonly property int head: charting ? route.length - 1 : asleep ? body : crawled % route.length
+            readonly property int meal: (Math.floor(crawled / 23) * 23 + 26) % route.length
+            readonly property int swallowed: Math.floor(crawled * 1.5) % (body + 18)
+
+            function walk(spots, column, row) {
+                const last = spots[spots.length - 1];
+                let [x, y] = [last.x, last.y];
+                while (x !== column || y !== row) {
+                    if (x !== column)
+                        x += Math.sign(column - x);
+                    else
+                        y += Math.sign(row - y);
+                    spots.push({ x, y });
+                }
+            }
+
+            function circleScreens() {
+                const spots = [{ x: 0, y: 0 }];
+                for (let station = 1; station < stations; station++) {
+                    const wall = Math.round(station * across / stations);
+                    walk(spots, wall - 1, 0);
+                    walk(spots, wall - 1, down - 4);
+                    walk(spots, wall, down - 4);
+                    walk(spots, wall, 0);
+                }
+                walk(spots, across - 1, 0);
+                walk(spots, across - 1, down - 1);
+                walk(spots, 0, down - 1);
+                walk(spots, 0, 1);
+                return spots;
+            }
+
+            function followPrice() {
+                const spots = [{ x: 1, y: rowAt(1) }];
+                for (let column = 2; column < across - 4; column++)
+                    walk(spots, column, rowAt(column));
+                return spots;
+            }
+
+            function rowAt(column) {
+                return Math.round(surfaceAt((column + 0.5) * cell) / pitch);
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                color: board.dark ? "#39421f" : theme.glass
+            }
+            PixelScene {
+                anchors.fill: parent
+                still: true
+                pixelSize: 1
+                vitals: board.vitals
+                cue: `${board.outline}:${board.dark}`
+                onDrawn: context => {
+                    const ink = Qt.alpha(board.pen, board.dark ? 0.05 : 0.045);
+                    for (let row = 0; row < board.down; row++) {
+                        for (let column = 0; column < board.across; column++)
+                            paintBlock(context, column * board.cell + 1, row * board.pitch + 1, board.cell - 2, board.cell - 2, ink);
+                    }
+                }
+            }
+
+            Repeater {
+                model: board.route
+                delegate: Rectangle {
+                    required property var modelData
+                    required property int index
+                    readonly property int behind: board.wrap(board.head - index, board.route.length)
+                    readonly property bool alive: behind < board.body
+                    readonly property bool full: alive && behind > 0 && behind === board.swallowed && !board.asleep
+                    readonly property int inset: full ? 0 : 1
+                    visible: alive
+                    x: modelData.x * board.cell + inset
+                    y: Math.round(modelData.y * board.pitch) + inset
+                    width: board.cell - inset * 2
+                    height: width
+                    color: board.pen
+
+                    Rectangle {
+                        visible: parent.behind === 0
+                        anchors.centerIn: parent
+                        width: 4
+                        height: 4
+                        color: board.dark ? "#39421f" : theme.glass
+                    }
+                }
+            }
+
+            Item {
+                readonly property var spot: (board.charting ? { x: board.across - 3, y: board.route[board.head]?.y ?? 0 } : board.route[board.meal]) ?? { x: 0, y: 0 }
+                visible: !board.asleep && board.beat % 10 < 8 && (board.charting || board.wrap(board.head - board.meal, board.route.length) >= board.body)
+                x: spot.x * board.cell
+                y: Math.round(spot.y * board.pitch)
+
+                PixelSprite {
+                    x: 1
+                    pixelSize: 2
+                    color: theme.pen
+                    frames: [["..#.", ".##.", "####", "####", ".##."]]
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "crypto.popup"
+
+        Panorama {
+            id: market
+            readonly property var headline: Crypto.splitPrice(Crypto.price)
+            readonly property int inner: width - 48
+
+            implicitWidth: 420
+            implicitHeight: shelf.y + shelf.implicitHeight + 22
+            vitals: Crypto.vitals
+            module: "crypto"
+            relief: Crypto.series.length > 1 ? Crypto.series.map(value => 0.05 + 0.8 * value) : [Crypto.vitals.level]
+
+            function sign(label) {
+                const change = Crypto.numeric(label);
+                return change > 0 ? "▲" : change < 0 ? "▼" : "=";
+            }
+
+            PixelText {
+                x: 24
+                y: 14
+                color: theme.pen
+                text: Crypto.active?.name ?? Crypto.symbol
+            }
+            PixelText {
+                anchors.right: parent.right
+                anchors.rightMargin: 24
+                y: 14
+                color: theme.pencil
+                text: Crypto.stale ? "Hors ligne" : Style.skin.word("crypto", "")
+            }
+            Rectangle {
+                x: 24
+                y: 34
+                width: market.inner
+                height: 2
+                color: theme.pen
+            }
+            Row {
+                x: 24
+                y: 46
+                spacing: 8
+                visible: !Crypto.loading
+
+                PixelText {
+                    pixelSize: 5
+                    color: theme.pen
+                    text: market.headline.value
+                }
+                PixelText {
+                    y: 24
+                    color: theme.pen
+                    text: market.headline.unit
+                }
+            }
+            Rectangle {
+                anchors.right: parent.right
+                anchors.rightMargin: 24
+                y: 48
+                visible: !Crypto.loading
+                width: move.width + 14
+                height: 32
+                color: theme.pen
+
+                PixelText {
+                    id: move
+                    x: 7
+                    y: 6
+                    pixelSize: 3
+                    color: theme.glass
+                    text: Crypto.percent.replace("\u2212", "-")
+                }
+            }
+
+            Column {
+                id: shelf
+                x: 24
+                y: 222
+                width: market.inner
+                spacing: 7
+
+                Repeater {
+                    model: Crypto.alerts
+                    delegate: Rectangle {
+                        id: warning
+                        required property var modelData
+                        width: shelf.width
+                        height: 24
+                        color: theme.pen
+
+                        KitLabel {
+                            x: 8
+                            width: parent.width - 16
+                            anchors.verticalCenter: parent.verticalCenter
+                            elide: Text.ElideRight
+                            font.pixelSize: 12
+                            font.weight: Font.Bold
+                            color: theme.glass
+                            text: `! ${warning.modelData.title}`
+                        }
+                    }
+                }
+                Item {
+                    visible: Crypto.coins.length > 0
+                    width: parent.width
+                    height: 18
+
+                    KitLabel {
+                        font.pixelSize: 11
+                        font.weight: Font.Bold
+                        color: theme.pen
+                        text: Style.skin.word("coins", "")
+                    }
+                    CryptoCells {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 6
+                        labels: ["1 h", "24 h", "7 j"]
+                        tones: labels.map(() => theme.pencil)
+                    }
+                    Rectangle {
+                        y: 17
+                        width: parent.width
+                        height: 2
+                        color: theme.pen
+                    }
+                }
+                Repeater {
+                    model: Crypto.coins
+                    delegate: Rectangle {
+                        id: row
+                        required property var modelData
+                        readonly property color ink: modelData.active ? theme.glass : theme.pen
+                        width: shelf.width
+                        height: 24
+                        color: modelData.active ? theme.pen : "transparent"
+
+                        KitLabel {
+                            x: 6
+                            anchors.verticalCenter: parent.verticalCenter
+                            font.weight: Font.Bold
+                            color: row.ink
+                            text: `${market.sign(row.modelData.change_24h)} ${row.modelData.symbol}`
+                        }
+                        CryptoSparkline {
+                            x: 68
+                            y: 3
+                            width: 56
+                            height: 18
+                            series: row.modelData.series
+                            stroke: row.ink
+                            stepped: true
+                        }
+                        KitLabel {
+                            anchors.right: changes.left
+                            anchors.verticalCenter: parent.verticalCenter
+                            font.weight: Font.Bold
+                            color: row.ink
+                            text: row.modelData.price
+                        }
+                        CryptoCells {
+                            id: changes
+                            anchors.right: parent.right
+                            anchors.rightMargin: 6
+                            anchors.verticalCenter: parent.verticalCenter
+                            labels: [row.modelData.change_1h, row.modelData.change_24h, row.modelData.change_7d]
+                            tones: labels.map(() => row.ink)
+                        }
+                    }
+                }
+                Item {
+                    id: larder
+                    readonly property var holdings: Crypto.portfolio
+                    visible: holdings !== null
+                    width: parent.width
+                    height: stock.implicitHeight
+
+                    Column {
+                        id: stock
+                        width: parent.width
+                        spacing: 6
+
+                        Rectangle {
+                            width: parent.width
+                            height: 2
+                            color: theme.pen
+                        }
+                        Item {
+                            width: parent.width
+                            height: 18
+
+                            PixelText {
+                                color: theme.pen
+                                text: larder.holdings?.total ?? ""
+                            }
+                            KitLabel {
+                                anchors.right: parent.right
+                                font.pixelSize: 12
+                                color: theme.pen
+                                text: `${larder.holdings?.change_24h ?? ""} ${larder.holdings?.change_24h_pct ?? ""}`
+                            }
+                        }
+                        Repeater {
+                            model: larder.holdings?.positions ?? []
+                            delegate: Item {
+                                id: holding
+                                required property var modelData
+                                width: stock.width
+                                height: 17
+
+                                KitLabel {
+                                    font.weight: Font.Bold
+                                    color: theme.pen
+                                    text: holding.modelData.symbol
+                                }
+                                Blocks {
+                                    x: 46
+                                    y: 5
+                                    width: parent.width - 206
+                                    ratio: holding.modelData.share ?? 0
+                                }
+                                KitLabel {
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: 78
+                                    font.pixelSize: 12
+                                    color: theme.pencil
+                                    text: holding.modelData.quantity
+                                }
+                                KitLabel {
+                                    anchors.right: parent.right
+                                    font.pixelSize: 12
+                                    color: theme.pen
+                                    text: holding.modelData.value
+                                }
+                            }
+                        }
+                    }
+                }
+                Rectangle {
+                    width: parent.width
+                    height: 2
+                    color: theme.pen
+                }
+                Item {
+                    width: parent.width
+                    height: 16
+
+                    KitLabel {
+                        font.pixelSize: 11
+                        color: theme.pencil
+                        text: "Molette : suivante"
+                    }
+                    KitLabel {
+                        anchors.right: parent.right
+                        font.pixelSize: 11
+                        font.weight: Font.Bold
+                        color: theme.pen
+                        text: "Clic droit : graphique →"
+                    }
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "machines.popup"
+
+        MachineStage {
+            radius: 10
+
+            MachineWorld {
+                id: nokia
+                implicitHeight: 408
+                readonly property color pen: asleep ? theme.ember : theme.pen
+
+                Column {
+                    x: 27
+                    y: 27
+                    width: parent.width - 54
+                    spacing: 9
+
+                    Item {
+                        width: parent.width
+                        height: 18
+
+                        PixelText {
+                            color: nokia.pen
+                            text: nokia.machine.name
+                        }
+                        PixelText {
+                            anchors.right: parent.right
+                            color: nokia.pen
+                            text: nokia.asleep ? "game over" : nokia.machine.status
+                        }
+                    }
+                    Rectangle {
+                        width: parent.width
+                        height: 2
+                        color: nokia.pen
+                    }
+                    Item {
+                        width: parent.width
+                        height: 66
+
+                        PixelText {
+                            id: score
+                            pixelSize: 6
+                            color: nokia.stormy && nokia.beat % 10 < 5 ? Qt.alpha(nokia.pen, 0.35) : nokia.pen
+                            text: nokia.lead.headline.value
+                        }
+                        KitLabel {
+                            x: score.width + 9
+                            y: 28
+                            font.weight: Font.Bold
+                            color: nokia.pen
+                            text: nokia.lead.headline.unit
+                        }
+                        KitLabel {
+                            y: 49
+                            color: nokia.pen
+                            text: nokia.lead.caption ?? ""
+                        }
+                    }
+                    Repeater {
+                        id: lines
+                        model: [...nokia.others, ...nokia.disks]
+                        delegate: Item {
+                            id: line
+                            required property var modelData
+                            width: parent.width
+                            height: Math.max(28, Math.min(56, 238 / lines.count - 9))
+
+                            KitLabel {
+                                font.weight: Font.Bold
+                                color: nokia.pen
+                                text: line.modelData.label
+                            }
+                            Rectangle {
+                                visible: line.modelData.warning
+                                anchors.fill: summary
+                                anchors.leftMargin: -6
+                                anchors.rightMargin: -2
+                                color: nokia.pen
+                            }
+                            KitLabel {
+                                id: summary
+                                anchors.right: parent.right
+                                font.weight: Font.Bold
+                                color: line.modelData.warning ? theme.glass : nokia.pen
+                                text: `${line.modelData.warning ? "! " : ""}${line.modelData.summary}`
+                            }
+                            Blocks {
+                                y: 20
+                                width: parent.width
+                                ratio: line.modelData.ratio
+                                ink: nokia.pen
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     scene: PixelScene {
         property real crawled: 150

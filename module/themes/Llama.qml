@@ -1,7 +1,9 @@
 import QtQuick
 import qs.modules.kit.core
+import qs.modules.kit.machines
 
 Theme {
+    id: theme
     card: "#10141f"
     accent: "#6fa8ff"
     text: "#e8ecf5"
@@ -36,6 +38,337 @@ Theme {
             "..#.#..#.#..."
         ]
     ]
+
+    readonly property int soil: 126
+    readonly property var condorFrames: [
+        ["##.......##", ".###...###.", "...##w##...", ".....#....."],
+        ["...........", "..##...##..", ".####w####.", "##...#...##"]
+    ]
+
+    function summitOf(level) {
+        return Math.round((206 - level * 126) / 3) * 3;
+    }
+
+    skin: Skin {
+        plate: "#4a2e20"
+        edge: "#8a5a34"
+        ink: "#fbeedd"
+        dim: "#d9b896"
+        glow: "#ffd75e"
+        skyDim: "#c9d3ec"
+        skyShade: Qt.alpha("#0a1020", 0.8)
+        padding: 12
+        clearing: 232
+        words: ({
+            promethee: "Carnet de trek",
+            level: "Altitude",
+            apps: "Compagnons de cordée",
+            crypto: "Dénivelé 24 h",
+            coins: "Sommets en vue",
+            portfolio: "Sacoche du lama"
+        })
+    }
+
+    Override {
+        slot: "kit.plate"
+
+        Rectangle {
+            id: plank
+            required property int place
+            required property bool hot
+            required property string title
+            color: Style.skin.plate
+            border.width: 3
+            border.color: hot ? Style.alert : Style.skin.edge
+
+            PixelScene {
+                anchors.fill: parent
+                anchors.margins: 3
+                still: true
+                vitals: ({ awake: true, asleep: false, stormy: false, level: 0, agitation: 0 })
+                onDrawn: context => {
+                    for (let y = 6; y < rows; y += 7) {
+                        for (let x = 0; x < columns; x += 9)
+                            paintPixels(context, x + Math.floor(scatter(x + y + plank.place) * 4), y, 7, "#3d2519");
+                    }
+                    [[1, 1], [columns - 2, 1], [1, rows - 2], [columns - 2, rows - 2]].forEach(([x, y]) => paintPixels(context, x, y, 1, "#d9a066"));
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "kit.meter"
+
+        Canvas {
+            id: weaving
+            required property real ratio
+            required property color ink
+            readonly property var look: [ratio, ink, width]
+            antialiasing: false
+            onLookChanged: requestPaint()
+            onPaint: {
+                const context = getContext("2d");
+                const knots = Math.floor(width / 3);
+                const woven = Math.max(ratio > 0 ? 1 : 0, Math.round(ratio * knots));
+                context.reset();
+                for (let column = 0; column < knots; column++) {
+                    const thread = [0, 1, 2, 1][column % 4];
+                    for (let row = 0; row < 3; row++) {
+                        const bright = thread === 1 ? row === 1 : thread === 2 ? row !== 1 : false;
+                        context.fillStyle = column >= woven ? Qt.alpha(ink, bright ? 0.28 : 0.14) : bright ? Qt.lighter(ink, 1.5) : thread === 0 ? Qt.darker(ink, 1.35) : ink;
+                        context.fillRect(column * 3, row * 3, 3, 3);
+                    }
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "kit.backdrop"
+
+        World {
+            id: andes
+            readonly property bool charted: relief.length > stations
+            readonly property int trail: snap(module === "machines" ? height - theme.soil : Style.skin.clearing + (module === "crypto" ? 14 : 0) - 6)
+            readonly property var peaks: module === "promethee" ? [width * 0.76, width * 0.24] : Array.from({ length: stations }, (unused, index) => (index + 0.5) * width / stations)
+            horizon: module === "machines" ? theme.summitOf(0.5) : module === "crypto" ? 150 : 158
+            swing: module === "machines" ? theme.summitOf(0) - theme.summitOf(1) : module === "crypto" ? 96 : 30
+
+            function crestAt(x) {
+                if (charted)
+                    return surfaceAt(x);
+                return Math.min(...peaks.map((peak, index) => surfaceAt(peak) + (module === "promethee" ? index * 21 : 0) + Math.abs(x - peak) * 0.85));
+            }
+
+            PixelScene {
+                anchors.fill: parent
+                still: true
+                vitals: andes.vitals
+                cue: `${andes.outline}:${andes.trail}`
+                onDrawn: context => {
+                    const base = andes.trail / 3;
+                    const dusk = [0.05, 0.14, 0.26].map(strength => blend(Style.card, tint, strength)).concat([blend(Style.card, faded("#ff9a8a"), 0.4), blend(Style.card, faded("#ffc48a"), 0.62)]);
+                    for (let y = 0; y < base; y++) {
+                        for (let x = 0; x < columns; x += 2)
+                            paintPixels(context, x, y, 2, dusk[Math.min(4, Math.floor(y / base * 4.4 + dither(x >> 1, y)))]);
+                    }
+                    paintStars(context, Math.round(columns / 4), 21, base * 0.4);
+                    const moon = andes.module === "machines" ? Qt.point(Math.round(columns * (andes.stations > 1 ? 1 / andes.stations : 0.2)), 24) : Qt.point(Math.round(columns * 0.56), 34);
+                    paintDisc(context, moon.x, moon.y, 8, faded("#ffe9c4"));
+                    paintDisc(context, moon.x - 3, moon.y - 2, 1, faded("#f0cfa0"));
+                    paintDisc(context, moon.x + 3, moon.y + 3, 2, faded("#f0cfa0"));
+
+                    const paintRange = (crestOf, rock, snow, thickness) => {
+                        const crests = Array.from({ length: columns + 2 }, (unused, x) => Math.min(base - 3, Math.round(crestOf(x))));
+                        for (let x = 0; x < columns; x++) {
+                            const lit = crests[x + 2] <= crests[x];
+                            const capped = Math.round(thickness + 2 * Math.sin(x * 0.9) + 2 * scatter(x));
+                            for (let y = crests[x]; y < base; y++) {
+                                const cap = y - crests[x] < capped;
+                                const facet = Math.sin((y - crests[x]) * 0.35 + x * (lit ? 0.5 : -0.5)) > 0.55;
+                                paintPixels(context, x, y, 1, cap ? (lit ? snow : blend(snow, "#6f86b8", 0.4)) : blend(rock, facet ? "#ffffff" : "#000000", facet ? 0.07 : lit ? 0 : 0.2));
+                            }
+                        }
+                    };
+                    const jagged = (x, period, seed) => Math.abs(wrap(x + seed, period) - period / 2) / (period / 2);
+                    const distant = andes.charted ? Math.min(base - 24, 30) : base - 38;
+                    paintRange(x => distant + 14 - 9 * jagged(x, 46, 11) - 6 * jagged(x, 29, 4) + scatter(x >> 1), blend(Style.card, tint, 0.36), blend(Style.card, faded("#ffd9d0"), 0.6), 3);
+                    paintRange(x => andes.crestAt(x * 3) / 3 + 1.6 * scatter(x >> 1), blend(Style.card, tint, 0.55), faded("#f4f7ff"), andes.charted ? 4 : 9);
+
+                    const hill = x => base - 9 - Math.round(4 * Math.sin(x * 0.055 + 2) + 2 * Math.sin(x * 0.13));
+                    for (let x = 0; x < columns; x++)
+                        paintBlock(context, x, hill(x), 1, base - hill(x), faded(scatter(x) < 0.25 ? "#35714f" : "#2c6247"));
+                    for (let x = 0; x < columns; x++) {
+                        const turf = Math.round(base - 2 - Math.sin(x * 0.07));
+                        paintBlock(context, x, turf, 1, base + 2 - turf, faded(scatter(x) < 0.3 ? "#63b05c" : "#4f8f4a"));
+                        if (scatter(x + 3) < 0.12)
+                            paintPixels(context, x, turf - 1, 1, faded(scatter(x + 5) < 0.5 ? "#ffd75e" : "#ff8fb0"));
+                    }
+                    const seam = Math.ceil(theme.soil / 9);
+                    for (let y = base + 2; y < rows; y++) {
+                        const dirt = faded(["#5c3f2e", "#4b3327", "#3b2822"][Math.min(2, Math.floor((y - base) / seam))]);
+                        paintPixels(context, 0, y, columns, dirt);
+                        for (let speck = 0; speck < columns / 18; speck++)
+                            paintPixels(context, Math.floor(scatter(y * 7 + speck) * columns), y, 1 + speck % 2, blend(dirt, "#ffffff", 0.1));
+                    }
+                }
+            }
+
+            Repeater {
+                model: Math.ceil(andes.width / 210)
+                delegate: PixelSprite {
+                    required property int index
+                    pixelSize: 3
+                    opacity: 0.32
+                    color: "#ffffff"
+                    frames: [index % 2 ? ["....#####......", "..#########....", "###############"] : ["......####.........", "..##########.......", "###################", "...###########....."]]
+                    x: andes.snap(andes.crossing(andes.travel * (0.3 + index * 0.12) + index * 260, 60))
+                    y: 57 + index * 27 % 54
+                }
+            }
+
+            PixelSprite {
+                readonly property real flight: andes.travel * 2.2
+                visible: andes.awake
+                pixelSize: 3
+                interval: 420
+                frames: theme.condorFrames
+                color: "#141826"
+                inks: ({ "w": "#f4f7ff" })
+                x: andes.snap(andes.crossing(flight, 180))
+                y: andes.snap(66 + 15 * Math.sin(flight * 0.02))
+            }
+
+            Repeater {
+                model: 3
+                delegate: PixelSprite {
+                    required property int index
+                    pixelSize: 3
+                    x: andes.asleep ? andes.snap(andes.width / 2 - 66 + index * 48) : andes.snap(andes.crossing(andes.travel * 2.6 + (2 - index) * 57, 210))
+                    y: andes.trail - 36
+                    interval: 380 - 220 * andes.vitals.agitation
+                    frames: andes.asleep ? theme.llamaFrames.slice(0, 1) : theme.llamaFrames
+                    color: andes.asleep ? "#8c8f98" : ["#f1e4cf", "#c98f5e", "#fff8ec"][index]
+                    inks: ({ "e": "#1b1410", "b": andes.asleep ? "#6d707a" : ["#e2476f", "#3fa9c9", "#8f5bd6"][index], "o": "#ffd75e" })
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "machines.popup"
+
+        MachineStage {
+            radius: 14
+
+            MachineWorld {
+                id: trek
+                implicitHeight: 396
+                readonly property int trail: height - theme.soil
+                readonly property int summit: theme.summitOf(vitals.level)
+
+                PixelText {
+                    x: 15
+                    y: 15
+                    text: trek.machine.name
+                }
+                PixelText {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 15
+                    y: 15
+                    color: Style.neutral
+                    text: trek.asleep ? "bivouac" : trek.machine.status
+                }
+
+                Rectangle {
+                    x: 156
+                    y: trek.summit - 36
+                    width: 3
+                    height: 42
+                    color: "#e8ecf5"
+                    Rectangle {
+                        x: 3
+                        width: altitude.implicitWidth + 18
+                        height: 27
+                        color: trek.stormy ? Style.alert : trek.asleep ? Style.muted : "#e2476f"
+                        PixelText {
+                            id: altitude
+                            x: 9
+                            y: 7
+                            color: "#ffffff"
+                            text: trek.amount(trek.lead)
+                        }
+                    }
+                }
+                KitLabel {
+                    x: 178
+                    y: trek.summit - 6
+                    font.pixelSize: 11
+                    text: trek.asleep ? "" : trek.lead.caption.replace("de RAM ", "")
+                }
+
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: trek.trail - 78
+                    spacing: 96
+                    Repeater {
+                        model: trek.others.slice(0, 2)
+                        delegate: Item {
+                            id: post
+                            required property var modelData
+                            width: 96
+                            height: 72
+                            Rectangle {
+                                x: 45
+                                y: 30
+                                width: 6
+                                height: 42
+                                color: "#5e3a20"
+                            }
+                            Rectangle {
+                                width: parent.width
+                                height: 36
+                                color: "#8a5a34"
+                                border.width: 3
+                                border.color: "#5e3a20"
+                                Column {
+                                    anchors.centerIn: parent
+                                    KitLabel {
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        font.pixelSize: 10
+                                        color: "#f3dcc0"
+                                        text: post.modelData.label
+                                    }
+                                    KitLabel {
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        font.pixelSize: 10
+                                        font.weight: Font.Bold
+                                        color: post.modelData.warning ? "#ffb3ba" : "#ffffff"
+                                        text: post.modelData.summary.replace(" GB", "")
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Repeater {
+                    model: trek.disks.slice(0, 3)
+                    delegate: Item {
+                        id: stratum
+                        required property var modelData
+                        required property int index
+                        readonly property real share: theme.soil / Math.max(1, Math.min(3, trek.disks.length))
+                        y: trek.trail + index * share
+                        width: trek.width
+                        height: share
+                        Meter {
+                            x: 15
+                            y: parent.height / 2 + 8
+                            width: parent.width - 30
+                            ratio: stratum.modelData.ratio
+                            ink: trek.asleep ? Style.muted : trek.tone(stratum.modelData, ["#ffc93e", "#4fc4ac", "#a27cf5"][stratum.index % 3])
+                        }
+                        KitLabel {
+                            x: 15
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.verticalCenterOffset: -4
+                            font.weight: Font.Bold
+                            text: stratum.modelData.label
+                        }
+                        KitLabel {
+                            anchors.right: parent.right
+                            anchors.rightMargin: 15
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.verticalCenterOffset: -4
+                            color: trek.tone(stratum.modelData, "#f3dcc0")
+                            text: stratum.modelData.summary
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     scene: PixelScene {
         property real walked: 0

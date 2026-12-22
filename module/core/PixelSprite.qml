@@ -6,6 +6,8 @@ Canvas {
     property color color: Style.text
     property color highlight: Style.accent
     property int pixelSize: 2
+    property var inks: ({})
+    property bool mirrored: false
     property int interval: 420
     property int step: 0
     readonly property var rows: frames[step % frames.length] ?? []
@@ -18,15 +20,17 @@ Canvas {
     onRowsChanged: requestPaint()
     onColorChanged: requestPaint()
     onHighlightChanged: requestPaint()
+    onInksChanged: requestPaint()
+    onMirroredChanged: requestPaint()
     onVisibleChanged: requestPaint()
 
     onPaint: {
         const context = getContext("2d");
         context.reset();
-        const inks = { "#": color, "o": highlight };
+        const palette = Object.assign({ "#": color, "o": highlight }, inks);
         rows.forEach((row, y) => {
             for (let x = 0; x < row.length; x++) {
-                const ink = inks[row[x]];
+                const ink = palette[row[mirrored ? row.length - 1 - x : x]];
                 if (!ink)
                     continue;
                 context.fillStyle = ink;

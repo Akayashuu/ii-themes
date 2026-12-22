@@ -7,6 +7,7 @@ import Quickshell.Io
 Singleton {
     id: root
     property bool invalid: false
+    property bool ready: false
     property var values: defaults
 
     readonly property var defaults: ({
@@ -43,6 +44,10 @@ Singleton {
         path: `${Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"}/ii-machines/config.json`
         watchChanges: true
         onFileChanged: reload()
-        onLoaded: root.parse(text())
+        onLoaded: {
+            root.parse(text());
+            root.ready = true;
+        }
+        onLoadFailed: root.ready = true
     }
 }

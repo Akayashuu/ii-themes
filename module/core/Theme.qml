@@ -2,8 +2,10 @@ import QtQuick
 
 QtObject {
     property Component scene: null
-    readonly property bool pixelated: scene !== null
+    property bool pixelated: scene !== null
     default property list<Override> overrides
+    property Skin skin: Skin {}
+    readonly property bool panoramic: component("kit.backdrop") !== null
 
     property color card: "#262626"
     property color accent: "#df633a"

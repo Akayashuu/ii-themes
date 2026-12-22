@@ -1,10 +1,255 @@
 import QtQuick
 import qs.modules.kit.core
+import qs.modules.kit.machines
 
 Theme {
+    id: theme
     card: "#0a0a0a"
     accent: "#f0f0f0"
     text: "#f0f0f0"
+
+    skin: Skin {
+        plate: "#0a0a0a"
+        edge: theme.text
+        ink: theme.text
+        dim: "#a4a4a4"
+        glow: "#ffffff"
+        sky: "#ffffff"
+        skyDim: "#a4a4a4"
+        skyShade: Qt.alpha("#0a0a0a", 0.9)
+        border: 3
+        words: ({
+            promethee: "Échange",
+            level: "Set",
+            apps: "Tableau des scores",
+            crypto: "Balle de match",
+            coins: "Classement",
+            portfolio: "Cagnotte"
+        })
+    }
+
+    component Rail: Item {
+        id: rail
+        property real ratio: 0
+        property color ink: Style.text
+        height: 9
+
+        Rectangle {
+            y: 3
+            width: parent.width
+            height: 3
+            color: "#3a3a3a"
+        }
+        Rectangle {
+            y: 3
+            width: ball.x
+            height: 3
+            color: rail.ink
+        }
+        Rectangle {
+            id: ball
+            x: Math.round(Math.max(0, Math.min(1, rail.ratio)) * (rail.width - 9))
+            width: 9
+            height: 9
+            color: rail.ink
+        }
+    }
+
+    Override {
+        slot: "kit.meter"
+
+        Item {
+            id: meter
+            required property real ratio
+            required property color ink
+
+            Rail {
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width
+                ratio: meter.ratio
+                ink: meter.ink
+            }
+        }
+    }
+
+    Override {
+        slot: "kit.plate"
+
+        Rectangle {
+            required property int place
+            required property bool hot
+            required property string title
+            color: "#0a0a0a"
+            border.width: 3
+            border.color: hot ? Style.alert : Style.text
+        }
+    }
+
+    Override {
+        slot: "kit.backdrop"
+
+        World {
+            id: court
+            readonly property bool crypto: module === "crypto"
+            readonly property bool promethee: module === "promethee"
+            readonly property int roof: crypto ? 87 : promethee ? 135 : 33
+            readonly property int floor: crypto ? 210 : promethee ? 195 : 279
+            readonly property int racket: promethee ? 21 : crypto ? 33 : 51
+            readonly property real rally: travel * 7
+            readonly property point ball: ballAt(rally)
+            readonly property color chalk: asleep ? "#5a5a5a" : Style.text
+
+            function ballAt(moment) {
+                if (asleep)
+                    return Qt.point(snap(width / 2 - 4), snap((roof + floor) / 2));
+                const x = snap(bounce(moment, width - 57)) + 24;
+                const y = crypto ? surfaceAt(x + 4) - 3 : roof + 9 + bounce(moment * 0.57 + 40, floor - roof - 21);
+                return Qt.point(x, snap(y));
+            }
+
+            function racketAt(near) {
+                const middle = (roof + floor) / 2;
+                const idle = middle + (floor - roof) * 0.12 * Math.sin(beat * 0.05);
+                const target = asleep ? middle : near ? ball.y : idle + (ball.y - idle) * 0.4;
+                return snap(Math.max(roof + 9, Math.min(floor - racket - 3, target - racket / 2 + 6)));
+            }
+
+            PixelScene {
+                anchors.fill: parent
+                still: true
+                vitals: court.vitals
+                cue: court.outline
+                onDrawn: context => {
+                    if (!court.crypto)
+                        paintBlock(context, 0, court.roof / 3, columns, 2, court.chalk);
+                    paintBlock(context, 0, court.floor / 3, columns, 2, court.chalk);
+                    for (let y = court.roof / 3 + 4; y < court.floor / 3 - 1; y += 7)
+                        paintBlock(context, Math.floor(columns / 2) - 1, y, 2, 4, "#5a5a5a");
+                    if (!court.crypto)
+                        return;
+                    for (let x = 0; x < columns; x += 3) {
+                        const top = Math.round(court.surfaceAt(x * 3 + 3) / 3) + 3;
+                        paintBlock(context, x, top, 2, Math.max(0, court.floor / 3 - 1 - top), "#262626");
+                    }
+                }
+            }
+
+            Repeater {
+                model: [0, 1]
+                delegate: Rectangle {
+                    required property int index
+                    x: index ? court.width - 21 : 12
+                    y: court.racketAt(index ? court.ball.x > court.width * 0.55 : court.ball.x < court.width * 0.45)
+                    width: 9
+                    height: court.racket
+                    color: court.chalk
+                }
+            }
+            Repeater {
+                model: court.asleep ? 1 : 5
+                delegate: Rectangle {
+                    required property int index
+                    readonly property point spot: index ? court.ballAt(court.rally - index * 14) : court.ball
+                    x: spot.x
+                    y: spot.y
+                    z: -index
+                    width: 9
+                    height: 9
+                    opacity: 1 - index * 0.2
+                    color: court.stormy ? Style.alert : court.chalk
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "machines.popup"
+
+        MachineStage {
+            radius: 0
+            gap: 0
+
+            MachineWorld {
+                id: score
+                implicitHeight: 408
+                readonly property int field: 246
+                readonly property var rival: machine.gauges.includes("cpu") ? machine.cpu : others[0] ?? lead
+                readonly property var table: others.filter(reading => reading.label !== rival.label).concat(disks)
+
+                PixelText {
+                    x: 24
+                    y: 12
+                    text: score.machine.name
+                }
+                PixelText {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 24
+                    y: 12
+                    text: score.asleep ? "forfait" : score.machine.status
+                }
+                Repeater {
+                    model: [score.lead, score.rival]
+                    delegate: Column {
+                        id: side
+                        required property var modelData
+                        required property int index
+                        x: index * score.width / 2
+                        y: 63
+                        width: score.width / 2
+                        spacing: 9
+                        PixelText {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            pixelSize: 9
+                            color: score.asleep ? "#5a5a5a" : score.tone(side.modelData, "#d8d8d8")
+                            text: score.asleep ? "0" : String(Math.round(side.modelData.ratio * 100))
+                        }
+                        PixelText {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            color: "#8a8a8a"
+                            text: side.modelData.label
+                        }
+                        KitLabel {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            font.pixelSize: 11
+                            color: "#8a8a8a"
+                            text: side.modelData.summary.includes("/") ? side.modelData.summary : "de charge"
+                        }
+                    }
+                }
+                Column {
+                    x: 24
+                    y: score.field + 51
+                    width: parent.width - 48
+                    spacing: Math.max(0, Math.min(6, 105 / Math.max(1, score.table.length) - 24))
+                    Repeater {
+                        model: score.table
+                        delegate: Item {
+                            id: result
+                            required property var modelData
+                            width: parent.width
+                            height: 24
+                            KitLabel {
+                                color: Style.text
+                                font.weight: Font.Bold
+                                text: result.modelData.label
+                            }
+                            KitLabel {
+                                anchors.right: parent.right
+                                color: score.tone(result.modelData, Style.text)
+                                text: result.modelData.summary
+                            }
+                            Rail {
+                                y: 17
+                                width: parent.width
+                                ratio: result.modelData.ratio
+                                ink: score.tone(result.modelData, Style.text)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     scene: PixelScene {
         property real played: 20

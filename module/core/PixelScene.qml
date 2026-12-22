@@ -9,7 +9,11 @@ Canvas {
     readonly property bool stormy: vitals.stormy
     readonly property real level: Math.max(0, Math.min(1, vitals.level))
     readonly property real agitation: Math.max(0, Math.min(1, vitals.agitation))
-    readonly property int pixelSize: 3
+    property int pixelSize: 3
+    property bool still: false
+    property int interval: 90
+    property string cue: ""
+    readonly property string gist: [Math.round(level * 40), awake, asleep, stormy, cue].join()
     readonly property int columns: Math.ceil(width / pixelSize)
     readonly property int rows: Math.floor(height / pixelSize)
     readonly property color tint: asleep ? Style.muted : stormy ? Style.alert : Style.accent
@@ -95,13 +99,17 @@ Canvas {
         context.reset();
         drawn(context);
     }
-    onVitalsChanged: requestPaint()
+    onVitalsChanged: {
+        if (!still)
+            requestPaint();
+    }
+    onGistChanged: requestPaint()
     onTintChanged: requestPaint()
 
     Timer {
-        running: root.visible && Style.animated
+        running: root.visible && !root.still && Style.animated
         repeat: true
-        interval: 90
+        interval: root.interval
         onTriggered: {
             root.time++;
             root.advanced();

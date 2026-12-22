@@ -1,7 +1,9 @@
 import QtQuick
 import qs.modules.kit.core
+import qs.modules.kit.machines
 
 Theme {
+    id: theme
     card: "#0a0e14"
     accent: "#55c2f0"
     text: "#dbe5ef"
@@ -36,6 +38,222 @@ Theme {
             ".............###.........."
         ]
     ]
+
+    skin: Skin {
+        plate: Qt.alpha("#06131f", 0.72)
+        edge: Qt.alpha(Style.accent, 0.55)
+        words: ({
+            promethee: "Journal de bord",
+            level: "Profondeur",
+            apps: "Équipage du jour",
+            crypto: "Marée 24 h",
+            coins: "Bancs surveillés",
+            portfolio: "Coffre au trésor"
+        })
+    }
+
+    Override {
+        slot: "kit.backdrop"
+
+        World {
+            id: sea
+
+            PixelScene {
+                anchors.fill: parent
+                still: true
+                vitals: sea.vitals
+                cue: sea.outline
+                onDrawn: context => {
+                    paintStars(context, Math.round(columns / 4), 3, sea.horizon / 3 - 14);
+                    const shades = [0.5, 0.36, 0.26, 0.18, 0.11].map(strength => blend(Style.card, tint, strength));
+                    const surfaces = Array.from({ length: columns }, (unused, x) => Math.round(sea.surfaceAt(x * 3) / 3));
+                    for (let y = 0; y < rows; y++) {
+                        let start = 0;
+                        let current = -1;
+                        for (let x = 0; x <= columns; x++) {
+                            const depth = x < columns ? (y - surfaces[x]) / (rows - surfaces[x]) * shades.length : -1;
+                            const ray = 0.5 * Math.max(0, Math.sin((x + y * 0.7) * 0.11));
+                            const shade = x < columns && y >= surfaces[x] + 5 ? Math.min(shades.length - 1, Math.max(0, Math.floor(depth - ray + dither(x, y)))) : -1;
+                            if (shade === current)
+                                continue;
+                            if (current >= 0)
+                                paintPixels(context, start, y, x - start, shades[current]);
+                            start = x;
+                            current = shade;
+                        }
+                    }
+                    for (let x = 0; x < columns; x++) {
+                        const dune = 4 + Math.round(2 * Math.sin(x * 0.09) + Math.sin(x * 0.31));
+                        paintBlock(context, x, rows - dune, 1, dune, blend(Style.card, faded("#d9b77a"), 0.34));
+                        paintPixels(context, x, rows - dune, 1, blend(Style.card, faded("#d9b77a"), 0.6));
+                    }
+                    for (let root = 6; root < columns - 2; root += 7 + Math.floor(scatter(root) * 40)) {
+                        const tall = 12 + Math.floor(scatter(root) * 14);
+                        for (let step = 0; step < tall; step++)
+                            paintBlock(context, root + Math.round(Math.sin(step * 0.5 + root)), rows - 5 - step, 2, 1, blend(Style.card, faded("#4fc48a"), step % 4 ? 0.5 : 0.75));
+                    }
+                }
+            }
+
+            PixelScene {
+                id: swell
+                readonly property real crest: sea.horizon - sea.swing / 2
+                y: Math.round(crest / 3) * 3 - 24
+                width: parent.width
+                height: Math.round(sea.swing / 3) * 3 + 48
+                vitals: sea.vitals
+                onDrawn: context => {
+                    const swing = asleep ? 0.6 : 1.2 + agitation * 3;
+                    for (let x = 0; x < columns; x++) {
+                        const calm = Math.round((sea.surfaceAt(x * 3) - y) / 3);
+                        const top = Math.round(calm + swing * (Math.sin(x * 0.13 + time * 0.14) + 0.5 * Math.sin(x * 0.31 - time * 0.21)));
+                        paintBlock(context, x, top, 1, 1, blend(Style.card, tint, 0.98));
+                        paintBlock(context, x, top + 1, 1, 2, blend(Style.card, tint, 0.72));
+                        paintBlock(context, x, top + 3, 1, Math.max(1, calm + 7 - top - 3), blend(Style.card, tint, 0.5));
+                    }
+                }
+            }
+
+            PixelSprite {
+                id: orca
+                readonly property real middle: sea.asleep ? sea.width / 2 : sea.crossing(sea.travel * 4.8, 260) + 78
+                readonly property real progress: Math.min(1, sea.wrap(middle - 60, 420) / 210)
+                frames: orcaFrames
+                interval: 270
+                inks: ({ "#": "#1b2430", "w": "#f4f8fb", "s": "#6b7b8d" })
+                x: sea.snap(middle - 39)
+                y: sea.snap(sea.surfaceAt(middle) + (sea.asleep ? -12 : 9 - 66 * Math.sin(progress * Math.PI)))
+                rotation: sea.asleep || progress === 1 ? 0 : -26 * Math.cos(progress * Math.PI)
+            }
+
+            Repeater {
+                model: sea.awake ? Math.round(sea.width / 36) : 0
+                delegate: Rectangle {
+                    required property int index
+                    readonly property real rise: sea.wrap(sea.beat * (1.2 + sea.vitals.agitation * 5) + index * 61, sea.height - sea.surfaceAt(x) - 24)
+                    width: index % 3 ? 3 : 6
+                    height: width
+                    color: "transparent"
+                    border.color: Qt.alpha(Style.text, 0.5)
+                    border.width: index % 3 ? 3 : 1
+                    x: 20 + index * 36
+                    y: sea.snap(sea.height - 14 - rise)
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "machines.popup"
+
+        MachineStage {
+            radius: 14
+
+            MachineWorld {
+                id: ocean
+                implicitHeight: 408
+
+                PixelText {
+                    x: 15
+                    y: 15
+                    text: ocean.machine.name
+                    color: Style.text
+                }
+                PixelText {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 15
+                    y: 15
+                    text: ocean.asleep ? "basse mer" : ocean.machine.status
+                    color: Style.muted
+                }
+
+                Column {
+                    id: abyss
+                    anchors {
+                        left: parent.left
+                        right: parent.right
+                        bottom: parent.bottom
+                        margins: 15
+                        bottomMargin: 21
+                    }
+                    spacing: 8
+
+                    Row {
+                        spacing: 9
+
+                        PixelText {
+                            pixelSize: 5
+                            text: ocean.lead.headline.value
+                            color: ocean.tone(ocean.lead, Style.text)
+                            shade: Qt.alpha("#000000", 0.45)
+                        }
+                        KitLabel {
+                            y: 20
+                            color: Style.neutral
+                            text: `${ocean.lead.headline.unit} ${ocean.lead.caption}`
+                        }
+                    }
+                    Repeater {
+                        model: [ocean.lead, ...ocean.others]
+                        delegate: Row {
+                            id: sounding
+                            required property var modelData
+                            spacing: 9
+
+                            KitLabel {
+                                width: 42
+                                text: sounding.modelData.label.toLowerCase()
+                                color: Style.neutral
+                            }
+                            GaugeBar {
+                                width: abyss.width - 164
+                                ratio: sounding.modelData.ratio
+                                fillColor: ocean.tone(sounding.modelData, Style.accent)
+                            }
+                            KitLabel {
+                                width: 104
+                                horizontalAlignment: Text.AlignRight
+                                color: ocean.tone(sounding.modelData, Style.text)
+                                text: sounding.modelData.summary
+                            }
+                        }
+                    }
+                    Row {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        spacing: 15
+
+                        Repeater {
+                            model: ocean.disks.slice(0, 3)
+                            delegate: Column {
+                                id: chest
+                                required property var modelData
+                                spacing: 4
+
+                                KitLabel {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    font.pixelSize: 11
+                                    text: chest.modelData.label
+                                }
+                                PixelSprite {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    pixelSize: 3
+                                    readonly property bool full: chest.modelData.ratio > 0.5
+                                    inks: ({ "g": ocean.asleep ? Style.muted : ocean.tone(chest.modelData, "#ffd75e"), "b": ocean.asleep ? "#4b545e" : "#8a5a34", "d": ocean.asleep ? "#333b44" : "#5e3a20" })
+                                    frames: [full ? [".gg.gggg.g..", "bbbbbbbbbbbb", "bddddggddddb", "bbbbbggbbbbb", "bddddddddddb", "bbbbbbbbbbbb"] : [".bbbbbbbbbb.", "bbbbbbbbbbbb", "bddddggddddb", "bbbbbggbbbbb", "bddddddddddb", "bbbbbbbbbbbb"]]
+                                }
+                                KitLabel {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    font.pixelSize: 11
+                                    color: ocean.tone(chest.modelData, Style.neutral)
+                                    text: chest.modelData.summary
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     scene: PixelScene {
         property real swum: 6

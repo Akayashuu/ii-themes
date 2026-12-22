@@ -43,9 +43,17 @@ MouseArea {
     KitPopup {
         hoverTarget: root
         slot: "promethee.popup"
-        panel: Component {
-            PrometheePanel {}
-        }
+        panel: Style.panoramic ? panorama : classic
+    }
+
+    Component {
+        id: panorama
+        PrometheeWorld {}
+    }
+
+    Component {
+        id: classic
+        PrometheePanel {}
     }
 
     Component {

@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.modules.kit.core
-import qs.services
 
 KitPanel {
     id: root
@@ -38,7 +37,7 @@ KitPanel {
                     KitLabel {
                         font.weight: Font.Medium
                         color: Crypto.stale ? Style.muted : Style.text
-                        text: Crypto.stale ? Translation.tr("Offline cache") : Translation.tr("Crypto")
+                        text: Crypto.stale ? "Hors ligne" : "Crypto"
                     }
                 }
                 Item {
@@ -114,8 +113,8 @@ KitPanel {
 
         KitFooter {
             Layout.fillWidth: true
-            hint: Translation.tr("Scroll: next coin")
-            aside: Translation.tr("Right click: chart →")
+            hint: "Molette : suivante"
+            aside: "Clic droit : graphique →"
         }
     }
 }

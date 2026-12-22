@@ -1,7 +1,9 @@
 import QtQuick
 import qs.modules.kit.core
+import qs.modules.kit.machines
 
 Theme {
+    id: theme
     card: "#070d1f"
     accent: "#5b7cff"
     text: "#e2e8ff"
@@ -32,6 +34,373 @@ Theme {
             ".........###..............."
         ]
     ]
+
+    skin: Skin {
+        plate: Qt.alpha("#0a1536", 0.88)
+        edge: "#7f97ff"
+        ink: "#f0f3ff"
+        dim: "#a3b2e6"
+        glow: "#8ff3e8"
+        sky: "#ffffff"
+        skyDim: "#c3cffc"
+        skyShade: Qt.alpha("#030716", 0.8)
+        padding: 13
+        clearing: 226
+        words: ({
+            promethee: "Deep focus",
+            level: "Palier",
+            apps: "Banc du jour",
+            crypto: "Sonar 24 h",
+            coins: "Espèces suivies",
+            portfolio: "Trésor englouti"
+        })
+    }
+
+    Override {
+        slot: "kit.backdrop"
+
+        World {
+            id: abyss
+            readonly property bool measured: module === "machines"
+            horizon: measured ? height - 33 : module === "promethee" ? 190 : 168
+            swing: measured ? 18 : module === "promethee" ? 30 : 80
+
+            PixelScene {
+                anchors.fill: parent
+                still: true
+                vitals: abyss.vitals
+                cue: abyss.outline
+                onDrawn: context => {
+                    const beds = Array.from({ length: columns }, (unused, x) => Math.round(abyss.surfaceAt(x * 3) / 3 + (abyss.measured ? 2.5 * Math.sin(x * 0.12) + 1.5 * Math.sin(x * 0.4) : 0)));
+                    const deepest = Math.max(...beds);
+                    const shades = [0.62, 0.46, 0.33, 0.22, 0.13, 0.06, 0].map(strength => blend("#050a1a", tint, strength));
+                    const scale = abyss.measured ? 6.4 : 5;
+                    for (let y = 0; y < deepest; y++) {
+                        let start = 0;
+                        let current = -1;
+                        for (let x = 0; x <= columns; x++) {
+                            const ray = 1.1 * Math.max(0, Math.sin((x + y * 0.6) * 0.13)) * (1 - y / deepest);
+                            const shade = x < columns ? Math.min(6, Math.max(0, Math.floor(y / deepest * scale - ray + dither(x, y)))) : -1;
+                            if (shade === current)
+                                continue;
+                            if (current >= 0)
+                                paintPixels(context, start, y, x - start, shades[current]);
+                            start = x;
+                            current = shade;
+                        }
+                    }
+                    if (!abyss.measured) {
+                        for (let x = 0; x < columns; x++) {
+                            const far = beds[x] - 7 - Math.round(4 * Math.sin(x * 0.09 + 2) + 2 * Math.sin(x * 0.27));
+                            paintBlock(context, x, far, 1, beds[x] - far, blend("#050a1a", tint, 0.17));
+                        }
+                    }
+                    for (let x = 0; x < columns; x++) {
+                        for (let y = beds[x]; y < rows; y++) {
+                            const stratum = Math.min(3, Math.floor((y - beds[x]) / 12 + dither(x, y)));
+                            paintPixels(context, x, y, 1, ["#16224f", "#101a40", "#0b1330", "#070c22"][stratum]);
+                        }
+                        paintPixels(context, x, beds[x], 1, blend("#0b1330", tint, 0.75));
+                        paintPixels(context, x, beds[x] + 1, 1, blend("#0b1330", tint, 0.4));
+                    }
+                    paintReef(context, beds);
+                    paintCrystals(context, beds);
+                }
+
+                function paintReef(context, beds) {
+                    const inks = ["#ff7fb0", "#ffb05e", "#5ee0c8", "#b79bff"];
+                    for (let index = 0, x = 4; x < columns - 5; index++) {
+                        const ink = faded(blend("#0b1330", inks[index % inks.length], 0.75));
+                        const foot = beds[x] - 1;
+                        const tall = abyss.measured ? 2 : 3 + Math.floor(scatter(index + 80) * 4);
+                        if (index % 3 === 0) {
+                            for (let step = 0; step < tall * 2; step++)
+                                paintPixels(context, x + Math.round(Math.sin(step * 0.8 + index)), foot - step, 1, faded(blend("#0b1330", "#3fcf8f", 0.65)));
+                        } else if (index % 3 === 1) {
+                            paintBlock(context, x, foot - tall, 1, tall + 1, ink);
+                            paintBlock(context, x - 2, foot - tall + 1, 1, 2, ink);
+                            paintPixels(context, x - 1, foot - tall + 2, 1, ink);
+                            paintBlock(context, x + 2, foot - tall, 1, 2, ink);
+                            paintPixels(context, x + 1, foot - tall + 1, 1, ink);
+                        } else {
+                            paintPixels(context, x - 1, foot - 2, 3, ink);
+                            paintPixels(context, x - 2, foot - 1, 5, ink);
+                            paintPixels(context, x - 2, foot, 5, blend("#0b1330", ink, 0.6));
+                        }
+                        x += 6 + Math.floor(scatter(index + 31) * 12);
+                    }
+                }
+
+                function paintCrystals(context, beds) {
+                    for (let index = 0; index < columns * 0.4; index++) {
+                        const x = Math.floor(scatter(index + 500) * columns);
+                        const y = beds[x] + 6 + Math.floor(scatter(index + 900) * Math.max(1, rows - beds[x] - 6));
+                        paintPixels(context, x, y, 1 + index % 2, blend("#0b1330", index % 5 ? tint : "#8ff3e8", 0.35));
+                    }
+                }
+            }
+
+            Repeater {
+                model: abyss.asleep ? 0 : 7
+                delegate: PixelSprite {
+                    required property int index
+                    readonly property real shoal: abyss.travel * -2.2 + abyss.width * 0.8
+                    pixelSize: 3
+                    mirrored: true
+                    color: blendWater("#ffd75e")
+                    inks: ({ "e": "#050a1c" })
+                    x: abyss.snap(abyss.crossing(shoal + index % 4 * 24, 100))
+                    y: abyss.snap((abyss.measured ? abyss.height * 0.8 : abyss.surfaceAt(x) - 36) + (index * 5 % 7) * 6 - 18 + 3 * Math.sin(abyss.beat * 0.2 + index))
+                    frames: [["#.##.", "####e", "#.##."]]
+
+                    function blendWater(ink) {
+                        return Tones.blend("#101c4a", ink, abyss.measured ? 0.5 : 0.85);
+                    }
+                }
+            }
+
+            PixelSprite {
+                id: whale
+                pixelSize: 3
+                interval: 540
+                x: abyss.snap(abyss.asleep ? abyss.width * 0.4 : abyss.crossing(abyss.travel * 2.4 + abyss.width * 0.62, implicitWidth))
+                y: abyss.snap((abyss.measured ? 81 + 36 * Math.sin(x * 0.012) : Math.max(90, abyss.surfaceAt(x + 39) - 60)) + 6 * Math.sin(abyss.beat * 0.07))
+                color: abyss.asleep ? "#4a5678" : abyss.stormy ? "#d94a58" : "#4d6bfe"
+                inks: ({ "w": abyss.asleep ? "#8f98b5" : "#dfe6ff", "e": "#050a1c" })
+                opacity: abyss.measured ? 0.5 : 1
+                frames: whaleFrames
+            }
+
+            Repeater {
+                model: abyss.asleep ? 0 : Math.round(abyss.width / 30)
+                delegate: Rectangle {
+                    required property int index
+                    readonly property real rise: abyss.wrap(abyss.beat * (1 + abyss.vitals.agitation * 4) + index * 73, Math.max(60, abyss.surfaceAt(x) - 12))
+                    x: abyss.snap(12 + index * 30 + 4 * Math.sin(abyss.beat * 0.1 + index))
+                    y: abyss.snap(abyss.surfaceAt(x) - 12 - rise)
+                    width: index % 4 ? 3 : 6
+                    height: width
+                    color: index % 4 ? Qt.alpha("#ffffff", 0.35) : "transparent"
+                    border.width: index % 4 ? 0 : 1
+                    border.color: Qt.alpha("#ffffff", 0.6)
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "kit.plate"
+
+        Rectangle {
+            id: porthole
+            required property int place
+            required property bool hot
+            required property string title
+            readonly property color hull: hot ? Style.alert : Style.skin.edge
+            radius: 14
+            color: "#1b2858"
+            border.width: 1
+            border.color: Qt.alpha(hull, 0.8)
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 5
+                radius: 9
+                border.width: 1
+                border.color: Qt.alpha(porthole.hull, 0.55)
+                gradient: Gradient {
+                    GradientStop { position: 0; color: "#16296a" }
+                    GradientStop { position: 1; color: "#081029" }
+                }
+            }
+            Repeater {
+                model: 4
+                delegate: Rectangle {
+                    required property int index
+                    x: index % 2 ? porthole.width - 8 : 5
+                    y: index > 1 ? porthole.height - 8 : 5
+                    width: 3
+                    height: 3
+                    color: Qt.lighter(porthole.hull, 1.2)
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "kit.meter"
+
+        Row {
+            id: bubbles
+            required property real ratio
+            required property color ink
+            readonly property int count: Math.max(1, Math.floor((width + 3) / 12))
+            readonly property int full: ratio > 0 ? Math.max(1, Math.round(ratio * count)) : 0
+            spacing: 3
+
+            Repeater {
+                model: bubbles.count
+                delegate: Rectangle {
+                    required property int index
+                    readonly property bool blown: index < bubbles.full
+                    width: 9
+                    height: 9
+                    radius: 4.5
+                    color: blown ? Qt.alpha(bubbles.ink, 0.85) : "transparent"
+                    border.width: 1
+                    border.color: Qt.alpha(bubbles.ink, blown ? 1 : 0.35)
+
+                    Rectangle {
+                        visible: parent.blown
+                        x: 2
+                        y: 2
+                        width: 2
+                        height: 2
+                        color: "#ffffff"
+                    }
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "machines.popup"
+
+        MachineStage {
+            radius: 14
+
+            MachineWorld {
+                id: dive
+                implicitHeight: 432
+                readonly property int shore: 42
+                readonly property int bed: height - 33
+                readonly property var fauna: [
+                    ["...###...", ".#######.", "#########", "#e##e####", ".#.#.#.#.", ".#..#..#.", "#..#..#.."],
+                    ["#...####..", "##.######.", "########e#", "##.######.", "#...####.."],
+                    ["..o.......", ".o.####..#", "o.#e#####.", "..######..", ".w#w#####.", "...####..#"],
+                    ["#..###..", "###oo#e#", "#..###.."],
+                    ["....#....", "..#####..", "#########", "...###...", "..#...#.."],
+                    ["..####..", ".#e##e#.", ".######.", "#.#..#.#", "#..##..#"]
+                ]
+                readonly property var submarine: [
+                    "...........###........",
+                    "...........#..........",
+                    ".........#####........",
+                    "#........##o##........",
+                    "##..################..",
+                    ".####################.",
+                    "####oo###oo###oo####ww",
+                    ".####################.",
+                    "##..################..",
+                    "#....................."
+                ]
+                readonly property var berths: {
+                    const order = readings.map((reading, index) => ({ index, y: shore + 18 + reading.ratio * (bed - shore - 66) })).sort((a, b) => a.y - b.y);
+                    const tall = entry => entry.index === 0 ? 64 : 41;
+                    order.forEach((entry, rank) => {
+                        if (rank > 0)
+                            entry.y = Math.max(entry.y, order[rank - 1].y + tall(order[rank - 1]));
+                    });
+                    let floor = bed - 6;
+                    for (const entry of order.slice().reverse()) {
+                        entry.y = Math.min(entry.y, floor - tall(entry));
+                        floor = entry.y;
+                    }
+                    const places = [];
+                    order.forEach(entry => places[entry.index] = entry.y);
+                    return places;
+                }
+
+                Repeater {
+                    model: 5
+                    delegate: Item {
+                        id: mark
+                        required property int index
+                        y: dive.shore + 18 + index * (dive.bed - dive.shore - 30) / 4
+                        Rectangle {
+                            width: 12
+                            height: 3
+                            color: Qt.alpha("#ffffff", 0.45)
+                        }
+                        KitLabel {
+                            x: 16
+                            y: -7
+                            font.pixelSize: 10
+                            color: Qt.alpha("#ffffff", 0.6)
+                            text: `${mark.index * 25}%`
+                        }
+                    }
+                }
+                Rectangle {
+                    y: dive.shore + 18
+                    width: 3
+                    height: dive.bed - dive.shore - 30
+                    color: Qt.alpha("#ffffff", 0.45)
+                }
+
+                PixelText {
+                    x: 15
+                    y: 15
+                    text: dive.machine.name
+                    shade: "#66000000"
+                }
+                PixelText {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 15
+                    y: 15
+                    shade: "#66000000"
+                    text: dive.asleep ? "surface" : dive.machine.status
+                }
+
+                Repeater {
+                    model: dive.readings
+                    delegate: Item {
+                        id: diver
+                        required property var modelData
+                        required property int index
+                        readonly property bool leading: index === 0
+                        readonly property color hue: dive.asleep ? "#7c88a8" : dive.tone(modelData, ["#ffc93c", "#6ff0e0", "#ffd75e", "#ff9ad5", "#ffa95e", "#b79bff"][index % 6])
+                        x: 54
+                        y: dive.berths[index] ?? 0
+                        width: dive.width - 69
+
+                        Behavior on y {
+                            NumberAnimation { duration: 500; easing.type: Easing.OutCubic }
+                        }
+
+                        PixelSprite {
+                            id: swimmer
+                            pixelSize: 3
+                            x: diver.leading ? Math.round(2 * Math.sin(dive.beat * 0.05)) * 3 : 15 + Math.round(4 * Math.sin(dive.beat * 0.04 + diver.index * 2)) * 3
+                            y: Math.round(Math.sin(dive.beat * 0.08 + diver.index)) * 3
+                            interval: 540
+                            color: diver.hue
+                            inks: ({ "w": "#dfe6ff", "e": "#050a1c", "o": "#fff3c4" })
+                            frames: diver.leading ? [dive.submarine] : [dive.fauna[(diver.index - 1) % dive.fauna.length]]
+                        }
+                        Column {
+                            anchors.right: parent.right
+                            y: diver.leading ? 0 : -3
+                            spacing: 1
+                            PixelText {
+                                anchors.right: parent.right
+                                pixelSize: diver.leading ? 4 : 2
+                                text: diver.leading ? diver.modelData.headline.value : diver.modelData.label
+                                color: diver.leading ? dive.tone(diver.modelData, "#ffffff") : diver.hue
+                                shade: "#99000000"
+                            }
+                            KitLabel {
+                                anchors.right: parent.right
+                                font.pixelSize: 11
+                                color: "#e2e8ff"
+                                text: diver.leading ? `${diver.modelData.headline.unit} ${diver.modelData.caption}` : diver.modelData.summary
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     scene: PixelScene {
         property real swum: 34

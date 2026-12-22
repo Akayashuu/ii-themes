@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import qs.modules.common
 import qs.modules.common.widgets
-import qs.services
 
 Item {
     id: root
@@ -59,7 +58,7 @@ Item {
             textFormat: Text.PlainText
             font.pixelSize: Appearance.font.pixelSize.smaller
             color: Appearance.colors.colOnSurfaceVariant
-            text: Translation.tr("lv %1").arg(Promethee.profile?.level ?? 0)
+            text: "niv. %1".arg(Promethee.profile?.level ?? 0)
         }
     }
 }

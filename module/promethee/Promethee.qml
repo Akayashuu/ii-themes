@@ -5,7 +5,6 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.modules.kit.core
-import qs.services
 
 Singleton {
     id: root
@@ -43,7 +42,7 @@ Singleton {
 
     readonly property string summary: {
         if (!root.available)
-            return Translation.tr("off");
+            return "off";
         return root.session ? root.formatDuration(root.elapsed) : root.formatShort(root.todaySeconds);
     }
 
@@ -291,7 +290,7 @@ Singleton {
 
     Loader {
         id: socketLoader
-        active: true
+        active: Settings.ready
         sourceComponent: Component {
             Socket {
                 path: root.socketPath
@@ -312,7 +311,7 @@ Singleton {
 
     Timer {
         id: retryTimer
-        running: !root.live
+        running: Settings.ready && !root.live
         interval: 3000
         repeat: true
         onTriggered: {

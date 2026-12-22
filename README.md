@@ -25,51 +25,59 @@ Un kit de modules et de thèmes pour illogical-impulse (Quickshell) : machines (
 
 | Clé | Valeurs |
 |---|---|
-| `theme` | un des thèmes animés ci-dessous, `random` (un thème animé au hasard à chaque ouverture), `promethee` (carte sombre, DM Sans) ou `shell` (couleurs et police d'ii) |
+| `theme` | un des thèmes animés ci-dessous, `random` (un thème animé au hasard à chaque ouverture) ou `promethee` (carte sombre standard, DM Sans) |
 | `animations` | `false` fige le pixel art |
 | `accent` | couleur principale, vide pour celle du thème |
 | `bar` | modules affichés dans la barre, dans l'ordre : `promethee`, `crypto` |
-| `modules` | options par module : `promethee.socket`, `promethee.binary`, `crypto.binary`, vides par défaut |
+| `modules` | options par module, lues au démarrage du shell : `promethee.socket`, `promethee.binary`, `crypto.binary`, vides par défaut |
 | `layout` | `columns` (machines côte à côte) ou `rows` (empilées) |
 | `refreshSeconds` | intervalle de rafraîchissement |
 | `metrics` | `ram`, `swap`, `cpu`, `disk` : la première hors disque est mise en avant, les disques ont leur encart |
 | `fields` | `used`, `free`, `total`, `percent` : le premier est le gros chiffre, les autres le détail |
 | `warnings` | seuil d'alerte en pourcentage par métrique |
-| `machines` | `name`, `icon`, `host` (alias SSH, absent pour la machine locale), `disks` (`"auto"` ou liste de points de montage), `battery`, `scene` (nom d'un thème animé, ou `sea` pour celle d'`ascii` : une scène propre à cette machine) |
+| `machines` | `name`, `icon`, `host` (alias SSH, absent pour la machine locale), `disks` (`"auto"` ou liste de points de montage), `battery`, `scene` (nom d'un thème animé, ou `sea` pour celle d'`ascii` : une scène propre à cette machine, dans le rendu standard uniquement) |
 
 `metrics` et `fields` peuvent aussi être définis par machine.
 
 ### Thèmes animés
 
-![Les 23 thèmes animés](docs/themes.gif)
+![Les 25 thèmes animés](docs/themes.webp)
 
-| Thème | RAM | CPU |
+Toutes les machines partagent un seul paysage. Rien ne se coupe entre deux machines et les personnages passent de l'une à l'autre. La RAM façonne le relief, le CPU donne la vitesse.
+
+| Thème | Paysage | Ce qui se déplace |
 |---|---|---|
-| `ascii` | niveau de la mer | houle et vitesse de l'orque |
-| `space` | épaisseur de la nébuleuse | vitesse et flamme de la fusée |
-| `campfire` | largeur du foyer | hauteur des flammes |
-| `city` | fenêtres allumées | vitesse de la voiture |
-| `matrix` | densité de la pluie | vitesse de chute |
-| `claude` | rayons du soleil | vitesse de la mascotte et du soleil |
-| `gpt` | lignes de texte | vitesse d'écriture |
-| `mistral` | nombre de rafales | force du vent |
-| `gemini` | nombre d'étoiles | vitesse de scintillement |
-| `grok` | taille du disque d'accrétion | vitesse de rotation |
-| `llama` | hauteur des montagnes | vitesse du lama |
-| `deepseek` | nombre de bulles | vitesse de la baleine |
-| `france` | étages éclairés de la tour Eiffel | drapeau, scintillement et feux d'artifice |
-| `bretagne` | hauteur de la mer | houle, drapeau et phare |
-| `japan` | pétales de cerisier | vitesse de chute |
-| `noel` | épaisseur de la neige | guirlande et flocons |
-| `tux` | hauteur de l'aurore | vitesse des manchots |
-| `tetris` | hauteur de la pile | vitesse des pièces |
-| `snake` | longueur du serpent | vitesse du serpent |
-| `invaders` | nombre d'envahisseurs | vitesse d'avance |
-| `pong` | score de gauche | score de droite et vitesse de la balle |
-| `rainbow` | longueur de l'arc-en-ciel | vitesse du chat |
-| `dvd` | nombre de logos | vitesse des logos |
+| `ascii` | mer de nuit, coffres pour les disques | une orque saute d'une machine à l'autre |
+| `shell` | anneaux et vague lisse, couleurs d'ii | la vague |
+| `chaaaaa` | vallée fleurie, un gros chat par machine | les petits chats |
+| `france` | tour Eiffel, plaques de rue, jauges en ligne de métro | le bateau-mouche et les feux d'artifice |
+| `bretagne` | phare et Gwenn-ha-du | les bateaux et le faisceau du phare |
+| `city` | ville synthwave, un immeuble par mesure | les voitures et le dirigeable |
+| `japan` | mont Fuji, soleil rouge, tanzaku | la jonque et la grue |
+| `campfire` | forêt, un feu par machine | le renard |
+| `space` | cockpit, planète à anneaux, cadrans | la fusée et l'astronaute |
+| `deepseek` | fond marin, un sous-marin sur l'échelle de profondeur | la baleine et le banc de poissons |
+| `mistral` | coucher de soleil rayé, moulin | le cerf-volant et les rafales |
+| `llama` | Andes, un sommet et son drapeau par machine | la caravane de lamas |
+| `noel` | un sapin par machine, cadeaux pour les disques | le traîneau |
+| `rainbow` | ciel étoilé, jauges en arc-en-ciel | le chat et sa traînée |
+| `tux` | aurore boréale et journal de démarrage | les manchots |
+| `gemini` | constellation, un ruban relie les étoiles | le ruban et les étincelles |
+| `gpt` | une seule conversation | le logo sur la vague |
+| `claude` | un terminal, une invite | les mascottes |
+| `grok` | trou noir et disque d'accrétion | l'astronaute |
+| `matrix` | pluie de glyphes et terminal | le lapin blanc |
+| `dvd` | salon, une télé par machine | le logo rebondit de télé en télé |
+| `snake` | écran LCD | un serpent fait le tour des machines |
+| `tetris` | un puits commun | les pièces |
+| `invaders` | une flotte, un bunker par disque | la flotte et le vaisseau |
+| `pong` | un terrain commun, la RAM et le CPU au score | la balle |
 
-Hors ligne, la scène passe en gris et s'endort. Elle vire au rouge quand la RAM atteint son seuil d'alerte.
+Une machine hors ligne s'endort sous un voile, les autres restent éveillées. Quand tout est hors ligne, le paysage passe en gris. Il vire au rouge quand un seuil d'alerte de RAM est atteint. En `rows`, chaque machine a son propre paysage.
+
+Promethee et crypto ont leur version de chaque thème, et le cours des dernières 24 h devient le relief : vagues, toits, montagnes, serpent ou pile de tetris.
+
+![Promethee et crypto dans six thèmes](docs/modules.webp)
 
 ## Ajouter un thème
 
@@ -79,7 +87,7 @@ ii-machines apply
 ii-machines theme aurore
 ```
 
-Le fichier créé dans `~/.config/ii-machines/themes` contient déjà une scène animée. Il est aussi réinstallé à chaque sauvegarde du dossier. Un thème qui ne compile pas est laissé de côté avec une notification, les autres restent. Pour l'ajouter au dépôt, il suffit de le déplacer dans `module/themes`.
+Le fichier créé dans `~/.config/ii-machines/themes` contient déjà un panorama animé, visible dans les trois popups. Il est aussi réinstallé à chaque sauvegarde du dossier. Un thème qui ne compile pas est laissé de côté avec une notification, les autres restent. Pour l'ajouter au dépôt, il suffit de le déplacer dans `module/themes`.
 
 Un thème minimal ne donne que ses couleurs :
 
@@ -93,7 +101,56 @@ Theme {
 }
 ```
 
-Les autres teintes (`inset`, `band`, `line`, `track`, `muted`, `neutral`, `faint`, `alert`, `positive`) et la police (`family`) en découlent et peuvent être fixées une par une. Une `scene` ajoute le pixel art à tous les modules.
+Les autres teintes (`inset`, `band`, `line`, `track`, `muted`, `neutral`, `faint`, `alert`, `positive`) et la police (`family`) en découlent et peuvent être fixées une par une. Une `scene` ajoute une bande de pixel art au rendu standard.
+
+### Dessiner un panorama
+
+L'emplacement `kit.backdrop` suffit à passer les trois popups en plein paysage. Il est dessiné une seule fois derrière toutes les machines, donc tout se calcule à partir de `width`, jamais d'une position fixe.
+
+```qml
+import QtQuick
+import qs.modules.kit.core
+
+Theme {
+    card: "#14161d"
+    accent: "#f2a65a"
+    text: "#f1ece4"
+
+    Override {
+        slot: "kit.backdrop"
+
+        World {
+            id: world
+            swing: 56
+
+            PixelScene {
+                anchors.fill: parent
+                still: true
+                vitals: world.vitals
+                cue: world.outline
+                onDrawn: context => {
+                    for (let x = 0; x < columns; x++) {
+                        const top = Math.round(world.surfaceAt(x * 3) / 3);
+                        paintBlock(context, x, top, 1, rows - top, tint);
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+| Élément | Rôle |
+|---|---|
+| `World.surfaceAt(x)` | hauteur du sol à `x` : RAM de chaque machine, progression du niveau ou cours de la crypto |
+| `World.horizon`, `World.swing` | hauteur moyenne et amplitude du relief |
+| `World.module` | `machines`, `promethee` ou `crypto` |
+| `World.stations`, `World.sleepers` | nombre de machines, et lesquelles dorment |
+| `World.travel`, `World.crossing(distance, largeur)` | distance parcourue au rythme du CPU, et position d'un personnage qui traverse tout le panorama |
+| `PixelScene.still`, `PixelScene.cue` | décor fixe, redessiné seulement quand `cue` change : à utiliser pour tout ce qui ne bouge pas |
+| `PixelSprite`, `PixelText` | personnage animé, texte en pixels |
+
+`skin: Skin { ... }` règle les panneaux posés sur le paysage : `plate`, `edge`, `ink`, `dim`, `glow`, `sky`, `skyDim`, `skyShade`, `dusk` (voile d'une machine hors ligne), `border`, `radius`, `gap`, `padding`, `clearing` (hauteur de ciel libre) et `words`, qui renomme les titres `promethee`, `level`, `apps`, `crypto`, `coins` et `portfolio`.
 
 ### Redessiner un module
 
@@ -115,20 +172,24 @@ Theme {
 
 | Emplacement | Contenu | Propriétés reçues |
 |---|---|---|
+| `kit.backdrop` | paysage des trois popups | `vitals`, `relief`, `stations`, `sleepers`, `module` |
+| `kit.plate` | fond d'un panneau | `place`, `hot`, `title` |
+| `kit.meter` | jauge | `ratio`, `ink` |
 | `machines.popup` | popup ressources entier | aucune |
+| `machines.world` | une machine posée sur le paysage | `machine`, `place` |
 | `machines.card` | carte d'une machine | `machine` (ses réglages), `active` |
-| `machines.scene` | animation d'une machine | `vitals` |
+| `machines.scene` | animation d'une machine, rendu standard | `vitals` |
 | `promethee.badge` | Promethee dans la barre, clics déjà gérés | `pressed`, `holdDuration` |
 | `promethee.popup` | popup Promethee entier | aucune |
-| `promethee.scene` | animation du popup Promethee | `vitals` |
+| `promethee.scene` | animation du popup Promethee, rendu standard | `vitals` |
 | `crypto.badge` | crypto dans la barre, clics déjà gérés | aucune |
 | `crypto.popup` | popup crypto entier | aucune |
-| `crypto.scene` | animation du popup crypto | `vitals` |
+| `crypto.scene` | animation du popup crypto, rendu standard | `vitals` |
 | `bar.clock` | horloge de la barre, horizontale ou verticale | aucune |
 
 `vitals` contient `awake`, `asleep`, `level`, `agitation` et `stormy`. `Style.vertical` indique le sens de la barre. Les données viennent des singletons `Promethee` et `Crypto`, et des services d'ii.
 
-Exemples : `Matrix.qml` remplace l'horloge, `Claude.qml` remplace le badge Promethee.
+Exemples : `Matrix.qml` remplace l'horloge, `Claude.qml` remplace le badge Promethee, `Ascii.qml` montre un panorama complet, `Gpt.qml` des popups entièrement redessinés.
 
 ## Ajouter un module
 

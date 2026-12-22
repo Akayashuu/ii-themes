@@ -1,7 +1,11 @@
 import QtQuick
 import qs.modules.kit.core
+import qs.modules.kit.crypto
+import qs.modules.kit.machines
+import qs.modules.kit.promethee
 
 Theme {
+    id: theme
     card: "#0a1018"
     accent: "#5fe0c0"
     text: "#eaf2f7"
@@ -36,6 +40,507 @@ Theme {
             "..oo..ooo."
         ]
     ]
+
+    skin: Skin {
+        plate: "#e605080c"
+        edge: "#2a3a48"
+        sky: "#f4fbff"
+        skyDim: "#b9ccd8"
+        skyShade: "#b3000000"
+        words: ({
+            promethee: "focus.service",
+            level: "niveau",
+            apps: "processus",
+            crypto: "crypto.target",
+            coins: "cours",
+            portfolio: "/mnt/coffre"
+        })
+    }
+
+    component Log: KitLabel {
+        font.pixelSize: 12
+        color: "#dfe7ee"
+    }
+
+    component Entry: Column {
+        id: entry
+        property string state: "  OK  "
+        property color light: "#5fe06f"
+        property string message
+        property real ratio: -1
+        property string value
+        property color ink: Style.neutral
+        width: parent.width
+        spacing: 2
+        Row {
+            Log {
+                text: "["
+            }
+            Log {
+                font.weight: Font.Bold
+                color: entry.light
+                text: entry.state
+            }
+            Log {
+                width: entry.width - x
+                elide: Text.ElideRight
+                text: `] ${entry.message}`
+            }
+        }
+        Log {
+            visible: entry.ratio >= 0
+            color: entry.ink
+            text: `         ${"█".repeat(Math.round(Math.max(0, Math.min(1, entry.ratio)) * 14)).padEnd(14, "░")} ${entry.value}`
+        }
+    }
+
+    component Kernel: Log {
+        property real stamp
+        property string message
+        color: Style.muted
+        text: `[${stamp.toFixed(6).padStart(12)}] ${message}`
+    }
+
+    component Login: Log {
+        property string host
+        property int beat
+        text: `${host} login: ${beat % 12 < 7 ? "_" : ""}`
+    }
+
+    component Footer: Item {
+        property string hint
+        property string action
+        width: parent.width
+        height: 15
+        Log {
+            color: Style.muted
+            text: hint
+        }
+        Log {
+            anchors.right: parent.right
+            color: Style.accent
+            text: action
+        }
+    }
+
+    Override {
+        slot: "kit.backdrop"
+
+        World {
+            id: antarctica
+            readonly property int shore: module === "machines" ? 118 : Style.skin.clearing - 4
+            readonly property int depth: module === "machines" ? 18 : 24
+            horizon: module === "machines" ? 86 : module === "promethee" ? 176 : 152
+            swing: module === "machines" ? 34 : module === "promethee" ? 24 : 78
+
+            function slopeAt(x) {
+                return Math.atan2(surfaceAt(x + 12) - surfaceAt(x - 12), 24) * 180 / Math.PI;
+            }
+
+            PixelScene {
+                width: parent.width
+                height: 132
+                interval: 150
+                vitals: antarctica.vitals
+                onDrawn: context => {
+                    const swell = rows / 32;
+                    const inks = [tint, "#9a6bff"].map(tone => [1, 2, 3, 4].map(shade => blend(Style.card, tone, shade * 0.17)));
+                    paintStars(context, Math.round(columns / 5), 17, rows * 0.7);
+                    for (let x = 0; x < columns; x++) {
+                        const crest = (4 + 3 * Math.sin(x * 0.05 + time * 0.04) + 2 * Math.sin(x * 0.14 - time * 0.06)) * swell;
+                        const vigour = Math.max(0, Math.min(1, antarctica.levelAt(x * pixelSize)));
+                        const reach = (asleep ? 4 : 7 + vigour * 13 + 3 * Math.sin(x * 0.37 + time * 0.1)) * swell;
+                        const violet = !asleep && !stormy ? 0.55 : 2;
+                        for (let y = Math.max(0, Math.floor(crest)); y < Math.min(rows, crest + reach); y++) {
+                            const fall = (y - crest) / reach;
+                            const shade = Math.floor((1 - fall) * 3 + dither(x, y));
+                            if (shade > 0)
+                                paintPixels(context, x, y, 1, inks[fall > violet ? 1 : 0][Math.min(3, shade - 1)]);
+                        }
+                    }
+                }
+            }
+
+            PixelScene {
+                anchors.fill: parent
+                still: true
+                vitals: antarctica.vitals
+                cue: antarctica.outline
+                onDrawn: context => {
+                    const night = "#05080c";
+                    const strata = ["#eefaff", "#c4e2f0", "#8fbcd4", "#5a88a6", "#33566f", "#1b3141"].map(ink => faded(ink));
+                    for (let x = 0; x < columns; x++) {
+                        const top = Math.round(antarctica.surfaceAt(x * pixelSize) / pixelSize);
+                        const floor = Math.max(top + antarctica.depth / pixelSize, antarctica.shore / pixelSize);
+                        for (let y = top; y < floor + 4; y++) {
+                            const buried = (y - top) / (floor - top + 2) * strata.length;
+                            const layer = Math.floor(buried + dither(x, y) * 0.9 - 0.2);
+                            paintPixels(context, x, y, 1, y === top ? strata[0] : layer < strata.length ? strata[Math.max(0, layer)] : night);
+                        }
+                        paintBlock(context, x, floor + 4, 1, rows - floor, night);
+                    }
+                }
+            }
+
+            Repeater {
+                id: colony
+                model: Math.max(3, Math.round(antarctica.width / 90))
+                delegate: PixelSprite {
+                    required property int index
+                    readonly property real walked: antarctica.travel * 2 + index * 44 + 30 * Math.floor(index / 3)
+                    readonly property real middle: antarctica.asleep ? antarctica.width / 2 + (index - colony.count / 2) * 40 : antarctica.crossing(walked, 60) + 15
+                    readonly property real slope: antarctica.slopeAt(middle)
+                    readonly property bool sliding: slope > 24
+                    pixelSize: 3
+                    frames: sliding || antarctica.asleep ? penguinFrames.slice(0, 1) : penguinFrames
+                    interval: 300
+                    inks: ({ "#": "#1a212b", "w": "#f4f8fb", "e": antarctica.asleep ? "#1a212b" : "#ffffff", "o": "#ffb02e" })
+                    x: antarctica.snap(middle - 15)
+                    y: antarctica.snap(antarctica.surfaceAt(middle) - (sliding ? 24 : 33) + index % 2 * 3)
+                    rotation: sliding ? 78 : 0
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "machines.popup"
+
+        MachineStage {
+            radius: 4
+
+            MachineWorld {
+                id: boot
+                implicitWidth: 348
+                implicitHeight: 456
+
+                function verdict(reading) {
+                    return asleep ? "DEPEND" : reading.warning ? " WARN " : "  OK  ";
+                }
+
+                function lamp(reading) {
+                    return asleep ? "#ffd75e" : tone(reading, "#5fe06f");
+                }
+
+                PixelText {
+                    x: 15
+                    y: 12
+                    color: Style.skin.sky
+                    shade: Style.skin.skyShade
+                    text: boot.machine.name
+                }
+                PixelText {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 15
+                    y: 12
+                    color: Style.skin.sky
+                    shade: Style.skin.skyShade
+                    text: boot.asleep ? "kernel panic" : boot.machine.status
+                }
+
+                Column {
+                    x: 15
+                    y: 142
+                    width: parent.width - 30
+                    spacing: 5
+
+                    Kernel {
+                        message: "Linux version 7.2-arch1"
+                    }
+                    Entry {
+                        state: boot.asleep ? "FAILED" : boot.verdict(boot.lead)
+                        light: boot.asleep ? Style.alert : boot.lamp(boot.lead)
+                        message: boot.asleep ? `No route to ${boot.machine.name}` : `Reached target ${boot.lead.label}`
+                    }
+                    Row {
+                        x: 6
+                        height: 48
+                        spacing: 9
+                        PixelText {
+                            y: 6
+                            pixelSize: 5
+                            color: boot.tone(boot.lead, Style.accent)
+                            text: boot.lead.headline.value
+                        }
+                        KitLabel {
+                            y: 27
+                            color: Style.neutral
+                            text: `${boot.lead.headline.unit} ${boot.lead.caption}`
+                        }
+                    }
+                    Repeater {
+                        model: boot.others
+                        delegate: Entry {
+                            required property var modelData
+                            state: boot.verdict(modelData)
+                            light: boot.lamp(modelData)
+                            message: `Started ${modelData.label.toLowerCase()}.service`
+                            ratio: modelData.ratio
+                            value: modelData.summary
+                            ink: boot.tone(modelData, Style.neutral)
+                        }
+                    }
+                    Repeater {
+                        model: boot.disks
+                        delegate: Entry {
+                            required property var modelData
+                            state: boot.verdict(modelData)
+                            light: boot.lamp(modelData)
+                            message: `Mounted ${modelData.label}`
+                            ratio: modelData.ratio
+                            value: modelData.summary
+                            ink: boot.tone(modelData, Style.neutral)
+                        }
+                    }
+                    Login {
+                        host: boot.machine.name.toLowerCase()
+                        beat: boot.beat
+                    }
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "promethee.popup"
+
+        Panorama {
+            id: daemon
+            readonly property PrometheeReport report: PrometheeReport {}
+            implicitWidth: 340
+            implicitHeight: journal.y + journal.implicitHeight + 14
+            radius: 4
+            vitals: Promethee.vitals
+            module: "promethee"
+
+            PixelText {
+                x: 15
+                y: 14
+                color: Style.skin.sky
+                shade: Style.skin.skyShade
+                text: Style.skin.words.promethee
+            }
+            PixelText {
+                anchors.right: parent.right
+                anchors.rightMargin: 15
+                y: 14
+                color: Style.skin.skyDim
+                shade: Style.skin.skyShade
+                text: daemon.report.stateLabel
+            }
+            PixelText {
+                x: 15
+                y: 46
+                pixelSize: 5
+                color: Promethee.paused ? Style.skin.skyDim : Style.skin.sky
+                shade: Style.skin.skyShade
+                text: Promethee.available ? daemon.report.reading.headline.value : "FAILED"
+            }
+            KitLabel {
+                x: 15
+                y: 96
+                width: parent.width - 30
+                elide: Text.ElideRight
+                font.weight: Font.Bold
+                color: Style.skin.sky
+                style: Text.Raised
+                styleColor: Style.skin.skyShade
+                text: Promethee.available ? daemon.report.reading.caption : daemon.report.notice
+            }
+
+            Column {
+                id: journal
+                x: 15
+                y: Style.skin.clearing + 26
+                width: parent.width - 30
+                spacing: 5
+
+                Kernel {
+                    stamp: Promethee.elapsed
+                    message: [daemon.report.since, daemon.report.context].filter(part => part).join(", ")
+                }
+                Entry {
+                    visible: daemon.report.notice !== ""
+                    state: "FAILED"
+                    light: Style.alert
+                    message: daemon.report.notice
+                }
+                Repeater {
+                    model: Promethee.available ? daemon.report.facts : []
+                    delegate: Entry {
+                        required property var modelData
+                        message: `${modelData.label}: ${modelData.value}`
+                    }
+                }
+                Entry {
+                    visible: Promethee.profile !== null
+                    state: " LOAD "
+                    light: "#ffd75e"
+                    message: `${Style.skin.words.level}-${Promethee.level.level + 1}.target (~${Promethee.level.minutesLeft} min)`
+                    ratio: Promethee.level.ratio
+                    value: `${Promethee.grouped(Promethee.level.into)} / ${Promethee.grouped(Promethee.level.span)}`
+                    ink: Style.accent
+                }
+                Repeater {
+                    model: daemon.report.topApps
+                    delegate: Entry {
+                        required property var modelData
+                        readonly property bool live: modelData.app === Promethee.window?.app
+                        state: live ? "ACTIVE" : "  OK  "
+                        light: live ? Style.accent : "#5fe06f"
+                        message: `Tracked ${modelData.app ?? ""}`
+                        ratio: Promethee.trackedSeconds > 0 ? (modelData.seconds ?? 0) / Promethee.trackedSeconds : 0
+                        value: Promethee.hoursMinutes(modelData.seconds ?? 0)
+                        ink: live ? Style.accent : Style.neutral
+                    }
+                }
+                Login {
+                    host: "promethee"
+                    beat: daemon.land?.beat ?? 0
+                }
+                Footer {
+                    hint: daemon.report.hint
+                    action: Promethee.available ? "Tableau →" : ""
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "crypto.popup"
+
+        Panorama {
+            id: iceberg
+            readonly property var holdings: Crypto.portfolio
+            readonly property var headline: Crypto.splitPrice(Crypto.price)
+            implicitWidth: 420
+            implicitHeight: journal.y + journal.implicitHeight + 14
+            radius: 4
+            vitals: Crypto.vitals
+            relief: Crypto.series.length > 1 ? Crypto.series : [Crypto.vitals.level]
+            module: "crypto"
+
+            PixelText {
+                x: 15
+                y: 14
+                color: Style.skin.sky
+                shade: Style.skin.skyShade
+                text: Crypto.active?.name ?? Crypto.symbol
+            }
+            PixelText {
+                anchors.right: parent.right
+                anchors.rightMargin: 15
+                y: 14
+                color: Style.skin.skyDim
+                shade: Style.skin.skyShade
+                text: Crypto.stale ? "kernel panic" : Style.skin.words.crypto
+            }
+            Row {
+                x: 15
+                y: 42
+                spacing: 9
+                visible: !Crypto.loading
+                PixelText {
+                    pixelSize: 5
+                    color: Crypto.stale ? Style.skin.skyDim : Style.skin.sky
+                    shade: Style.skin.skyShade
+                    text: iceberg.headline.value
+                }
+                PixelText {
+                    y: 24
+                    color: Style.skin.sky
+                    shade: Style.skin.skyShade
+                    text: iceberg.headline.unit
+                }
+            }
+            PixelText {
+                anchors.right: parent.right
+                anchors.rightMargin: 15
+                y: 50
+                pixelSize: 3
+                color: Style.trendColor(Crypto.trend)
+                shade: Style.skin.skyShade
+                text: Crypto.percent.replace("\u2212", "-")
+            }
+
+            Column {
+                id: journal
+                x: 15
+                y: Style.skin.clearing + 26
+                width: parent.width - 30
+                spacing: 5
+
+                Kernel {
+                    message: "crypto: 1 h, 24 h, 7 j"
+                }
+                Repeater {
+                    model: Crypto.alerts
+                    delegate: Entry {
+                        required property var modelData
+                        state: " WARN "
+                        light: Style.alert
+                        message: modelData.title
+                    }
+                }
+                Repeater {
+                    model: Crypto.coins
+                    delegate: Item {
+                        id: unit
+                        required property var modelData
+                        readonly property color climate: Style.trendColor(modelData.trend)
+                        width: parent.width
+                        height: 18
+                        Entry {
+                            width: 150
+                            state: unit.modelData.trend === "down" ? " DOWN " : "  UP  "
+                            light: unit.climate
+                            message: `${unit.modelData.symbol}${unit.modelData.active ? " *" : ""}`
+                        }
+                        CryptoSparkline {
+                            x: 114
+                            width: 54
+                            height: 15
+                            series: unit.modelData.series
+                            stroke: unit.climate
+                            stepped: true
+                        }
+                        Log {
+                            anchors.right: changes.left
+                            color: Style.text
+                            text: unit.modelData.price
+                        }
+                        CryptoCells {
+                            id: changes
+                            anchors.right: parent.right
+                            labels: [unit.modelData.change_1h, unit.modelData.change_24h, unit.modelData.change_7d]
+                            tones: labels.map(label => Crypto.toneOf(label))
+                        }
+                    }
+                }
+                Entry {
+                    visible: iceberg.holdings !== null
+                    message: `Mounted ${Style.skin.words.portfolio}: ${iceberg.holdings?.total ?? ""} (${iceberg.holdings?.change_24h_pct ?? ""})`
+                }
+                Repeater {
+                    model: iceberg.holdings?.positions ?? []
+                    delegate: Entry {
+                        required property var modelData
+                        message: `${modelData.quantity} ${modelData.symbol}`
+                        ratio: modelData.share ?? 0
+                        value: modelData.value
+                    }
+                }
+                Login {
+                    host: "satoshi"
+                    beat: iceberg.land?.beat ?? 0
+                }
+                Footer {
+                    hint: "Molette : suivante"
+                    action: "Clic droit : graphique →"
+                }
+            }
+        }
+    }
 
     scene: PixelScene {
         property real walked: 20

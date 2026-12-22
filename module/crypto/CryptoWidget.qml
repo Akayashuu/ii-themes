@@ -36,9 +36,17 @@ MouseArea {
     KitPopup {
         hoverTarget: root
         slot: "crypto.popup"
-        panel: Component {
-            CryptoPanel {}
-        }
+        panel: Style.panoramic ? panorama : classic
+    }
+
+    Component {
+        id: panorama
+        CryptoWorld {}
+    }
+
+    Component {
+        id: classic
+        CryptoPanel {}
     }
 
     Component {

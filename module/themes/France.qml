@@ -1,10 +1,395 @@
 import QtQuick
 import qs.modules.kit.core
+import qs.modules.kit.machines
 
 Theme {
+    id: theme
     card: "#0a0f22"
     accent: "#6f8dff"
     text: "#f3f4fa"
+    alert: "#ff7480"
+    positive: "#5be58a"
+
+    readonly property var tricolour: ["#2f55e8", "#e8ecff", "#ef4135"]
+    readonly property var riverboat: [
+        "........gggggggggggggggg.......",
+        ".......wgwgwgwgwgwgwgwgww......",
+        "rwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+        ".bbbbbbbbbbbbbbbbbbbbbbbbbbbbb.",
+        "..bbbbbbbbbbbbbbbbbbbbbbbbbbb.."
+    ]
+
+    skin: Skin {
+        plate: "#17317f"
+        edge: "#3f9a70"
+        ink: "#ffffff"
+        dim: "#b9c8f5"
+        glow: "#ffd45e"
+        sky: "#ffffff"
+        skyDim: "#c9d3f2"
+        skyShade: Qt.alpha("#050816", 0.85)
+        padding: 12
+        clearing: 238
+        words: ({
+            promethee: "Au boulot",
+            level: "Étage",
+            apps: "Brigade du jour",
+            crypto: "Bourse de Paris",
+            coins: "Marché du jour",
+            portfolio: "Bas de laine"
+        })
+    }
+
+    component Firework: PixelScene {
+        id: rocket
+        required property World town
+        required property int shell
+        readonly property int cycle: 34
+        readonly property int clock: time + shell * 14
+        readonly property int salvo: Math.floor(clock / cycle) * 5 + shell * 40
+        width: 84
+        height: 126
+        x: town.snap(Math.max(0, Math.min(town.width - width, town.tower - width / 2 + (shell % 2 ? 1 : -1) * (36 + scatter(salvo) * 84))))
+        y: 33 + town.snap(scatter(salvo + 9) * 30)
+        interval: 120
+        visible: !town.asleep
+        vitals: town.vitals
+        onDrawn: context => {
+            const age = clock % cycle;
+            if (age < 8) {
+                paintBlock(context, 14, rows - (rows - 14) * age / 8, 1, 3, "#ffe9a8");
+                return;
+            }
+            const strength = Math.max(0, 1 - (age - 8) / 20);
+            for (let ray = 0; ray < 16 && strength > 0; ray++) {
+                for (let tail = 0; tail < 3; tail++) {
+                    const distance = Math.max(0, Math.min(13, (age - 8) * 1.1) - tail * 2);
+                    paintBlock(context, 14 + Math.cos(ray * Math.PI / 8) * distance, 14 + Math.sin(ray * Math.PI / 8) * distance + age * 0.08, 1, 1, Qt.alpha(["#7d9aff", "#ffffff", "#ff5a69"][(salvo + shell) % 3], strength * (1 - tail * 0.3)));
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "kit.backdrop"
+
+        World {
+            id: paris
+            readonly property bool measured: module === "machines"
+            readonly property real quay: snap(measured ? height - 39 : Style.skin.clearing - 33)
+            readonly property real peak: measured ? 69 : module === "promethee" ? 54 : 45
+            readonly property int girders: Math.round((quay - peak) / 3)
+            readonly property real tower: snap(measured ? width / stations - (stations > 1 ? 0 : 75) : width * (module === "promethee" ? 0.8 : 0.61))
+            horizon: module === "crypto" ? 157 : quay - 36
+            swing: module === "crypto" ? 62 : 0
+
+            function girth(ascent) {
+                return (25 * Math.pow(1 - ascent, 2.5) + 1) * Math.min(1, girders / 108 * 1.15);
+            }
+
+            PixelScene {
+                id: capital
+                anchors.fill: parent
+                still: true
+                vitals: paris.vitals
+                cue: paris.outline
+                onDrawn: context => {
+                    paintSky(context);
+                    paintStars(context, columns / 6, 5, paris.quay / 6);
+                    paintRoofs(context, 40, 9, "#18224a", false);
+                    paintRoofs(context, 0, 0, "#222e5e", true);
+                    paintTower(context);
+                    paintSeine(context);
+                }
+
+                function paintSky(context) {
+                    const breadth = columns / 3;
+                    for (let y = 0; y < paris.quay / 3; y += 2) {
+                        const strength = 0.08 + 0.2 * Math.floor(y / paris.quay * 3 * 6) / 6;
+                        theme.tricolour.forEach((ink, band) => paintBlock(context, Math.floor(band * breadth), y, Math.ceil(breadth), 2, blend(Style.card, faded(ink), strength)));
+                        for (let seam = 1; seam < 3; seam++) {
+                            for (let x = -8; x < 8; x++) {
+                                const right = (x + 8) / 16 > dither(x + 8, y / 2);
+                                paintBlock(context, Math.floor(seam * breadth) + x, y, 1, 2, blend(Style.card, faded(theme.tricolour[right ? seam : seam - 1]), strength));
+                            }
+                        }
+                    }
+                }
+
+                function paintRoofs(context, seed, lift, wall, inhabited) {
+                    const street = paris.quay / 3;
+                    for (let x = 0, block = seed; x < columns; block++) {
+                        const breadth = 9 + Math.floor(scatter(block + 5) * 7);
+                        const tall = lift + (paris.module === "crypto" ? street - Math.round(paris.surfaceAt((x + breadth / 2) * 3) / 3) : 9 + Math.floor(scatter(block + 25) * 7));
+                        const eaves = street - tall + 4;
+                        paintBlock(context, x, eaves, breadth - 1, tall - 4, wall);
+                        for (let slope = 0; slope < 4; slope++)
+                            paintBlock(context, x + (slope < 2 ? 2 : 1), eaves - 4 + slope, breadth - (slope < 2 ? 5 : 3), 1, faded(blend(wall, "#8fa6e0", inhabited ? 0.5 - slope * 0.08 : 0.16)));
+                        paintBlock(context, x + 2 + block % 3, eaves - 6, 2, 2, faded(inhabited ? "#a5584a" : wall));
+                        if (inhabited) {
+                            paintBlock(context, x, eaves, breadth - 1, 1, faded("#5b6ca8"));
+                            for (let storey = eaves + 2; storey < street - 2; storey += 4) {
+                                for (let pane = x + 1; pane < x + breadth - 2; pane += 3)
+                                    paintBlock(context, pane, storey, 1, 2, scatter(pane * 7 + storey) < 0.5 && !asleep ? "#ffd98a" : "#131b3c");
+                            }
+                        }
+                        x += breadth;
+                    }
+                }
+
+                function paintTower(context) {
+                    const axis = paris.tower / 3;
+                    for (let step = 0; step < paris.girders; step++) {
+                        const ascent = step / paris.girders;
+                        const joist = ascent * 108;
+                        const half = paris.girth(ascent);
+                        const y = paris.quay / 3 - 1 - step;
+                        const deck = joist >= 28 && joist < 31 || joist >= 54 && joist < 57 || joist >= 98 && joist < 100;
+                        const lit = !asleep && ascent < level;
+                        const metal = lit ? (stormy ? tint : "#f2b84b") : blend(Style.card, "#8b9ccf", 0.62);
+                        const dark = blend(Style.card, metal, 0.6);
+                        const reach = Math.round(half) + (deck ? 2 : 0);
+                        const leg = Math.max(2, Math.round(half * 0.36));
+                        for (let x = -reach; x <= reach; x++) {
+                            const inside = Math.abs(x) < reach - leg - 1;
+                            const arch = joist < 28 && inside && (joist < 20 || Math.abs(x) < (Math.sqrt(28 - joist) * 3 - 3) * paris.girders / 108);
+                            if (!deck && (arch || joist >= 31 && joist < 54 && inside))
+                                continue;
+                            const rim = Math.abs(x) === reach || Math.abs(x) === reach - leg && joist < 54;
+                            const brace = wrap(x + step, 4) === 0 || wrap(x - step, 4) === 0;
+                            if (deck || rim || brace || half < 3)
+                                paintPixels(context, axis + x, y, 1, deck || rim ? metal : dark);
+                            else
+                                paintPixels(context, axis + x, y, 1, blend(Style.card, metal, 0.22));
+                        }
+                    }
+                }
+
+                function paintSeine(context) {
+                    const bank = paris.quay / 3;
+                    paintBlock(context, 0, bank, columns, 2, faded("#6d7fb8"));
+                    paintBlock(context, 0, bank + 2, columns, 1, "#2a3769");
+                    paintBlock(context, 0, bank + 3, columns, rows - bank - 3, "#0c1536");
+                    for (let arch = 4; arch < columns; arch += 12)
+                        paintBlock(context, arch, bank + 1, 1, 2, "#18224a");
+                    for (let index = 0; index < columns; index++) {
+                        const golden = index % 3 === 0;
+                        const x = Math.floor(golden ? paris.tower / 3 + (scatter(index) - 0.5) * 40 : scatter(index + 40) * columns);
+                        paintPixels(context, x, bank + 4 + Math.floor(scatter(index + 90) * (golden ? 8 : Math.max(1, rows - bank - 4))), 2 + index % 4, blend("#0c1536", golden && !asleep ? (stormy ? tint : "#f2b84b") : "#7d9aff", 0.4));
+                    }
+                }
+            }
+
+            Repeater {
+                model: 2
+                delegate: Firework {
+                    required property int index
+                    town: paris
+                    shell: index
+                }
+            }
+
+            Repeater {
+                model: paris.asleep ? 0 : 9
+                delegate: Rectangle {
+                    required property int index
+                    readonly property real ascent: capital.scatter(index * 7 + Math.floor(paris.beat / 3)) * paris.vitals.level
+                    x: paris.tower + Math.round((capital.scatter(index + paris.beat % 97) * 2 - 1) * paris.girth(ascent)) * 3
+                    y: paris.quay - 3 - paris.snap(ascent * paris.girders * 3)
+                    width: 3
+                    height: 3
+                    color: "#fffbe0"
+                }
+            }
+
+            Rectangle {
+                x: paris.tower
+                y: paris.peak - 9
+                width: 3
+                height: 9
+                color: paris.asleep ? Style.muted : paris.beat % 12 < 6 ? "#ffffff" : "#ff4658"
+            }
+
+            PixelSprite {
+                pixelSize: 3
+                x: paris.snap(paris.crossing(paris.travel * 1.5 + paris.width * 0.55, implicitWidth))
+                y: paris.quay + (paris.measured ? 15 : 12)
+                color: "#ffffff"
+                inks: ({
+                    "w": paris.asleep ? "#6f7894" : "#f3f4fa",
+                    "g": paris.asleep ? "#2b3354" : "#ffd98a",
+                    "b": paris.asleep ? "#39415e" : "#3a62f0",
+                    "r": "#ef4135"
+                })
+                frames: [theme.riverboat]
+            }
+        }
+    }
+
+    component Enamel: Rectangle {
+        property bool hot: false
+        property int inset: 3
+        color: hot ? "#7d1426" : Style.skin.plate
+        border.width: inset
+        border.color: hot ? "#ff7b87" : Style.skin.edge
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: parent.inset + 1
+            color: "transparent"
+            border.width: 1
+            border.color: Qt.alpha("#ffffff", 0.65)
+        }
+    }
+
+    Override {
+        slot: "kit.plate"
+
+        Enamel {
+            required property int place
+            required property string title
+        }
+    }
+
+    Override {
+        slot: "kit.meter"
+
+        Item {
+            id: line
+            required property real ratio
+            required property color ink
+            readonly property int stops: Math.max(2, Math.round(width / 17))
+
+            Repeater {
+                model: 2
+                delegate: Rectangle {
+                    required property int index
+                    y: 3
+                    width: line.width * (index ? Math.min(1, line.ratio) : 1)
+                    height: 3
+                    color: index ? line.ink : "#3f59ad"
+                }
+            }
+            Repeater {
+                model: line.stops
+                delegate: Rectangle {
+                    required property int index
+                    readonly property bool served: line.ratio > 0 && index <= line.ratio * (line.stops - 1) + 0.01
+                    x: Math.round(index * (line.width - width) / (line.stops - 1))
+                    width: 9
+                    height: 9
+                    radius: 4.5
+                    color: served ? "#ffffff" : Style.skin.plate
+                    border.width: 2
+                    border.color: served ? line.ink : "#6f87d6"
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "machines.popup"
+
+        MachineStage {
+            radius: 10
+
+            MachineWorld {
+                id: quarter
+                implicitHeight: 432
+                readonly property bool alone: Settings.values.layout === "rows" || Settings.values.machines.length < 2
+                readonly property bool eastward: !alone && place % 2 === 1
+                readonly property int breadth: alone ? 144 : 192
+
+                Column {
+                    x: quarter.eastward ? quarter.width - width - 15 : 15
+                    y: 48
+                    width: quarter.breadth
+                    spacing: 3
+
+                    PixelText {
+                        x: quarter.eastward ? parent.width - width : 0
+                        pixelSize: 6
+                        shade: "#cc0a0f22"
+                        color: quarter.tone(quarter.lead, "#ffffff")
+                        text: quarter.lead.headline.value
+                    }
+                    KitLabel {
+                        width: parent.width
+                        horizontalAlignment: quarter.eastward ? Text.AlignRight : Text.AlignLeft
+                        style: Text.Outline
+                        styleColor: Style.skin.skyShade
+                        text: `${quarter.lead.headline.unit} ${quarter.lead.caption}`
+                    }
+                }
+
+                Column {
+                    x: quarter.eastward ? quarter.width - width - 15 : 15
+                    y: quarter.height - 48 - height
+                    width: quarter.breadth
+                    spacing: 4
+
+                    Repeater {
+                        model: [...quarter.others, ...quarter.disks]
+                        delegate: Enamel {
+                            id: address
+                            required property var modelData
+                            width: quarter.breadth
+                            height: 30
+                            inset: 2
+                            hot: modelData.warning
+
+                            KitLabel {
+                                x: 9
+                                y: 6
+                                width: address.width - 24 - figures.width
+                                elide: Text.ElideMiddle
+                                font.pixelSize: quarter.alone ? 10 : 11
+                                font.weight: Font.Bold
+                                color: "#ffffff"
+                                text: address.modelData.label
+                            }
+                            KitLabel {
+                                id: figures
+                                anchors.right: parent.right
+                                anchors.rightMargin: 9
+                                y: 6
+                                font.pixelSize: quarter.alone ? 10 : 11
+                                color: "#ffffff"
+                                text: address.modelData.summary
+                            }
+                            Rectangle {
+                                x: 9
+                                y: parent.height - 9
+                                width: parent.width - 18
+                                height: 3
+                                color: Qt.alpha("#ffffff", 0.2)
+
+                                Rectangle {
+                                    width: parent.width * Math.min(1, address.modelData.ratio)
+                                    height: 3
+                                    color: address.modelData.warning ? "#ffb3ba" : Style.skin.glow
+                                }
+                            }
+                        }
+                    }
+                }
+
+                PixelText {
+                    x: 15
+                    y: 15
+                    text: quarter.machine.name
+                    color: "#f3f4fa"
+                }
+                PixelText {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 15
+                    y: 15
+                    color: "#f3f4fa"
+                    text: quarter.asleep ? "en pause" : quarter.machine.status
+                }
+            }
+        }
+    }
 
     scene: PixelScene {
         readonly property int ground: rows - 2

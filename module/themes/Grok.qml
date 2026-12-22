@@ -1,10 +1,299 @@
 import QtQuick
 import qs.modules.kit.core
+import qs.modules.kit.machines
 
 Theme {
+    id: theme
     card: "#050505"
     accent: "#e8e8e8"
     text: "#f5f5f5"
+
+    readonly property var astronautFrames: [
+        [
+            "...wwwww...",
+            "..wkkkkkw..",
+            "..wkkkgkw..",
+            "..wkkkkkw..",
+            "...wwwww..w",
+            ".#wwwwwwww.",
+            "w#wwkkkww..",
+            ".#wwwwwww..",
+            "...ww.ww...",
+            "...ww.www.."
+        ],
+        [
+            "...wwwww...",
+            "..wkkkkkw..",
+            "..wkkkgkw..",
+            "..wkkkkkw..",
+            "w..wwwww...",
+            ".#wwwwwww..",
+            ".#wwkkkwww.",
+            ".#wwwwwww.w",
+            "...ww.ww...",
+            "..www.ww..."
+        ]
+    ]
+
+    skin: Skin {
+        plate: "#e0050505"
+        edge: "#3a3a3a"
+        ink: "#ffffff"
+        dim: "#9a9a9a"
+        glow: "#ffffff"
+        sky: "#ffffff"
+        skyDim: "#b8b8b8"
+        skyShade: "#cc000000"
+        words: ({
+            promethee: "Horizon",
+            level: "Orbite",
+            apps: "Matière absorbée",
+            crypto: "Singularité",
+            coins: "Corps célestes",
+            portfolio: "Masse totale"
+        })
+    }
+
+    Override {
+        slot: "kit.backdrop"
+
+        World {
+            id: abyss
+            readonly property bool vast: module === "machines"
+            horizon: vast ? 236 : module === "promethee" ? 184 : 172
+            swing: vast ? 26 : module === "promethee" ? 24 : 74
+
+            PixelScene {
+                anchors.fill: parent
+                interval: 400
+                vitals: abyss.vitals
+                onDrawn: context => paintStars(context, Math.round(columns * 0.6), 11, abyss.horizon / pixelSize)
+            }
+
+            PixelScene {
+                width: parent.width
+                height: 240
+                vitals: abyss.vitals
+                interval: 150
+                readonly property int core: abyss.vast ? 16 : 10
+                readonly property int centreX: Math.round(abyss.vast ? columns / 2 : columns - (abyss.module === "crypto" ? 52 : 24))
+                readonly property int centreY: abyss.vast ? 47 : 36
+                readonly property int brink: Math.round(core * 1.25)
+                readonly property int reach: Math.round(abyss.vast ? columns * (0.36 + level * 0.18) : 28 + level * 14)
+                readonly property real tilt: abyss.vast ? 6.4 : 5.2
+                readonly property var halo: {
+                    const cells = [];
+                    const depth = Math.max(core + 6, Math.ceil(reach / tilt));
+                    for (let y = -depth; y <= depth; y++) {
+                        for (let x = -reach; x <= reach; x++) {
+                            const round = Math.hypot(x, y);
+                            const tilted = Math.hypot(x, y * tilt);
+                            const front = tilted > brink && tilted < reach && (y >= 0 || round > core);
+                            const arch = round > core && round < core + 6 ? 1 - (round - core) / 7 : 0;
+                            if (round <= core && !(front && y > 0))
+                                continue;
+                            const glow = front ? 1.15 * (1 - Math.sqrt((tilted - brink) / (reach - brink))) + 0.12 : 0;
+                            if (glow > 0.05 || arch > 0)
+                                cells.push([centreX + x, centreY + y, Math.max(glow, arch) * (front ? 1 - x / reach * 0.35 : 0.85), Math.atan2(front ? y * tilt : y, x) * 2 + (front ? tilted * 0.3 : 0)]);
+                        }
+                    }
+                    return cells;
+                }
+                onDrawn: context => {
+                    const swirl = abyss.travel * 0.3;
+                    const tones = [0.14, 0.34, 0.62, 1].map(strength => blend("#000000", tint, strength));
+                    const lit = [[], [], [], []];
+                    for (const [x, y, glow, phase] of halo) {
+                        const strength = Math.floor(glow * (0.66 + 0.34 * Math.sin(phase - swirl)) * 4 + dither(x, y) - 0.2);
+                        if (strength > 0)
+                            lit[Math.min(3, strength - 1)].push([x, y]);
+                    }
+                    paintDisc(context, centreX, centreY, core, "#000000");
+                    lit.forEach((cells, index) => {
+                        context.fillStyle = tones[index];
+                        for (const [x, y] of cells)
+                            context.fillRect(x * 3, y * 3, 3, 3);
+                    });
+                }
+            }
+
+            PixelScene {
+                anchors.fill: parent
+                still: true
+                vitals: abyss.vitals
+                cue: abyss.outline
+                onDrawn: context => {
+                    const dusts = ["#8a8a8a", "#5a5a5a", "#383838", "#222222", "#121212"];
+                    const surfaces = Array.from({ length: columns }, (unused, x) => Math.round(abyss.surfaceAt(x * pixelSize) / pixelSize));
+                    surfaces.forEach((top, x) => {
+                        paintBlock(context, x, top, 1, rows - top, "#050505");
+                        paintPixels(context, x, top, 1, blend("#050505", tint, 0.95));
+                        for (let y = top + 1; y < Math.min(rows, top + 22); y++) {
+                            const layer = Math.floor((y - top) / 4 + dither(x, y) * 1.2);
+                            if (layer < dusts.length)
+                                paintPixels(context, x, y, 1, dusts[layer]);
+                        }
+                    });
+                    for (let crater = 0; crater < columns / 11; crater++) {
+                        const middle = Math.floor(scatter(crater + 5) * columns);
+                        const breadth = 2 + Math.floor(scatter(crater + 40) * 5);
+                        const line = (surfaces[middle] ?? 0) + 3 + Math.floor(scatter(crater + 90) * 7);
+                        paintBlock(context, middle - breadth, line, breadth * 2, 1, "#161616");
+                        paintBlock(context, middle - breadth + 1, line + 1, breadth * 2 - 2, 1, "#2a2a2a");
+                        paintBlock(context, middle - breadth + 1, line + 2, breadth * 2 - 2, 1, "#a0a0a0");
+                    }
+                }
+            }
+
+            PixelSprite {
+                readonly property real path: abyss.crossing(abyss.travel * 1.1 + abyss.width * 0.35, 60)
+                pixelSize: 3
+                interval: 700
+                frames: astronautFrames
+                inks: ({ "#": "#8a8a8a", "w": abyss.asleep ? "#777777" : "#f5f5f5", "k": "#1c1c1c", "g": abyss.asleep ? "#1c1c1c" : "#ffffff" })
+                x: abyss.snap(path)
+                y: abyss.snap(abyss.surfaceAt(path + 16) - 32 - 14 * Math.abs(Math.sin(path * 0.045)))
+            }
+        }
+    }
+
+    Override {
+        slot: "kit.plate"
+
+        Rectangle {
+            required property int place
+            required property bool hot
+            required property string title
+            color: Style.skin.plate
+
+            Rectangle {
+                width: parent.width
+                height: 1
+                color: Style.skin.edge
+            }
+            Rectangle {
+                width: 24
+                height: 2
+                color: parent.hot ? Style.alert : "#ffffff"
+            }
+        }
+    }
+
+    Override {
+        slot: "kit.meter"
+
+        Item {
+            id: ray
+            required property real ratio
+            required property color ink
+
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width
+                height: 1
+                color: "#3a3a3a"
+            }
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.round(parent.width * ray.ratio)
+                height: 3
+                color: ray.ink
+            }
+            Rectangle {
+                x: Math.round((parent.width - width) * ray.ratio)
+                anchors.verticalCenter: parent.verticalCenter
+                width: 3
+                height: 9
+                color: ray.ink
+            }
+        }
+    }
+
+    Override {
+        slot: "machines.popup"
+
+        MachineStage {
+            radius: 0
+
+            MachineWorld {
+                id: probe
+                implicitHeight: 292 + readings.length * 29
+
+                PixelText {
+                    x: 18
+                    y: 16
+                    text: probe.machine.name
+                }
+                PixelText {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 18
+                    y: 16
+                    color: Style.skin.skyDim
+                    text: probe.asleep ? "signal perdu" : probe.machine.status
+                }
+                PixelText {
+                    id: mass
+                    x: 18
+                    y: 42
+                    pixelSize: 4
+                    color: probe.tone(probe.lead, "#ffffff")
+                    shade: Style.skin.skyShade
+                    text: probe.lead.headline.value
+                }
+                KitLabel {
+                    anchors.left: mass.right
+                    anchors.leftMargin: 8
+                    y: 58
+                    color: Style.skin.skyDim
+                    style: Text.Outline
+                    styleColor: "#050505"
+                    text: probe.lead.headline.unit
+                }
+
+                Column {
+                    x: 18
+                    y: 280
+                    width: parent.width - 36
+                    Repeater {
+                        model: probe.readings
+                        delegate: Item {
+                            id: entry
+                            required property var modelData
+                            width: parent.width
+                            height: 29
+                            Rectangle {
+                                width: parent.width
+                                height: 1
+                                color: "#333333"
+                            }
+                            Rectangle {
+                                width: Math.round(parent.width * entry.modelData.ratio)
+                                height: 1
+                                color: probe.tone(entry.modelData, "#ffffff")
+                            }
+                            KitLabel {
+                                anchors.verticalCenter: parent.verticalCenter
+                                color: Style.skin.dim
+                                text: entry.modelData.label
+                            }
+                            KitLabel {
+                                anchors.verticalCenter: parent.verticalCenter
+                                x: 112
+                                color: Style.neutral
+                                text: probe.share(entry.modelData)
+                            }
+                            KitLabel {
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.right: parent.right
+                                color: probe.tone(entry.modelData, "#ffffff")
+                                text: entry.modelData.summary
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     scene: PixelScene {
         property real turned: 0

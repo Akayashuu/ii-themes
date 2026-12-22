@@ -1,10 +1,360 @@
 import QtQuick
 import qs.modules.kit.core
+import qs.modules.kit.machines
 
 Theme {
+    id: theme
     card: "#0d1114"
     accent: "#8fc7c9"
     text: "#f2f4f4"
+
+    skin: Skin {
+        plate: Qt.alpha("#101417", 0.9)
+        edge: "#f1f1ec"
+        dim: "#a9b3b6"
+        glow: "#a9e0e2"
+        skyDim: "#c3cdd0"
+        skyShade: Qt.alpha("#05080a", 0.8)
+        padding: 14
+        clearing: 222
+        words: ({
+            promethee: "Kentoc'h mervel",
+            level: "Vent force",
+            apps: "Équipage du jour",
+            crypto: "Marée 24 h",
+            coins: "Criée du matin",
+            portfolio: "Trésor d'Ys"
+        })
+    }
+
+    readonly property var ermine: ["..#..", "#.#.#", "..#..", ".###.", "#.#.#"]
+
+    component Ship: PixelSprite {
+        required property World sea
+        property real speed: 2.4
+        property real start: 0
+        property int keel: 27
+        readonly property real distance: sea.travel * speed + start
+        pixelSize: 3
+        x: sea.snap(sea.crossing(distance, implicitWidth))
+        y: sea.snap(sea.surfaceAt(x + implicitWidth / 2) + Math.sin(sea.beat * 0.12 + start) * 3 - keel)
+        inks: ({ "m": "#7a5a3c", "h": "#d8404b", "k": "#a9b3b6", "r": "#c9553c", "n": "#23405c", "y": "#ffd98a" })
+    }
+
+    Override {
+        slot: "kit.backdrop"
+
+        World {
+            id: coast
+            readonly property bool charted: module === "crypto"
+            readonly property int lighthouse: snap(width * (module === "promethee" ? 0.82 : charted ? 0.64 : 0.5)) / 3
+            readonly property int lantern: charted ? 25 : 18
+            horizon: module === "machines" ? 141 : module === "promethee" ? 186 : 147
+            swing: module === "machines" ? 60 : module === "promethee" ? 36 : 102
+
+            PixelScene {
+                anchors.fill: parent
+                still: true
+                vitals: coast.vitals
+                cue: coast.outline
+                onDrawn: context => {
+                    const surfaceOf = x => Math.round(coast.surfaceAt(x * 3) / 3);
+                    paintStars(context, Math.round(columns / 5), 8, 44);
+                    for (let x = 0; x < columns; x++) {
+                        const surface = surfaceOf(x);
+                        const isle = Math.max(0, 4 - Math.abs(wrap(x + 26, 104) - 52) * 0.16 + scatter(x >> 2));
+                        paintBlock(context, x, surface - 4 - isle, 1, isle + 6, "#1b2429");
+                        for (let y = surface + 5; y < rows; y++)
+                            paintPixels(context, x, y, 1, blend(Style.card, tint, 0.38 - Math.floor((y - surface) / 9 + dither(x, y)) * 0.045));
+                        const sand = 5 + Math.round(2 * Math.sin(x * 0.06) + scatter(x >> 1));
+                        paintBlock(context, x, rows - sand, 1, sand, blend(Style.card, faded("#d8c08c"), 0.5));
+                        paintPixels(context, x, rows - 1 - Math.floor(scatter(x + 7) * 4), 1, blend(Style.card, faded("#d8c08c"), 0.38));
+                        paintPixels(context, x, rows - sand, 1, blend(Style.card, "#ffffff", 0.55));
+                    }
+                    if (!coast.charted) {
+                        const cliff = 24;
+                        const summit = surfaceOf(6) - 8;
+                        for (let x = 0; x < cliff; x++) {
+                            const top = summit + Math.round(Math.pow(x / cliff, 3) * 16 + scatter(x) * 1.2);
+                            paintBlock(context, x, top, 1, surfaceOf(x) + 6 - top, scatter(x >> 1) < 0.5 ? "#2c3438" : "#343e42");
+                            if (top < surfaceOf(x))
+                                paintBlock(context, x, top, 1, 2, faded("#6f8f56"));
+                        }
+                        [[2, 7], [8, 9], [14, 6]].forEach(([x, tall]) => {
+                            paintBlock(context, x, summit - tall + 1, 3, tall, faded("#8b979b"));
+                            paintBlock(context, x + 2, summit - tall + 2, 1, tall - 1, faded("#5a656b"));
+                        });
+                    }
+                    const tower = coast.lighthouse;
+                    const foot = surfaceOf(tower);
+                    for (let x = -14; x <= 14; x++) {
+                        const top = foot - Math.round(6 - Math.abs(x) * 0.42 + scatter(x + 40) * 2);
+                        paintBlock(context, tower + x, top, 1, foot + 5 - top, scatter(x + 90) < 0.5 ? "#2c3438" : "#3a464b");
+                    }
+                    for (let y = coast.lantern + 3; y < foot - 4; y++) {
+                        const half = 3 + Math.floor((y - coast.lantern) / 11);
+                        const white = Math.floor((y - coast.lantern - 3) / 6) % 2 === 1;
+                        paintBlock(context, tower - half, y, half * 2 + 1, 1, faded(white ? "#f4f4f0" : "#d8404b"));
+                        paintBlock(context, tower + half - 1, y, 2, 1, faded(white ? "#c3c8cc" : "#a32c3a"));
+                    }
+                    paintBlock(context, tower - 5, coast.lantern + 2, 11, 1, faded("#8b979b"));
+                    paintBlock(context, tower - 2, coast.lantern - 2, 5, 4, asleep ? Style.track : "#fff3c4");
+                    paintBlock(context, tower - 3, coast.lantern - 3, 7, 1, faded("#d8404b"));
+                    paintBlock(context, tower - 1, coast.lantern - 4, 3, 1, faded("#d8404b"));
+                }
+            }
+
+            PixelScene {
+                property real turned: 0
+                visible: coast.awake
+                width: parent.width
+                height: (coast.lantern + 18) * 3
+                interval: 120
+                vitals: coast.vitals
+                onAdvanced: turned += 0.05 + agitation * 0.2
+                onDrawn: context => {
+                    const sweep = Math.cos(turned);
+                    const side = sweep < 0 ? -1 : 1;
+                    const reach = Math.abs(sweep) * columns * 0.55;
+                    for (let step = 4; step < reach; step++) {
+                        const half = Math.min(16, Math.round(step * 0.1));
+                        const strength = 0.55 * (1 - step / (columns * 0.56));
+                        paintBlock(context, coast.lighthouse + side * step, coast.lantern - half, 1, half * 2 + 1, Qt.alpha("#ffe9a8", Math.ceil(strength * 6) / 14));
+                    }
+                }
+            }
+
+            Ship {
+                sea: coast
+                speed: -1.1
+                start: coast.width * 0.72
+                color: "#f1f1ec"
+                keel: 30
+                frames: [[".........m...........", "....rrrr.m.rrrrr.....", "...rrrrr.m.rrrrrr....", "..rrrrrr.m.rrrrrrr...", ".rrrrrrr.m.rrrrrrrr..", "rrrrrrrr.m.rrrrrrrrr.", ".........m...........", "nnnnnnnnnnnnnnnnnnnnn", ".nnynnynnynnynnynnnn.", "..kkkkkkkkkkkkkkkkk..", "...nnnnnnnnnnnnnnn..."]]
+            }
+            Ship {
+                sea: coast
+                start: coast.width * 0.3
+                color: "#f4f4f0"
+                frames: [["......m.......", ".....#m.......", "....##mk......", "...###mkk.....", "..####mkkk....", ".#####mkkkk...", "......m.......", "hhhhhhhhhhhhhh", ".hhhhhhhhhhhh.", "..hhhhhhhhhh.."]]
+            }
+
+            PixelScene {
+                y: coast.snap(coast.horizon - coast.swing / 2) - 24
+                width: parent.width
+                height: coast.snap(coast.swing) + 48
+                interval: 120
+                vitals: coast.vitals
+                onDrawn: context => {
+                    const swing = asleep ? 0.4 : 0.7 + agitation * 2.5;
+                    for (let x = 0; x < columns; x++) {
+                        const calm = Math.round((coast.surfaceAt(x * 3) - y) / 3);
+                        const crest = Math.round(calm + swing * (Math.sin(x * 0.16 + time * 0.16) + 0.5 * Math.sin(x * 0.37 - time * 0.23)));
+                        paintBlock(context, x, crest, 1, 1, blend(Style.card, "#ffffff", 0.78));
+                        paintBlock(context, x, crest + 1, 1, 3, blend(Style.card, tint, 0.62));
+                        paintBlock(context, x, crest + 4, 1, Math.max(1, calm + 6 - crest - 4), blend(Style.card, tint, 0.42));
+                    }
+                }
+            }
+
+            Repeater {
+                model: coast.asleep ? 0 : Math.round(coast.width / 105)
+                delegate: PixelSprite {
+                    required property int index
+                    pixelSize: 3
+                    interval: 260 + index * 70
+                    color: "#e8edee"
+                    x: coast.snap(coast.crossing(coast.travel * (1.6 + index * 0.3) + index * 173, 27))
+                    y: coast.snap(coast.horizon - coast.swing / 2 - 27 - index % 3 * 12 + 6 * Math.sin(coast.beat * 0.06 + index))
+                    frames: [["#.....#", ".#...#.", "..###.."], [".......", "###.###", "...#..."]]
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "kit.plate"
+
+        Rectangle {
+            id: pennant
+            required property int place
+            required property bool hot
+            required property string title
+            readonly property color bone: hot ? Style.alert : Style.skin.edge
+            color: Style.skin.plate
+            border.width: 2
+            border.color: bone
+
+            Repeater {
+                model: 5
+                delegate: Rectangle {
+                    required property int index
+                    readonly property real stripe: pennant.height / 9
+                    y: Math.round((index * 2 + 1) * stripe) - (index === 4 ? stripe : 0)
+                    visible: index < 4
+                    width: 8
+                    height: Math.round(stripe)
+                    color: pennant.bone
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "kit.meter"
+
+        Row {
+            id: ermines
+            required property real ratio
+            required property color ink
+            readonly property int count: Math.max(1, Math.floor((width + 4) / 14))
+            readonly property int full: ratio > 0 ? Math.max(1, Math.round(ratio * count)) : 0
+            spacing: 4
+
+            Repeater {
+                model: ermines.count
+                delegate: PixelSprite {
+                    required property int index
+                    frames: [theme.ermine]
+                    color: index < ermines.full ? ermines.ink : Qt.alpha(ermines.ink, 0.22)
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "machines.popup"
+
+        MachineStage {
+            radius: 6
+
+            MachineWorld {
+                id: mast
+                implicitHeight: 432
+                readonly property int stripe: 24
+                readonly property color linen: asleep ? "#9aa1a5" : "#f1f1ec"
+                readonly property color night: "#14181b"
+
+                Rectangle {
+                    x: 9
+                    y: 171
+                    width: 6
+                    height: parent.height - y - 9
+                    color: "#8b6a48"
+                }
+                Rectangle {
+                    x: 6
+                    y: 165
+                    width: 12
+                    height: 9
+                    color: mast.asleep ? "#9aa1a5" : "#ffd98a"
+                }
+
+                Item {
+                    id: flag
+                    readonly property int canton: 122
+                    x: 15
+                    y: 186
+                    width: parent.width - 21
+                    height: mast.stripe * 9
+
+                    Repeater {
+                        model: 9
+                        delegate: Rectangle {
+                            required property int index
+                            y: index * mast.stripe
+                            width: flag.width - (index % 4 === 0 ? 0 : 3)
+                            height: mast.stripe
+                            color: index % 2 ? mast.linen : mast.night
+                        }
+                    }
+                    Repeater {
+                        model: [...mast.others, ...mast.disks].slice(0, 7)
+                        delegate: Item {
+                            id: band
+                            required property var modelData
+                            required property int index
+                            readonly property bool gauge: index < mast.others.length
+                            readonly property int row: gauge ? index + 1 : 4 + index - mast.others.length
+                            readonly property bool pale: row % 2 === 1
+                            readonly property color ink: modelData.warning ? (pale ? "#c2182b" : "#ff7480") : pale ? mast.night : "#f1f1ec"
+                            x: row < 4 ? flag.canton : 0
+                            y: row * mast.stripe
+                            width: flag.width - x - 3
+                            height: mast.stripe
+
+                            KitLabel {
+                                x: 10
+                                y: 2
+                                font.weight: Font.Bold
+                                color: band.ink
+                                text: band.modelData.label
+                            }
+                            KitLabel {
+                                anchors.right: parent.right
+                                anchors.rightMargin: 9
+                                y: 2
+                                color: band.ink
+                                text: band.modelData.summary
+                            }
+                            Rectangle {
+                                anchors.bottom: parent.bottom
+                                width: Math.round(parent.width * band.modelData.ratio)
+                                height: 4
+                                color: band.modelData.warning ? "#e0293d" : "#4aa3a6"
+                            }
+                        }
+                    }
+                    Rectangle {
+                        width: flag.canton
+                        height: mast.stripe * 4
+                        color: mast.linen
+
+                        Repeater {
+                            model: 9
+                            delegate: PixelSprite {
+                                required property int index
+                                x: 8 + index % 5 * 24 + (index > 4 ? 12 : 0)
+                                y: index > 4 ? 82 : 5
+                                color: mast.night
+                                frames: [theme.ermine]
+                            }
+                        }
+                        PixelText {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: 22
+                            pixelSize: 5
+                            color: mast.stormy ? "#c2182b" : mast.night
+                            text: mast.lead.headline.value
+                        }
+                        KitLabel {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: 64
+                            font.pixelSize: 10
+                            color: mast.night
+                            text: `${mast.lead.headline.unit} ${mast.lead.caption}`.replace("de ", "")
+                        }
+                    }
+                }
+
+                PixelText {
+                    x: 15
+                    y: 15
+                    text: mast.machine.name
+                    color: "#f2f4f4"
+                    shade: Style.skin.skyShade
+                }
+                PixelText {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 15
+                    y: 15
+                    color: "#f2f4f4"
+                    shade: Style.skin.skyShade
+                    text: mast.asleep ? "basse mer" : mast.machine.status
+                }
+            }
+        }
+    }
 
     scene: PixelScene {
         property real turned: 0

@@ -1,9 +1,12 @@
 import QtQuick
 import qs.modules.common
 import qs.modules.kit.core
+import qs.modules.kit.crypto
+import qs.modules.kit.machines
 import qs.modules.kit.promethee
 
 Theme {
+    id: theme
     card: "#1f1e1b"
     accent: "#d97757"
     text: "#f0eee6"
@@ -79,6 +82,581 @@ Theme {
                     color: Style.accent
                     text: Style.vertical ? Promethee.formatCompact(Promethee.session ? Promethee.elapsed : Promethee.todaySeconds) : Promethee.summary
                 }
+            }
+        }
+    }
+
+    readonly property var spinner: ["·", "✢", "✳", "✶", "✻", "✽", "✻", "✶", "✳", "✢"]
+
+    skin: Skin {
+        plate: "#26241f"
+        edge: "#4a463c"
+        radius: 8
+        words: ({
+            promethee: "Promethee Code",
+            level: "Niveau",
+            apps: "Processus",
+            crypto: "Crypto Code",
+            coins: "Cours",
+            portfolio: "Portefeuille"
+        })
+    }
+
+    component Critter: PixelSprite {
+        property bool resting: false
+        color: resting ? Style.muted : "#d97757"
+        inks: ({ "e": "#1f1e1b" })
+    }
+
+    component Welcome: Item {
+        property string name
+        property string figure
+        property string remark
+        property string status
+        property bool resting: false
+        property color ink: Style.accent
+        property var poses: []
+        property int stride: 420
+        width: parent.width
+        height: 100
+        Critter {
+            x: 16
+            anchors.verticalCenter: parent.verticalCenter
+            pixelSize: 5
+            resting: parent.resting
+            interval: stride
+            frames: poses
+        }
+        Column {
+            x: 102
+            width: parent.width - 114
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 2
+            KitLabel {
+                font.weight: Font.Bold
+                text: name
+            }
+            KitLabel {
+                font.pixelSize: 27
+                font.weight: Font.Bold
+                color: resting ? Style.muted : ink
+                text: figure
+            }
+            KitLabel {
+                width: parent.width
+                elide: Text.ElideRight
+                font.pixelSize: 11
+                color: Style.muted
+                text: remark
+            }
+        }
+        KitLabel {
+            anchors.right: parent.right
+            anchors.rightMargin: 12
+            y: 9
+            font.pixelSize: 11
+            color: Style.muted
+            text: status
+        }
+    }
+
+    component Frame: Rectangle {
+        property bool hot: false
+        radius: 8
+        color: "transparent"
+        border.width: 1
+        border.color: hot ? Style.alert : Style.accent
+    }
+
+    component Request: KitLabel {
+        color: Style.neutral
+    }
+
+    component Call: Column {
+        id: call
+        property string tool
+        property string argument
+        property color light: Style.positive
+        default property alias output: lines.data
+        width: parent.width
+        spacing: 3
+        Row {
+            spacing: 7
+            KitLabel {
+                color: call.light
+                text: "●"
+            }
+            KitLabel {
+                font.weight: Font.Bold
+                text: call.tool
+            }
+            KitLabel {
+                color: Style.neutral
+                text: `(${call.argument})`
+            }
+        }
+        Item {
+            width: call.width
+            height: lines.implicitHeight
+            KitLabel {
+                x: 15
+                color: Style.muted
+                text: "⎿"
+            }
+            Column {
+                id: lines
+                x: 32
+                width: parent.width - 32
+                spacing: 2
+            }
+        }
+    }
+
+    component Result: Item {
+        property string label
+        property string value
+        property real ratio
+        property color ink: Style.accent
+        property color valueInk: Style.neutral
+        width: parent.width
+        height: 17
+        KitLabel {
+            width: 72
+            elide: Text.ElideMiddle
+            text: label
+        }
+        GaugeBar {
+            x: 75
+            y: 1
+            width: Math.max(36, Math.min(90, parent.width - 83 - amount.implicitWidth))
+            ratio: parent.ratio
+            fillColor: ink
+        }
+        KitLabel {
+            id: amount
+            anchors.right: parent.right
+            font.pixelSize: 11
+            color: valueInk
+            text: value
+        }
+    }
+
+    component Thinking: Row {
+        property int beat: 0
+        property bool broken: false
+        property string verb
+        property string aside
+        readonly property color ink: broken ? Style.alert : Style.accent
+        spacing: 7
+        KitLabel {
+            width: 9
+            color: ink
+            text: broken ? "✗" : theme.spinner[Math.floor(beat / 2) % theme.spinner.length]
+        }
+        KitLabel {
+            color: ink
+            text: verb
+        }
+        KitLabel {
+            color: Style.muted
+            text: aside
+        }
+    }
+
+    component Shortcuts: Item {
+        property string hint
+        property string action
+        width: parent.width
+        height: 15
+        KitLabel {
+            font.pixelSize: 11
+            color: Style.muted
+            text: hint
+        }
+        KitLabel {
+            anchors.right: parent.right
+            font.pixelSize: 11
+            color: Style.accent
+            text: action
+        }
+    }
+
+    Override {
+        slot: "kit.backdrop"
+
+        World {
+            id: terminal
+            readonly property bool popup: module !== "machines"
+            readonly property int ledge: height - (popup ? 72 : 50)
+
+            PixelScene {
+                y: terminal.ledge - height + 30
+                width: parent.width
+                height: 111
+                interval: 180
+                vitals: terminal.vitals
+                onDrawn: context => {
+                    for (let index = 0; index < columns / 8; index++) {
+                        const rise = wrap(scatter(index) * rows + time * (0.06 + agitation * 0.5) * (1 + index % 3), rows);
+                        const height = rows - rise;
+                        paintPixels(context, Math.floor(scatter(index + 20) * columns + 2 * Math.sin(rise * 0.12 + index)), Math.floor(height), 1, blend(Style.card, tint, 0.06 + 0.4 * height / rows));
+                    }
+                }
+            }
+
+            Frame {
+                x: 16
+                y: 16
+                width: parent.width - 32
+                height: 100
+                color: Style.card
+                hot: terminal.stormy
+            }
+
+            Repeater {
+                id: parade
+                model: Math.max(3, Math.round(terminal.width / 110))
+                delegate: Critter {
+                    required property int index
+                    readonly property real strolled: terminal.crossing(terminal.travel * 2.2 + index * (terminal.width + 90) / parade.count + 13 * (index % 3), 90)
+                    readonly property real hop: Math.max(0, Math.sin(terminal.beat * 0.35 + index * 2.4)) * (terminal.wrap(terminal.beat + index * 23, 70) < 9 ? 9 : 0)
+                    x: terminal.snap(terminal.asleep ? 40 + index * 58 : strolled)
+                    y: terminal.ledge - height - terminal.snap(terminal.asleep ? 0 : hop, 2)
+                    pixelSize: 2 + index % 2
+                    resting: terminal.asleep
+                    interval: 260
+                    frames: resting ? critterFrames.slice(2) : critterFrames.slice(0, 2)
+                }
+            }
+
+            Rectangle {
+                x: 16
+                y: terminal.ledge
+                width: parent.width - 32
+                height: 34
+                radius: 8
+                color: Style.card
+                border.width: 1
+                border.color: Style.skin.edge
+                KitLabel {
+                    x: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: terminal.beat % 12 < 7 ? "> █" : ">"
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "machines.popup"
+
+        MachineStage {
+            radius: 10
+
+            MachineWorld {
+                id: session
+                implicitWidth: 340
+                implicitHeight: 466
+                readonly property var verbs: ["Cogitating", "Percolating", "Noodling", "Simmering", "Marinating", "Pondering"]
+
+                component Report: Call {
+                    id: report
+                    property var readings
+                    tool: "Bash"
+                    Repeater {
+                        model: report.readings
+                        delegate: Result {
+                            required property var modelData
+                            label: modelData.label
+                            value: modelData.summary
+                            ratio: modelData.ratio
+                            ink: modelData.warning ? Style.alert : Style.accent
+                            valueInk: modelData.warning ? Style.alert : Style.neutral
+                        }
+                    }
+                }
+
+                Column {
+                    anchors {
+                        fill: parent
+                        margins: 16
+                    }
+                    spacing: 13
+
+                    Welcome {
+                        name: session.machine.name
+                        figure: session.amount(session.lead)
+                        remark: session.asleep ? "session interrompue" : session.lead.caption
+                        status: session.asleep ? "" : session.machine.status
+                        resting: session.asleep
+                        ink: session.tone(session.lead, Style.accent)
+                        stride: 640 - 400 * session.vitals.agitation
+                        poses: session.asleep ? critterFrames.slice(2) : critterFrames.slice(0, 2)
+                    }
+                    Request {
+                        text: session.place === 0 ? "> comment va la machine ?" : `> et ${session.machine.name} ?`
+                    }
+                    Report {
+                        argument: "free -h"
+                        light: session.asleep ? Style.alert : Style.positive
+                        readings: [session.lead, ...session.others]
+                    }
+                    Report {
+                        visible: session.disks.length > 0
+                        argument: "df -h"
+                        readings: session.disks
+                    }
+                    Thinking {
+                        beat: session.beat
+                        broken: session.asleep
+                        verb: session.asleep ? "Connection error" : `${session.verbs[Math.floor(session.beat / 60 + session.place * 2) % session.verbs.length]}…`
+                        aside: session.asleep ? "Retrying…" : `(${session.machine.cpu.summary} · esc to interrupt)`
+                    }
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "promethee.popup"
+
+        Panorama {
+            id: focus
+            readonly property PrometheeReport report: PrometheeReport {}
+            readonly property bool resting: Promethee.vitals.asleep
+            implicitWidth: 350
+            implicitHeight: transcript.implicitHeight + 16 + 122
+            radius: 10
+            vitals: Promethee.vitals
+            module: "promethee"
+
+            Column {
+                id: transcript
+                x: 16
+                y: 16
+                width: parent.width - 32
+                spacing: 12
+
+                Welcome {
+                    name: Style.skin.words.promethee
+                    figure: Promethee.available ? focus.report.reading.headline.value : "--"
+                    remark: Promethee.available ? focus.report.reading.caption : focus.report.notice
+                    status: focus.report.stateLabel
+                    resting: focus.resting
+                    poses: focus.resting ? critterFrames.slice(2) : critterFrames.slice(0, 2)
+                }
+                Request {
+                    text: Promethee.session ? "> où en est ma session ?" : "> bilan de la journée ?"
+                }
+                Call {
+                    visible: focus.report.notice !== ""
+                    tool: "Error"
+                    argument: "promethee"
+                    light: Style.alert
+                    KitLabel {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        font.pixelSize: 12
+                        color: Style.neutral
+                        text: focus.report.notice
+                    }
+                }
+                Call {
+                    visible: Promethee.available
+                    tool: "Focus"
+                    argument: [focus.report.since, focus.report.context].filter(part => part).join(" · ")
+                    light: Promethee.paused ? Style.muted : Style.positive
+                    Repeater {
+                        model: focus.report.facts
+                        delegate: Item {
+                            id: fact
+                            required property var modelData
+                            width: parent.width
+                            height: 17
+                            KitLabel {
+                                text: fact.modelData.label
+                            }
+                            KitLabel {
+                                anchors.right: parent.right
+                                font.pixelSize: 12
+                                color: Style.neutral
+                                text: fact.modelData.value
+                            }
+                        }
+                    }
+                }
+                Call {
+                    visible: Promethee.profile !== null
+                    tool: "Read"
+                    argument: `niveau-${Promethee.level.level}.md`
+                    Result {
+                        label: `~${Promethee.level.minutesLeft} min`
+                        ratio: Promethee.level.ratio
+                        value: `${Promethee.grouped(Promethee.level.into)} / ${Promethee.grouped(Promethee.level.span)} XP`
+                    }
+                }
+                Call {
+                    visible: focus.report.topApps.length > 0
+                    tool: "Bash"
+                    argument: "ps --sort=-time"
+                    Repeater {
+                        model: focus.report.topApps
+                        delegate: Result {
+                            required property var modelData
+                            label: modelData.app ?? ""
+                            value: Promethee.hoursMinutes(modelData.seconds ?? 0)
+                            ratio: Promethee.trackedSeconds > 0 ? (modelData.seconds ?? 0) / Promethee.trackedSeconds : 0
+                            ink: modelData.app === Promethee.window?.app ? Style.accent : Style.muted
+                        }
+                    }
+                }
+                Thinking {
+                    beat: focus.land?.beat ?? 0
+                    broken: !Promethee.available
+                    verb: !Promethee.available ? "Connection error" : Promethee.paused ? "En pause…" : Promethee.session ? "Focusing…" : "Prêt"
+                    aside: Promethee.available ? `(${Promethee.hoursMinutes(Promethee.trackedSeconds)} · esc to interrupt)` : ""
+                }
+            }
+            Shortcuts {
+                x: 18
+                y: parent.height - 28
+                width: parent.width - 36
+                hint: focus.report.hint
+                action: Promethee.available ? "Tableau →" : ""
+            }
+        }
+    }
+
+    Override {
+        slot: "crypto.popup"
+
+        Panorama {
+            id: market
+            readonly property var holdings: Crypto.portfolio
+            implicitWidth: 420
+            implicitHeight: transcript.implicitHeight + 16 + 122
+            radius: 10
+            vitals: Crypto.vitals
+            module: "crypto"
+
+            Column {
+                id: transcript
+                x: 16
+                y: 16
+                width: parent.width - 32
+                spacing: 12
+
+                Welcome {
+                    name: Crypto.active?.name ?? Crypto.symbol
+                    figure: Crypto.loading ? "…" : Crypto.price
+                    remark: Crypto.stale ? "Hors ligne" : Style.skin.words.crypto
+                    resting: Crypto.stale
+                    poses: Crypto.stale ? critterFrames.slice(2) : critterFrames.slice(0, 2)
+                    KitLabel {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 14
+                        y: 39
+                        font.pixelSize: 17
+                        font.weight: Font.Bold
+                        color: Style.trendColor(Crypto.trend)
+                        text: Crypto.percent
+                    }
+                }
+                Request {
+                    text: "> je vends ou je garde ?"
+                }
+                Repeater {
+                    model: Crypto.alerts
+                    delegate: Call {
+                        id: warning
+                        required property var modelData
+                        tool: "Alert"
+                        argument: modelData.kind === "below" ? "▼" : "▲"
+                        light: Style.alert
+                        KitLabel {
+                            width: parent.width
+                            elide: Text.ElideRight
+                            color: Style.alert
+                            text: warning.modelData.title
+                        }
+                    }
+                }
+                Call {
+                    visible: Crypto.series.length > 1
+                    tool: "Plot"
+                    argument: `${Crypto.symbol}, "24 h"`
+                    light: Style.trendColor(Crypto.trend)
+                    CryptoSparkline {
+                        width: parent.width
+                        height: 60
+                        series: Crypto.series
+                        stroke: Style.trendColor(Crypto.trend)
+                        stepped: true
+                    }
+                }
+                Call {
+                    visible: Crypto.coins.length > 0
+                    tool: "WebFetch"
+                    argument: "1 h, 24 h, 7 j"
+                    Repeater {
+                        model: Crypto.coins
+                        delegate: Item {
+                            id: quote
+                            required property var modelData
+                            width: parent.width
+                            height: 19
+                            CryptoCoinIcon {
+                                coin: quote.modelData
+                                size: 16
+                            }
+                            KitLabel {
+                                x: 24
+                                font.weight: quote.modelData.active ? Font.Bold : Font.Normal
+                                color: quote.modelData.active ? Style.accent : Style.text
+                                text: quote.modelData.symbol
+                            }
+                            KitLabel {
+                                anchors.right: changes.left
+                                text: quote.modelData.price
+                            }
+                            CryptoCells {
+                                id: changes
+                                anchors.right: parent.right
+                                y: 1
+                                labels: [quote.modelData.change_1h, quote.modelData.change_24h, quote.modelData.change_7d]
+                                tones: labels.map(label => Crypto.toneOf(label))
+                            }
+                        }
+                    }
+                }
+                Call {
+                    visible: market.holdings !== null
+                    tool: "Read"
+                    argument: `portefeuille.json · ${market.holdings?.total ?? ""}`
+                    Repeater {
+                        model: market.holdings?.positions ?? []
+                        delegate: Result {
+                            required property var modelData
+                            label: modelData.symbol
+                            value: `${modelData.quantity}  ${modelData.value}`
+                            ratio: modelData.share ?? 0
+                            ink: modelData.color
+                        }
+                    }
+                }
+                Thinking {
+                    beat: market.land?.beat ?? 0
+                    broken: Crypto.stale
+                    verb: Crypto.stale ? "Connection error" : "Hodling…"
+                    aside: Crypto.stale ? "Retrying…" : "(ceci n'est pas un conseil)"
+                }
+            }
+            Shortcuts {
+                x: 18
+                y: parent.height - 28
+                width: parent.width - 36
+                hint: "Molette : suivante"
+                action: "Clic droit : graphique →"
             }
         }
     }

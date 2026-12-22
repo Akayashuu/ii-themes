@@ -1,7 +1,9 @@
 import QtQuick
 import qs.modules.kit.core
+import qs.modules.kit.machines
 
 Theme {
+    id: theme
     card: "#08080c"
     accent: "#6dff8a"
     text: "#eaf5ec"
@@ -32,6 +34,360 @@ Theme {
             "#######"
         ]
     ]
+
+    skin: Skin {
+        plate: "#08080c"
+        edge: "#2f9a4a"
+        ink: theme.text
+        dim: "#9dbfa5"
+        glow: "#ffe27a"
+        sky: "#ffffff"
+        skyDim: "#a9c4b0"
+        skyShade: Qt.alpha("#000000", 0.85)
+        border: 3
+        clearing: 232
+        words: ({
+            promethee: "1UP Focus",
+            level: "Vague",
+            apps: "Envahisseurs du jour",
+            crypto: "Bonus 24 h",
+            coins: "Escadrille suivie",
+            portfolio: "Crédits"
+        })
+    }
+
+    Override {
+        slot: "kit.meter"
+
+        Item {
+            id: squad
+            required property real ratio
+            required property color ink
+            readonly property int count: Math.max(1, Math.floor(width / 10))
+            readonly property int alive: Math.max(ratio > 0 ? 1 : 0, Math.round(ratio * count))
+
+            Repeater {
+                model: [
+                    { from: 0, count: squad.alive, ink: squad.ink },
+                    { from: squad.alive, count: squad.count - squad.alive, ink: "#26352a" }
+                ]
+                delegate: PixelSprite {
+                    required property var modelData
+                    x: modelData.from * 10
+                    anchors.verticalCenter: squad.verticalCenter
+                    pixelSize: 1
+                    color: modelData.ink
+                    inks: ({ "e": "#08080c" })
+                    frames: [theme.invaderFrames[0].map(row => `${row}..`.repeat(Math.max(0, modelData.count)))]
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "kit.plate"
+
+        Item {
+            id: cabinet
+            required property int place
+            required property bool hot
+            required property string title
+            readonly property color neon: hot ? Style.alert : Style.skin.edge
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.leftMargin: 3
+                anchors.rightMargin: 3
+                color: cabinet.neon
+            }
+            Rectangle {
+                anchors.fill: parent
+                anchors.topMargin: 3
+                anchors.bottomMargin: 3
+                color: cabinet.neon
+            }
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 3
+                color: "#08080c"
+            }
+        }
+    }
+
+    Override {
+        slot: "kit.backdrop"
+
+        World {
+            id: space
+            readonly property bool crypto: module === "crypto"
+            readonly property bool promethee: module === "promethee"
+            readonly property int ground: crypto ? Style.skin.clearing : promethee ? Style.skin.clearing - 14 : 387
+            readonly property int unit: crypto ? 2 : 3
+            readonly property int pitch: crypto ? 21 : 33
+            readonly property int drop: crypto ? 17 : promethee ? 24 : 30
+            readonly property int roof: crypto ? 100 : promethee ? 136 : 99
+            readonly property int ranks: crypto ? 6 : promethee ? 2 : 4
+            readonly property int sway: crypto ? 6 : 27
+            readonly property int across: Math.floor((width - sway - 6) / pitch)
+            readonly property int shift: Math.round(bounce(travel * (crypto ? 0.3 : 0.5), sway / 3)) * 3
+            readonly property int salvo: 26
+            readonly property int launch: Math.floor(travel / salvo) * salvo
+            readonly property int muzzle: cannonAt(launch) + 9
+            readonly property int target: undersideAt(muzzle)
+            readonly property int flight: ground - 18 - Math.round((travel - launch) * 4) * 3
+            readonly property var inks: ["#ff7ad9", "#ffe27a", "#6dff8a", "#5ee7ff", "#b28cff", "#ff9f5a"]
+
+            function cannonAt(moment) {
+                return 12 + Math.round(bounce(moment * 1.6, (width - 45) / 3)) * 3;
+            }
+
+            function manned(column, rank) {
+                const middle = 3 + sway / 2 + (column + 0.5) * pitch;
+                if (crypto)
+                    return roof + rank * drop > surfaceAt(middle) + 3;
+                if (promethee)
+                    return rank * across + column < Math.max(1, Math.round(vitals.level * ranks * across));
+                return rank < Math.ceil(levelAt(middle) * ranks - 0.12);
+            }
+
+            function undersideAt(x) {
+                const column = Math.floor((x - shift - 3) / pitch);
+                for (let rank = ranks - 1; rank >= 0; rank--) {
+                    if (column >= 0 && column < across && manned(column, rank))
+                        return roof + rank * drop + 6 * unit;
+                }
+                return -12;
+            }
+
+            PixelScene {
+                anchors.fill: parent
+                still: true
+                vitals: space.vitals
+                cue: space.outline
+                onDrawn: context => {
+                    paintStars(context, Math.round(space.width / 9), 29);
+                    for (let x = 0; x < columns; x++) {
+                        paintPixels(context, x, space.ground / 3, 1, space.asleep ? Style.muted : "#6dff8a");
+                        if (scatter(x * 3 + 7) < 0.12)
+                            paintPixels(context, x, space.ground / 3 + 2, 1, "#1f4a2a");
+                    }
+                }
+            }
+
+            Item {
+                x: 3 + space.shift
+                visible: !space.asleep
+
+                Repeater {
+                    model: 2
+                    delegate: PixelScene {
+                        required property int index
+                        visible: Math.floor(space.beat / (space.stormy ? 3 : 6)) % 2 === index
+                        width: space.across * space.pitch
+                        height: space.roof + space.ranks * space.drop
+                        pixelSize: space.unit
+                        still: true
+                        vitals: space.vitals
+                        cue: space.outline
+                        onDrawn: context => {
+                            for (let column = 0; column < space.across; column++) {
+                                for (let rank = 0; rank < space.ranks; rank++) {
+                                    if (!space.manned(column, rank))
+                                        continue;
+                                    const ink = space.stormy ? Style.alert : space.inks[rank];
+                                    context.save();
+                                    context.translate(column * space.pitch, space.roof + rank * space.drop);
+                                    paintSprite(context, theme.invaderFrames[(index + rank) % 2], 0, 0, { "#": ink, "e": "#08080c" }, ink);
+                                    context.restore();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                visible: !space.asleep && space.flight > space.target && space.flight > 0
+                x: space.muzzle
+                y: space.flight
+                width: 3
+                height: 9
+                color: "#ffe27a"
+            }
+            PixelSprite {
+                visible: !space.asleep && space.target > 0 && space.flight <= space.target && space.flight > space.target - 54
+                x: space.muzzle - 12
+                y: space.target - 15
+                pixelSize: 3
+                color: "#ffffff"
+                frames: [["#..#..#.", ".#...#..", "...#....", "##...##.", "...#....", ".#...#..", "#..#..#."]]
+            }
+
+            Repeater {
+                model: space.asleep ? 0 : Math.max(1, space.stations)
+                delegate: Rectangle {
+                    required property int index
+                    readonly property int fall: 100
+                    readonly property real age: space.travel * 0.9 + index * 41
+                    readonly property int perch: Math.floor(age / fall) * 137 + index * 251
+                    readonly property int from: space.crypto ? 200 : space.roof + 40
+                    x: Math.floor(space.wrap(perch, space.width - 30) / 3) * 3 + 15
+                    y: from + space.snap(age % fall * 3)
+                    visible: y < space.ground - 9
+                    width: 3
+                    height: 9
+                    color: "#ff7ad9"
+                }
+            }
+
+            PixelSprite {
+                visible: !space.asleep && !space.crypto && !space.promethee
+                x: space.snap(space.crossing(space.travel * 3, 900))
+                y: 228
+                pixelSize: 3
+                color: "#ff5f6d"
+                inks: ({ "e": "#ffe27a" })
+                frames: [["....####....", "..########..", ".#e##ee##e#.", "############", "..##....##.."], ["....####....", "..########..", ".###e##e###.", "############", "..##....##.."]]
+            }
+
+            PixelSprite {
+                x: space.asleep ? space.width / 2 - 12 : space.cannonAt(space.travel)
+                y: space.ground - 15
+                pixelSize: 3
+                color: space.asleep ? Style.muted : "#6dff8a"
+                frames: theme.cannonFrames
+            }
+        }
+    }
+
+    Override {
+        slot: "machines.popup"
+
+        MachineStage {
+            radius: 6
+
+            MachineWorld {
+                id: arcade
+                implicitHeight: 432
+
+                PixelText {
+                    x: 15
+                    y: 12
+                    color: "#ff5f6d"
+                    text: "SCORE"
+                }
+                PixelText {
+                    x: 15
+                    y: 33
+                    pixelSize: 4
+                    color: arcade.tone(arcade.lead, "#ffffff")
+                    text: arcade.lead.headline.value
+                }
+                KitLabel {
+                    x: 15
+                    y: 69
+                    font.pixelSize: 11
+                    text: `${arcade.lead.headline.unit} ${arcade.lead.caption}`
+                }
+                Column {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 15
+                    y: 12
+                    spacing: 5
+                    Repeater {
+                        model: arcade.others.slice(0, 2)
+                        delegate: Column {
+                            id: rival
+                            required property var modelData
+                            anchors.right: parent.right
+                            spacing: 1
+                            PixelText {
+                                anchors.right: parent.right
+                                color: "#ff5f6d"
+                                text: rival.modelData.label === "CPU" ? "CPU" : `HI-${rival.modelData.label.toUpperCase()}`
+                            }
+                            KitLabel {
+                                anchors.right: parent.right
+                                color: arcade.tone(rival.modelData, "#ffffff")
+                                text: rival.modelData.summary
+                            }
+                        }
+                    }
+                }
+
+                PixelText {
+                    visible: arcade.asleep
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: 216
+                    pixelSize: 4
+                    color: Style.alert
+                    text: "GAME OVER"
+                }
+
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: 258
+                    spacing: 15
+                    Repeater {
+                        model: arcade.disks.slice(0, 3)
+                        delegate: Item {
+                            id: bunker
+                            required property var modelData
+                            required property int index
+                            width: 84
+                            height: 84
+                            PixelScene {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                width: 72
+                                height: 42
+                                still: true
+                                vitals: arcade.vitals
+                                cue: String(Math.round(bunker.modelData.ratio * 40))
+                                onDrawn: context => {
+                                    const wear = bunker.modelData.ratio * 0.62;
+                                    for (let y = 0; y < 14; y++) {
+                                        for (let x = 0; x < 24; x++) {
+                                            const corner = x + y < 4 || 23 - x + y < 4;
+                                            const door = y > 9 && x > 7 && x < 16;
+                                            const bitten = scatter(Math.floor(x / 2) * 7 + Math.floor(y / 2) * 31 + bunker.index) < wear * (1.35 - y / 14);
+                                            if (!corner && !door && !bitten)
+                                                paintPixels(context, x, y, 1, bunker.modelData.warning ? Style.alert : asleep ? Style.muted : "#6dff8a");
+                                        }
+                                    }
+                                }
+                            }
+                            KitLabel {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                y: 48
+                                font.pixelSize: 11
+                                font.weight: Font.Bold
+                                text: bunker.modelData.label
+                            }
+                            KitLabel {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                y: 64
+                                font.pixelSize: 11
+                                color: arcade.tone(bunker.modelData, Style.neutral)
+                                text: bunker.modelData.summary.replace(" GB", "")
+                            }
+                        }
+                    }
+                }
+                PixelText {
+                    x: 15
+                    y: 402
+                    text: arcade.machine.name
+                }
+                PixelText {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 15
+                    y: 402
+                    color: "#ffe27a"
+                    text: arcade.asleep ? "INSERT COIN" : arcade.machine.batteryVisible ? `CREDIT ${arcade.machine.battery.percentage}` : "CREDIT 99"
+                }
+            }
+        }
+    }
 
     scene: PixelScene {
         property real marched: 0

@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.modules.kit.core
-import qs.services
 
 KitBox {
     id: root
@@ -15,7 +14,7 @@ KitBox {
             Layout.fillWidth: true
             caps: true
             font.pixelSize: 10
-            text: Translation.tr("Portfolio")
+            text: "Portefeuille"
         }
         KitLabel {
             font.pixelSize: 16

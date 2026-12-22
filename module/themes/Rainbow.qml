@@ -1,7 +1,9 @@
 import QtQuick
 import qs.modules.kit.core
+import qs.modules.kit.machines
 
 Theme {
+    id: theme
     card: "#0b1230"
     accent: "#ff8ad1"
     text: "#eef0ff"
@@ -27,9 +29,405 @@ Theme {
         ]
     ]
 
+    readonly property var bands: ["#ff5f6d", "#ff9f43", "#ffe14f", "#62d66b", "#4fa8ff", "#a06bff"]
+    readonly property var embers: ["#ff5f6d", "#ff4458", "#e8364c", "#cc2a42", "#ab2039", "#8a1830"]
+    readonly property var calm: ({ awake: true, asleep: false, stormy: false, level: 0, agitation: 0 })
+    readonly property var pastryFrames: [
+        [
+            "..cccccccccccccc..",
+            ".cppppppppppppppc.",
+            "cpprppppprpppppppc",
+            "cppppppppppppprppc",
+            "cppppprppppppppppc",
+            "cpppppppppprpppppc",
+            "cprppppppppppppppc",
+            "cpppppprpppppprppc",
+            "cppprppppppprppppc",
+            "cppppppprppppppppc",
+            ".cpppppppppppprpc.",
+            "..cccccccccccccc.."
+        ]
+    ]
+    readonly property var faceFrames: [
+        [
+            ".gg.......gg.",
+            ".gggg...gggg.",
+            ".ggggggggggg.",
+            "ggggggggggggg",
+            "ggwegggggwegg",
+            "ggeeggeggeegg",
+            "googegegegoog",
+            "ggggeeeeegggg",
+            ".ggggggggggg."
+        ],
+        [
+            ".............",
+            ".gg.......gg.",
+            ".gggg...gggg.",
+            "ggggggggggggg",
+            "ggggggggggggg",
+            "ggeeggeggeegg",
+            "googegegegoog",
+            "ggggeeeeegggg",
+            ".ggggggggggg."
+        ]
+    ]
+    readonly property var limbFrames: [
+        [
+            "........................",
+            "........................",
+            "........................",
+            "........................",
+            "gg......................",
+            "gggg....................",
+            "..gggg..................",
+            "...ggg..................",
+            "........................",
+            "........................",
+            "........................",
+            ".....ggg........ggg.....",
+            ".....ggg..ggg...ggg.ggg.",
+            ".....gg...gg....gg..gg.."
+        ],
+        [
+            "........................",
+            "........................",
+            "........................",
+            "........................",
+            "........................",
+            "........................",
+            "..gggg..................",
+            "gggggg..................",
+            "gg......................",
+            "........................",
+            "........................",
+            "......ggg........ggg....",
+            "...ggg.ggg....ggg.ggg...",
+            "...gg...gg....gg...gg..."
+        ]
+    ]
+
+    component Racer: Item {
+        id: racer
+        property bool dozing: false
+        property int stride: 240
+        readonly property var fur: ({
+            g: dozing ? "#7c8094" : "#a9adc4",
+            c: dozing ? "#8f8a86" : "#f2c48d",
+            p: dozing ? "#9a9db0" : "#ff8ad1",
+            r: dozing ? "#8a8da0" : "#e23c93",
+            e: "#1b1f33",
+            w: "#ffffff",
+            o: "#ff9fbd"
+        })
+        required property var limbs
+        required property var pastry
+        required property var faces
+        width: 87
+        height: 45
+
+        PixelSprite {
+            pixelSize: 3
+            interval: racer.stride
+            inks: racer.fur
+            frames: racer.dozing ? racer.limbs.slice(0, 1) : racer.limbs
+        }
+        PixelSprite {
+            x: 12
+            pixelSize: 3
+            inks: racer.fur
+            frames: racer.pastry
+        }
+        PixelSprite {
+            x: 48
+            y: 12
+            pixelSize: 3
+            interval: racer.stride * 2
+            inks: racer.fur
+            frames: racer.dozing ? racer.faces.slice(1) : racer.faces.slice(0, 1)
+        }
+    }
+
+    skin: Skin {
+        plate: "#37163f"
+        edge: "#e8b27a"
+        ink: "#fff0fa"
+        dim: "#d9b3dc"
+        glow: "#ff9fdc"
+        skyDim: "#cfd4ff"
+        skyShade: Qt.alpha("#0a0824", 0.85)
+        radius: 9
+        padding: 15
+        clearing: 238
+        words: ({
+            promethee: "Course au loin",
+            level: "Vitesse",
+            apps: "Parfums du jour",
+            crypto: "Arc-en-ciel 24 h",
+            coins: "Pépites sucrées",
+            portfolio: "Boîte à goûter"
+        })
+    }
+
+    Override {
+        slot: "kit.plate"
+
+        Rectangle {
+            id: tart
+            required property int place
+            required property bool hot
+            required property string title
+            color: hot ? Style.alert : Style.skin.edge
+            radius: Style.skin.radius
+            border.width: 2
+            border.color: Qt.darker(color, 1.35)
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 6
+                radius: 4
+                color: Style.skin.plate
+                border.width: 2
+                border.color: "#ff8ad1"
+            }
+            PixelScene {
+                anchors.fill: parent
+                still: true
+                vitals: theme.calm
+                onDrawn: context => {
+                    for (let index = 0; index < columns / 4; index++) {
+                        const along = Math.floor(scatter(index + tart.place * 17) * (columns - 8)) + 3;
+                        paintPixels(context, along, index % 2 ? 2 : rows - 3, 2, theme.bands[index % 6]);
+                    }
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "kit.meter"
+
+        Row {
+            id: spectrum
+            required property real ratio
+            required property color ink
+            readonly property int count: Math.max(1, Math.floor(width / 3))
+            readonly property int lit: Math.max(ratio > 0 ? 1 : 0, Math.round(ratio * count))
+            readonly property bool prismatic: Qt.colorEqual(ink, Style.skin.glow)
+
+            Repeater {
+                model: spectrum.count
+                delegate: Rectangle {
+                    required property int index
+                    readonly property color dye: spectrum.prismatic ? theme.bands[Math.floor(index * 6 / spectrum.count)] : spectrum.ink
+                    y: Math.floor(index / 4) % 2 * 3
+                    width: 3
+                    height: 6
+                    color: index < spectrum.lit ? dye : Qt.alpha(dye, 0.2)
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "kit.backdrop"
+
+        World {
+            id: dream
+            readonly property bool charted: module === "crypto"
+            readonly property real nose: crossing(travel * 6 + width * 0.6, 90) + 24
+            horizon: module === "machines" ? 88 : charted ? 148 : 176
+            swing: module === "machines" ? 18 : charted ? 88 : 18
+
+            function laneAt(x) {
+                return snap(surfaceAt(x) + (charted ? 0 : 9 * Math.sin(x * 0.024)));
+            }
+
+            PixelScene {
+                anchors.fill: parent
+                still: true
+                vitals: dream.vitals
+                cue: dream.outline
+                onDrawn: context => {
+                    const dusk = ["#0a0f2c", "#121640", "#1f1c58", "#2c2064", "#39266c", "#462c74"].map(ink => faded(stormy ? blend(ink, "#7a1030", 0.4) : ink));
+                    for (let y = 0; y < rows; y++) {
+                        for (let x = 0; x < columns; x += 2)
+                            paintPixels(context, x, y, 2, dusk[Math.min(5, Math.floor(y / rows * 5.4 + dither(x >> 1, y)))]);
+                    }
+                    paintStars(context, Math.round(columns / 3), 13, rows * 0.7);
+                    ["#8a4b9c", "#a05fa8", "#b978b4"].forEach((ink, layer) => {
+                        const foam = faded(blend("#33246e", ink, (dream.module === "machines" ? 0.12 : 0.5) + layer * 0.1));
+                        for (let x = -4; x < columns + 8; x += 8) {
+                            const puff = 4 + Math.floor(scatter(x + layer * 40) * 6);
+                            const top = rows - 15 + layer * 6 - Math.round(4 * Math.sin(x * 0.05 + layer * 2));
+                            paintDisc(context, x + layer * 3, top + puff, puff, foam);
+                            paintBlock(context, x + layer * 3 - 6, top + puff, 14, rows, foam);
+                        }
+                    });
+                }
+            }
+
+            Repeater {
+                model: Math.round(dream.width / 36)
+                delegate: PixelSprite {
+                    required property int index
+                    x: dream.snap(dream.crossing(index * 83 - dream.travel * (1 + index % 3) * 1.4, 24))
+                    y: dream.snap(index * 131 % 207)
+                    pixelSize: 3
+                    interval: 330 + index % 5 * 40
+                    color: index % 3 ? "#ffffff" : "#ffd6f0"
+                    opacity: 0.35 + index % 3 * 0.2
+                    frames: [
+                        [".....", ".....", "..#..", ".....", "....."],
+                        [".....", "..#..", ".#.#.", "..#..", "....."],
+                        ["..#..", ".....", "#...#", ".....", "..#.."],
+                        [".....", ".....", ".....", ".....", "....."]
+                    ]
+                }
+            }
+
+            PixelScene {
+                id: rainbow
+                readonly property real crest: dream.horizon - dream.swing / 2 - 15
+                y: dream.snap(crest)
+                width: parent.width
+                height: dream.snap(dream.swing + 78)
+                vitals: dream.vitals
+                onDrawn: context => {
+                    const dyes = stormy ? theme.embers : theme.bands;
+                    const front = asleep ? 0 : dream.nose / 3;
+                    for (let x = 0; x < columns; x++) {
+                        const wave = Math.floor((x + time) / 6) % 2;
+                        const top = Math.round((dream.laneAt(x * 3) - y) / 3) + wave;
+                        const vigour = x < front ? 1 - 0.65 * Math.pow((front - x) / columns, 3) : 0.25;
+                        dyes.forEach((dye, index) => paintBlock(context, x, top + index * 2, 1, 2, Qt.alpha(faded(dye), vigour)));
+                    }
+                }
+            }
+
+            Racer {
+                readonly property real seat: dream.asleep ? dream.width * 0.5 - 40 : dream.nose - 18
+                limbs: theme.limbFrames
+                pastry: theme.pastryFrames
+                faces: theme.faceFrames
+                dozing: dream.asleep
+                stride: 300 - 180 * dream.vitals.agitation
+                x: dream.snap(seat)
+                y: dream.laneAt(Math.max(0, Math.min(dream.width, seat + 18))) + (dream.beat >> 2) % 2 * 3
+            }
+        }
+    }
+
+    Override {
+        slot: "machines.popup"
+
+        MachineStage {
+            radius: 16
+
+            MachineWorld {
+                id: race
+                implicitHeight: 462
+                readonly property int start: 183
+                readonly property real lane: Math.min(58, (height - start - 6) / Math.max(1, readings.length))
+                readonly property string dyes: "roygbv"
+
+                function trail(length, phase) {
+                    const wave = column => (Math.floor(column / 5) + phase) % 2;
+                    return Array.from({ length: 7 }, (_, row) => Array.from({ length }, (_, column) => dyes[row - wave(column)] ?? ".").join(""));
+                }
+
+                function dyed(inks) {
+                    return inks.reduce((palette, ink, index) => Object.assign(palette, { [dyes[index]]: ink }), {});
+                }
+
+                PixelText {
+                    x: 15
+                    y: 15
+                    shade: Style.skin.skyShade
+                    text: race.machine.name
+                }
+                PixelText {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 15
+                    y: 15
+                    color: Style.skin.skyDim
+                    shade: Style.skin.skyShade
+                    text: race.asleep ? "sieste" : race.machine.status
+                }
+
+                Row {
+                    x: 15
+                    y: 138
+                    spacing: 8
+                    PixelText {
+                        pixelSize: 5
+                        color: race.tone(race.lead, "#ffffff")
+                        shade: "#a06bff"
+                        text: race.lead.headline.value
+                    }
+                    KitLabel {
+                        y: 22
+                        color: Style.skin.skyDim
+                        text: race.asleep ? "sieste cosmique" : `${race.lead.headline.unit} ${race.lead.caption}`
+                    }
+                }
+
+                Repeater {
+                    model: race.readings
+                    delegate: Item {
+                        id: runner
+                        required property var modelData
+                        required property int index
+                        readonly property int cells: Math.max(1, Math.round(modelData.ratio * (width - 45) / 3))
+                        readonly property int hop: race.asleep ? 0 : Math.round(Math.sin(race.beat * 0.25 + index * 1.7)) * 3
+                        x: 15
+                        y: race.start + index * race.lane
+                        width: race.width - 30
+                        height: race.lane
+
+                        Rectangle {
+                            y: 28
+                            width: parent.width
+                            height: 1
+                            color: Qt.alpha("#ffffff", 0.18)
+                        }
+                        PixelSprite {
+                            visible: !race.asleep
+                            pixelSize: 3
+                            y: 3 + runner.hop
+                            interval: 540 - 300 * race.vitals.agitation
+                            frames: [race.trail(runner.cells + 2, 0), race.trail(runner.cells + 2, 1)]
+                            inks: race.dyed(runner.modelData.warning ? theme.embers : theme.bands)
+                        }
+                        PixelSprite {
+                            pixelSize: 3
+                            x: runner.cells * 3
+                            y: runner.hop + 3
+                            color: race.asleep ? "#7c8094" : "#d6d9e8"
+                            inks: ({ "p": race.asleep ? "#9a9db0" : "#ff8ad1", "e": "#1b1f33", "o": "#ffb3c8" })
+                            frames: race.asleep ? theme.flyingCatFrames.slice(0, 1) : theme.flyingCatFrames
+                        }
+                        KitLabel {
+                            y: 29
+                            font.pixelSize: 11
+                            font.weight: Font.Bold
+                            text: runner.modelData.label
+                        }
+                        KitLabel {
+                            anchors.right: parent.right
+                            y: 29
+                            font.pixelSize: 11
+                            color: race.tone(runner.modelData, Style.skin.skyDim)
+                            text: runner.modelData.summary
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     scene: PixelScene {
         property real flown: 0
-        readonly property var bands: ["#ff5f6d", "#ff9f43", "#ffe14f", "#62d66b", "#4fa8ff", "#a06bff"]
         readonly property int nose: 34 + Math.round(level * 30)
 
         function paintTrail(context) {
@@ -38,7 +436,7 @@ Theme {
                 const fading = x / nose + 0.25;
                 if (fading < dither(x + Math.floor(flown), 1))
                     continue;
-                bands.forEach((ink, index) => paintPixels(context, x, 9 + index + wave, 1, stormy ? blend(Style.card, tint, 1 - index * 0.12) : ink));
+                theme.bands.forEach((ink, index) => paintPixels(context, x, 9 + index + wave, 1, stormy ? blend(Style.card, tint, 1 - index * 0.12) : ink));
             }
         }
 

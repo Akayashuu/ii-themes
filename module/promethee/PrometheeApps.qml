@@ -23,7 +23,7 @@ KitBox {
             Layout.fillWidth: true
             caps: true
             font.pixelSize: 10
-            text: Translation.tr("Apps today")
+            text: "Applis du jour"
         }
         KitLabel {
             font.weight: Font.DemiBold
@@ -114,7 +114,7 @@ KitBox {
                     elide: Text.ElideRight
                     font.pixelSize: 11
                     color: row.live ? Style.positive : Style.muted
-                    text: row.live ? Translation.tr("in focus · %1").arg(row.duration) : row.duration
+                    text: row.live ? "au premier plan · %1".arg(row.duration) : row.duration
                 }
             }
 

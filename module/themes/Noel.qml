@@ -1,7 +1,9 @@
 import QtQuick
 import qs.modules.kit.core
+import qs.modules.kit.machines
 
 Theme {
+    id: theme
     card: "#0b1512"
     accent: "#4fc47f"
     text: "#f3f7f2"
@@ -23,10 +25,525 @@ Theme {
         ]
     ]
 
+    readonly property var calm: ({ awake: true, asleep: false, stormy: false, level: 0, agitation: 0 })
+    readonly property var bulbs: ["#ff5964", "#ffd75e", "#5ab8ff", "#ff9ae0"]
+    readonly property var reindeerFrames: [
+        [
+            ".......a.a.",
+            ".......aaa.",
+            "........bbn",
+            "........bb.",
+            "wbbbbbbbb..",
+            ".bbbbbbbb..",
+            ".bbbbbbb...",
+            ".b.b..b.b..",
+            "b..b...b..b"
+        ],
+        [
+            ".......a.a.",
+            ".......aaa.",
+            "........bbn",
+            "........bb.",
+            "wbbbbbbbb..",
+            ".bbbbbbbb..",
+            ".bbbbbbb...",
+            "..b.b.b.b..",
+            "..b.b.b.b.."
+        ]
+    ]
+    readonly property var sleighFrames: [
+        [
+            "......rr.......",
+            ".....rrrrw.....",
+            ".gg..wssw......",
+            "gygg.wwww......",
+            "ggggrrwwr.....y",
+            "gggyrrrrr....yy",
+            "mmmmmmmmmmmmmm.",
+            ".mmmmmmmmmmmm..",
+            "..mmmmmmmmmm...",
+            "...y....y.....y",
+            ".yyyyyyyyyyyyy."
+        ]
+    ]
+    readonly property var chaletFrames: [
+        [
+            "..............kk....",
+            ".........ww...kk....",
+            ".......wwwwww.kk....",
+            ".....wwwwwwwwwkk....",
+            "...wwwwwttttwwwww...",
+            ".wwwwttttttttttwwww.",
+            "wwwttttttttttttttwww",
+            "..ttttttttttttttttt.",
+            "..tllltttddttllltt..",
+            "..tlylttddddtlyltt..",
+            "..tllltttdydtllltt..",
+            "..ttttttddddtttttt.."
+        ]
+    ]
+
+    skin: Skin {
+        plate: "#0f3a2b"
+        edge: "#c8313f"
+        ink: "#fbf6ea"
+        dim: "#a9cdb9"
+        glow: "#ffd75e"
+        skyDim: "#cfe2ec"
+        skyShade: Qt.alpha("#050d18", 0.85)
+        padding: 15
+        gap: 11
+        clearing: 238
+        words: ({
+            promethee: "Atelier du Nord",
+            level: "Lutin niveau",
+            apps: "Cadeaux du jour",
+            crypto: "Tournée 24 h",
+            coins: "Liste au Père Noël",
+            portfolio: "Hotte"
+        })
+    }
+
+    Override {
+        slot: "kit.plate"
+
+        Rectangle {
+            id: parcel
+            required property int place
+            required property bool hot
+            required property string title
+            color: Style.skin.plate
+            border.width: 3
+            border.color: hot ? Style.alert : Style.skin.edge
+
+            PixelScene {
+                y: -6
+                x: -3
+                width: Math.floor(parent.width / 3) * 3 + 6
+                height: parent.height + 6
+                still: true
+                vitals: theme.calm
+                onDrawn: context => {
+                    for (let y = 9; y < rows - 3; y += 6) {
+                        for (let x = 6 + y % 4; x < columns - 5; x += 12)
+                            paintPixels(context, x, y, 1, "#17503b");
+                    }
+                    for (let x = 0; x < columns; x++) {
+                        const drip = scatter(Math.floor(x / 2) + parcel.place * 31);
+                        const crest = x < 1 || x > columns - 2 ? 1 : 0;
+                        paintBlock(context, x, crest, 1, 2 + Math.floor(drip * drip * 3), "#f4fafd");
+                        paintBlock(context, x, crest + 2 + Math.floor(drip * drip * 3), 1, 1, "#a9c9da");
+                    }
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "kit.meter"
+
+        Canvas {
+            id: cane
+            required property real ratio
+            required property color ink
+            readonly property var look: [ratio, ink, width]
+            antialiasing: false
+            onLookChanged: requestPaint()
+            onPaint: {
+                const context = getContext("2d");
+                const cells = Math.floor(width / 3);
+                const sugared = Math.max(ratio > 0 ? 1 : 0, Math.round(ratio * cells));
+                context.reset();
+                for (let row = 0; row < 3; row++) {
+                    for (let column = 0; column < cells; column++) {
+                        const stripe = (column + row) % 6 < 3;
+                        context.fillStyle = column < sugared ? stripe ? ink : "#fffaf0" : Qt.alpha(ink, stripe ? 0.24 : 0.12);
+                        context.fillRect(column * 3, row * 3, 3, 3);
+                    }
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "kit.backdrop"
+
+        World {
+            id: north
+            readonly property bool wooded: module === "machines"
+            readonly property bool charted: module === "crypto"
+            readonly property real plot: width / stations
+            readonly property var chalets: wooded ? Array.from({ length: stations + 1 }, (unused, index) => index * plot) : [width * (charted ? 0.1 : 0.72)]
+            horizon: wooded ? 336 : charted ? 154 : 190
+            swing: wooded ? 12 : charted ? 92 : 24
+
+            function driftAt(x) {
+                return snap(surfaceAt(x) + (charted ? 0 : 6 * Math.sin(x * 0.02 + 1)));
+            }
+
+            PixelScene {
+                anchors.fill: parent
+                still: true
+                vitals: north.vitals
+                cue: north.outline
+                onDrawn: context => {
+                    const base = Math.round((north.horizon + north.swing / 2) / 3);
+                    for (let y = 0; y < base; y++) {
+                        for (let x = 0; x < columns; x += 2)
+                            paintPixels(context, x, y, 2, blend("#070e20", stormy ? "#5a1f35" : "#1f5166", Math.floor(y / base * 7 + dither(x >> 1, y)) / 8));
+                    }
+                    paintStars(context, Math.round(columns / 3), 9, base * 0.6);
+                    for (let x = 0; x < columns; x++) {
+                        const fold = base * 0.3 + 5 * Math.sin(x * 0.045) + 3 * Math.sin(x * 0.11 + 2);
+                        for (let step = 0; step < 16; step++) {
+                            if ((1 - step / 16) * (0.5 + 0.4 * Math.sin(x * 0.4)) > dither(x, Math.round(fold) - step))
+                                paintPixels(context, x, Math.round(fold) - step, 1, blend("#0d2030", faded(step > 9 ? "#8f7be0" : "#4fd6a0"), 0.5 - step * 0.018));
+                        }
+                    }
+                    const moon = Qt.point(Math.round(columns * (north.stations > 1 ? 1 / north.stations : north.wooded ? 0.17 : 0.63)), north.wooded ? 28 : 38);
+                    paintDisc(context, moon.x, moon.y, 13, blend("#0d2030", faded("#fff3c9"), 0.25));
+                    paintDisc(context, moon.x, moon.y, 10, faded("#fff3c9"));
+                    paintDisc(context, moon.x - 4, moon.y - 3, 2, faded("#e8d6a0"));
+                    paintDisc(context, moon.x + 4, moon.y + 2, 1, faded("#e8d6a0"));
+                    paintDisc(context, moon.x, moon.y + 6, 1, faded("#e8d6a0"));
+
+                    const paintFir = (centre, foot, tall, needle, snowy) => {
+                        for (let step = 0; step < tall; step++) {
+                            const half = Math.round(step * 0.22 + step % 5 * 0.5);
+                            paintBlock(context, centre - half, foot - tall + step, half * 2 + 1, 1, needle);
+                            if (snowy && step % 5 === 4)
+                                paintBlock(context, centre - half, foot - tall + step, Math.max(1, half), 1, faded("#dfeaf2"));
+                        }
+                    };
+                    const farther = x => north.driftAt(x * 3) / 3;
+                    for (let centre = 2; centre < columns; centre += 7)
+                        paintFir(centre, farther(centre) + 4, 16 + Math.floor(scatter(centre) * 14), "#12303f", false);
+                    for (let x = 0; x < columns; x++) {
+                        const top = farther(x);
+                        for (let y = top; y < rows; y++) {
+                            const depth = north.wooded ? (y - top) / 90 : (y - top) / 44;
+                            const shades = ["#ffffff", "#e3eef5", "#c3d8e5", "#93b4c9", "#5f879f", "#3a627a", "#24485d"];
+                            const shade = y === top ? 0 : Math.min(6, 1 + Math.floor(depth * 3 + 0.5 * Math.sin(x * 0.06 + y * 0.05) + dither(x, y)));
+                            paintPixels(context, x, y, 1, faded(shades[shade]));
+                        }
+                    }
+                    for (let centre = 6; centre < columns; centre += 11 + Math.floor(scatter(centre) * 14)) {
+                        if (north.chalets.some(chalet => Math.abs(chalet / 3 - centre) < 15) || north.wooded && Math.abs(wrap(centre * 3, north.plot) - north.plot / 2) < 100)
+                            continue;
+                        paintFir(centre, farther(centre) + 3, 11 + Math.floor(scatter(centre + 5) * 9), faded("#1f6248"), true);
+                    }
+                }
+            }
+
+            Repeater {
+                model: north.chalets
+                delegate: Item {
+                    id: chalet
+                    required property real modelData
+                    x: north.snap(modelData - 30)
+                    y: north.driftAt(modelData) - 30
+
+                    Repeater {
+                        model: north.awake ? 5 : 0
+                        delegate: Rectangle {
+                            required property int index
+                            readonly property real rise: north.wrap(north.beat * 0.5 + index * 9, 45)
+                            x: north.snap(43 + 5 * Math.sin(rise * 0.15) + rise * 0.2)
+                            y: north.snap(-6 - rise)
+                            width: rise > 22 ? 6 : 3
+                            height: width
+                            color: Qt.alpha("#dfeaf2", 0.6 - rise / 90)
+                        }
+                    }
+                    PixelSprite {
+                        pixelSize: 3
+                        frames: theme.chaletFrames
+                        inks: ({ "k": "#6b4a45", "w": "#f4fafd", "t": "#7a4630", "d": "#4d2a1d", "l": "#4d2a1d", "y": north.asleep ? "#3a4a52" : "#ffd75e" })
+                    }
+                }
+            }
+
+            Repeater {
+                model: north.wooded ? Math.floor(north.width / 12) : 0
+                delegate: Rectangle {
+                    required property int index
+                    readonly property real along: north.wrap(index * 12 / north.plot - 0.5, 1) * 2 - 1
+                    readonly property bool knotted: index % 2 === 0
+                    readonly property bool lit: north.awake && (Math.floor(north.beat * 0.14) + index) % 3 !== 0
+                    x: index * 12
+                    y: north.snap(150 + 72 * (1 - along * along))
+                    width: knotted ? 6 : 12
+                    height: knotted ? 6 : 3
+                    color: knotted ? lit ? north.stormy ? Style.alert : theme.bulbs[(index / 2) % 4] : "#35564c" : "#1d4a3a"
+                }
+            }
+
+            Item {
+                id: team
+                readonly property real flight: north.travel * 3.6 + north.width * 0.4 + 170
+                readonly property real middle: north.crossing(flight, 340) + 90
+                readonly property real altitude: north.wooded ? 78 : north.charted ? 96 : 141
+                visible: north.awake
+                x: north.snap(middle - 90)
+                y: north.snap(altitude - (north.charted ? 9 : 27) * Math.sin(Math.max(0, Math.min(1, middle / north.width)) * Math.PI) + 3 * Math.sin(north.beat * 0.2))
+
+                Repeater {
+                    model: 16
+                    delegate: Rectangle {
+                        required property int index
+                        x: -9 - index * 9
+                        y: north.snap(24 + index * 0.9 + 6 * Math.sin(index * 1.9 + north.beat * 0.3))
+                        width: (index + north.beat) % 5 ? 3 : 6
+                        height: width
+                        opacity: 1 - index / 18
+                        color: index % 3 ? "#ffd75e" : "#ffffff"
+                    }
+                }
+                Rectangle {
+                    x: 42
+                    y: 15
+                    width: 114
+                    height: 3
+                    color: "#8a5a2c"
+                }
+                PixelSprite {
+                    pixelSize: 3
+                    frames: theme.sleighFrames
+                    inks: ({ "r": "#e0293d", "w": "#ffffff", "s": "#f2c19c", "g": "#4f9f6b", "y": "#ffd75e", "m": "#a81f33" })
+                }
+                Repeater {
+                    model: 3
+                    delegate: PixelSprite {
+                        required property int index
+                        x: 48 + index * 36
+                        y: 3
+                        pixelSize: 3
+                        interval: 260 + index * 20
+                        frames: theme.reindeerFrames
+                        inks: ({ "a": "#e8c99a", "b": "#a8713f", "w": "#f4e6d2", "n": index === 2 ? "#ff4040" : "#3a2418" })
+                    }
+                }
+            }
+
+            Repeater {
+                model: Math.round(north.width / 11)
+                delegate: Rectangle {
+                    required property int index
+                    readonly property int size: index % 4 ? 3 : 6
+                    x: north.snap(north.wrap(index * 73 + 14 * Math.sin(north.beat * 0.05 + index), north.width))
+                    y: north.snap(north.wrap(index * 59 + north.beat * (0.6 + index % 3 * 0.4) + north.travel, north.height))
+                    width: size
+                    height: size
+                    color: index % 3 ? "#ffffff" : "#b9cfdb"
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "machines.popup"
+
+        MachineStage {
+            radius: 16
+
+            MachineWorld {
+                id: eve
+                implicitHeight: 432
+                readonly property var perches: [Qt.point(159, 246), Qt.point(120, 156), Qt.point(177, 126), Qt.point(105, 300)]
+
+                PixelScene {
+                    anchors.fill: parent
+                    still: true
+                    vitals: eve.vitals
+                    onDrawn: context => {
+                        const ground = rows - 30;
+                        paintBlock(context, 48, ground - 6, 7, 12, faded("#6a4129"));
+                        const tall = 86;
+                        for (let step = 0; step < tall; step++) {
+                            const tier = step % 21;
+                            const half = Math.round(1 + step * 0.33 + tier * 0.55);
+                            const y = ground - 6 - tall + step;
+                            for (let x = -half; x <= half; x++) {
+                                const shade = (x + half) / (half * 2 + 1);
+                                const needle = shade > 0.68 + dither(x + 64, y) * 0.25 ? "#17523a" : (x * 3 + step * 5 + 900) % 7 < 2 ? "#3aa56b" : "#26784d";
+                                paintPixels(context, 51 + x, y, 1, faded(needle));
+                                if (tier > 18 && scatter(x * 3 + step) < 0.55)
+                                    paintPixels(context, 51 + x, y, 1, faded("#eef6fa"));
+                            }
+                        }
+                    }
+                }
+                PixelSprite {
+                    x: 138
+                    y: 42
+                    pixelSize: 3
+                    color: eve.asleep ? "#8a8f8c" : eve.beat % 16 < 8 ? "#ffd75e" : "#fff1b0"
+                    frames: [["....#....", "....#....", "...###...", "#########", ".#######.", "..#####..", "..#####..", ".##...##.", ".#.....#."]]
+                }
+                Repeater {
+                    model: 34
+                    delegate: Rectangle {
+                        required property int index
+                        readonly property int tier: Math.floor(index / 9)
+                        readonly property real along: index % 9 / 8 * 2 - 1
+                        readonly property real reach: (16 + tier * 7) * 2.4
+                        readonly property bool lit: !eve.asleep && (Math.floor(eve.beat * (0.1 + eve.vitals.agitation * 0.3)) + index) % 3 !== 0
+                        x: Math.round((153 + along * reach) / 3) * 3
+                        y: Math.round((120 + tier * 60 + 14 * (1 - along * along)) / 3) * 3
+                        width: 6
+                        height: 6
+                        color: lit ? (eve.stormy ? Style.alert : theme.bulbs[index % 4]) : "#2f5a44"
+                    }
+                }
+                Repeater {
+                    model: [eve.lead, ...eve.others].slice(0, 4)
+                    delegate: Item {
+                        id: bauble
+                        required property var modelData
+                        required property int index
+                        readonly property bool leading: index === 0
+                        readonly property int size: leading ? 114 : 63
+                        readonly property color paint: eve.asleep ? "#6d7a74" : modelData.warning ? "#e0293d" : ["#c8313f", "#3d7fd6", "#d99a1e", "#a24fc0"][index]
+                        x: eve.perches[index].x - size / 2
+                        y: eve.perches[index].y - size / 2
+                        width: size
+                        height: size
+                        Rectangle {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: -6
+                            width: 12
+                            height: 9
+                            color: "#e8c65a"
+                        }
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: width / 2
+                            color: bauble.paint
+                            border.width: 3
+                            border.color: Qt.darker(bauble.paint, 1.5)
+                        }
+                        Rectangle {
+                            x: parent.width * 0.2
+                            y: parent.width * 0.14
+                            width: parent.width * 0.16
+                            height: parent.width * 0.09
+                            radius: height / 2
+                            rotation: -35
+                            color: "#aaffffff"
+                        }
+                        Column {
+                            anchors.centerIn: parent
+                            spacing: 1
+                            KitLabel {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                font.pixelSize: 11
+                                font.weight: Font.Bold
+                                color: "#ffffff"
+                                text: bauble.modelData.label
+                            }
+                            PixelText {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                pixelSize: bauble.leading ? 4 : 2
+                                color: "#ffffff"
+                                text: bauble.modelData.headline.value
+                            }
+                            KitLabel {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                font.pixelSize: 10
+                                color: "#ffffff"
+                                text: bauble.modelData.summary.includes("/") ? `/ ${bauble.modelData.summary.split("/ ")[1].replace(" GB", "")}` : bauble.modelData.headline.unit
+                            }
+                        }
+                    }
+                }
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 12
+                    spacing: 9
+                    Repeater {
+                        model: eve.disks.slice(0, 3)
+                        delegate: Rectangle {
+                            id: gift
+                            required property var modelData
+                            required property int index
+                            width: 90
+                            height: 60 + index % 2 * 9
+                            anchors.bottom: parent.bottom
+                            color: eve.asleep ? "#7d8a86" : modelData.warning ? "#e0293d" : ["#2f6fd0", "#c8313f", "#7a4fc0"][index]
+                            Rectangle {
+                                x: 39
+                                width: 12
+                                height: parent.height
+                                color: "#ffd75e"
+                                opacity: 0.55
+                            }
+                            Rectangle {
+                                y: 6
+                                width: parent.width
+                                height: 6
+                                color: "#ffd75e"
+                                opacity: 0.55
+                            }
+                            PixelSprite {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                y: -12
+                                pixelSize: 3
+                                color: "#ffd75e"
+                                frames: [["##...##", "#.#.#.#", ".#####.", "...#..."]]
+                            }
+                            Rectangle {
+                                x: 5
+                                y: parent.height - 41
+                                width: 80
+                                height: 35
+                                color: "#fffaf0"
+                                Rectangle {
+                                    anchors.bottom: parent.bottom
+                                    width: parent.width * gift.modelData.ratio
+                                    height: 4
+                                    color: gift.color
+                                }
+                                KitLabel {
+                                    x: 5
+                                    y: 1
+                                    font.pixelSize: 11
+                                    font.weight: Font.Bold
+                                    color: "#22332c"
+                                    text: gift.modelData.label
+                                }
+                                KitLabel {
+                                    x: 5
+                                    y: 15
+                                    font.pixelSize: 10
+                                    color: "#22332c"
+                                    text: gift.modelData.summary.replace(" GB", "")
+                                }
+                            }
+                        }
+                    }
+                }
+                PixelText {
+                    x: 15
+                    y: 15
+                    text: eve.machine.name
+                    shade: Style.skin.skyShade
+                }
+                PixelText {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 15
+                    y: 15
+                    color: Style.skin.skyDim
+                    shade: Style.skin.skyShade
+                    text: eve.asleep ? "endormi" : eve.machine.status
+                }
+            }
+        }
+    }
+
     scene: PixelScene {
         property real fallen: 0
         readonly property int ground: rows - 2 - Math.round(level * 5)
-        readonly property var bulbs: ["#ff5964", "#ffd75e", "#5ab8ff", "#ff9ae0"]
 
         function paintTree(context) {
             const base = ground - 2;
@@ -38,7 +555,7 @@ Theme {
                     const garland = (x * 2 + step * 3 + 60) % 9 === 0;
                     const blinking = Math.floor(time * (0.08 + agitation * 0.3) + x + step) % 3 !== 0;
                     const needle = (x + step) % 4 === 0 ? "#1f6b45" : "#2f8f5b";
-                    const bulb = stormy ? tint : bulbs[wrap(x + step, bulbs.length)];
+                    const bulb = stormy ? tint : theme.bulbs[wrap(x + step, theme.bulbs.length)];
                     paintPixels(context, 45 + x, y, 1, garland && blinking && !asleep ? bulb : faded(needle));
                 }
             }

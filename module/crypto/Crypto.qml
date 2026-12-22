@@ -45,6 +45,11 @@ Singleton {
         return Number.isFinite(parsed) ? parsed : 0;
     }
 
+    function toneOf(label, calm = Style.muted) {
+        const change = root.numeric(label);
+        return change > 0 ? Style.positive : change < 0 ? Style.alert : calm;
+    }
+
     function splitPrice(label) {
         const [, before, value, after] = String(label).match(/^(\D*)([\d\s.,]*)(.*)$/);
         return { value: value.trim() || label, unit: `${before}${after}`.trim() };
@@ -125,7 +130,7 @@ Singleton {
     Process {
         id: watchProc
         command: [root.binary, "bar", "--watch", "--markup", "none"]
-        running: true
+        running: Settings.ready
         stdout: SplitParser {
             splitMarker: "\n"
             onRead: data => root.ingest(data)

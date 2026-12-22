@@ -67,7 +67,7 @@ compiles() {
     mv "$candidate/shell.qml" "$candidate/CandidateShell.qml"
     cp "$source_dir/check/shell.qml" "$candidate/shell.qml"
     : >"$log"
-    CHECKED_THEMES=$(find "$candidate/$module/themes" -name '*.qml' -printf '%f ' 2>/dev/null | sed 's/\.qml//g') \
+    CHECKED_THEMES=$(find "$candidate/$module/themes" -maxdepth 1 -name '*.qml' -printf '%f ' 2>/dev/null | sed 's/\.qml//g') \
         timeout 30 qs -p "$candidate" --no-color >"$log" 2>&1 &
     checker=$!
     while kill -0 "$checker" 2>/dev/null && ! grep -qE 'candidate-(compiles|fails)|Failed to load configuration' "$log"; do

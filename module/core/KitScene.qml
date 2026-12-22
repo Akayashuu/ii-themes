@@ -9,8 +9,8 @@ Slot {
 
     Layout.fillWidth: true
     Layout.preferredHeight: 78
-    visible: overridden || Style.pixelated
+    visible: shown !== null
     name: `${module}.scene`
-    fallback: Style.pixelated ? Style.sceneOf(borrowed) ?? Style.scene : null
+    fallback: Style.scene ? Style.sceneOf(borrowed) ?? Style.scene : null
     given: ({ vitals })
 }

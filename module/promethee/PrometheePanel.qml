@@ -1,64 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.modules.kit.core
-import qs.services
 
 KitPanel {
     id: root
-    readonly property var topApps: Promethee.apps.slice(0, 3)
-    readonly property int focusShare: Promethee.trackedSeconds > 0 ? Math.round(Promethee.todaySeconds / Promethee.trackedSeconds * 100) : 0
-
-    readonly property string stateLabel: {
-        if (!Promethee.available)
-            return Translation.tr("Offline");
-        if (Promethee.paused)
-            return Translation.tr("Paused");
-        return Promethee.session ? Translation.tr("In session") : Translation.tr("Not in session");
-    }
-
-    readonly property var reading: ({
-        headline: { value: Promethee.session ? Promethee.formatDuration(Promethee.elapsed) : Promethee.hoursMinutes(Promethee.todaySeconds) },
-        caption: Promethee.session ? Promethee.session.task || Translation.tr("Untitled session") : Translation.tr("of focus today"),
-        dimmed: Promethee.paused,
-        warning: false
-    })
-
-    readonly property string since: Promethee.session
-        ? Translation.tr("since %1").arg(Qt.formatTime(new Date(Promethee.session.startedAt), "hh:mm"))
-        : Translation.tr("%1 sessions").arg(Promethee.today?.sessions ?? 0)
-
-    readonly property string context: {
-        if (Promethee.session) {
-            const pausedMinutes = Math.floor((Promethee.session.pausedMs ?? 0) / 60000);
-            return pausedMinutes > 0 ? Translation.tr("%1 min paused").arg(pausedMinutes) : "";
-        }
-        return Promethee.trackedSeconds > 0 ? Translation.tr("%1% of active time").arg(focusShare) : "";
-    }
-
-    readonly property var facts: {
-        const today = { icon: "wb_sunny", label: Translation.tr("Today"), value: Promethee.hoursMinutes(Promethee.todaySeconds) };
-        const sessions = { icon: "stacks", label: Translation.tr("Sessions"), value: Translation.tr("%1 + 1 running").arg(Promethee.today?.sessions ?? 0) };
-        const tracked = { icon: "schedule", label: Translation.tr("Tracked"), value: Promethee.hoursMinutes(Promethee.trackedSeconds) };
-        const streak = { icon: "local_fire_department", label: Translation.tr("Streak"), value: Translation.tr("%1 days").arg(Promethee.profile?.streak ?? 0) };
-        const rows = Promethee.session ? [today, sessions] : [tracked];
-        return Promethee.profile ? [...rows, streak] : rows;
-    }
-
-    readonly property string hint: {
-        if (!Promethee.available)
-            return Translation.tr("Click to launch");
-        if (!Promethee.session)
-            return Translation.tr("Click to start");
-        return Promethee.paused ? Translation.tr("Click resume · Hold end") : Translation.tr("Click pause · Hold end");
-    }
-
-    readonly property string notice: {
-        if (!Promethee.available)
-            return Translation.tr("Promethee is not running");
-        if (!Promethee.authenticated)
-            return Translation.tr("Not signed in. Open the dashboard to sign in");
-        return topApps.length === 0 ? Translation.tr("No app time tracked yet today") : "";
-    }
+    readonly property PrometheeReport report: PrometheeReport {}
 
     implicitWidth: 300
     implicitHeight: content.implicitHeight
@@ -81,7 +27,7 @@ KitPanel {
                 KitLabel {
                     font.weight: Font.Medium
                     color: Promethee.running ? Style.text : Style.muted
-                    text: root.stateLabel
+                    text: root.report.stateLabel
                 }
             }
 
@@ -97,7 +43,7 @@ KitPanel {
 
                 KitHero {
                     Layout.fillWidth: true
-                    reading: root.reading
+                    reading: root.report.reading
                 }
 
                 RowLayout {
@@ -111,10 +57,10 @@ KitPanel {
                     KitLabel {
                         font.pixelSize: 12
                         color: Style.accent
-                        text: root.since
+                        text: root.report.since
                     }
                     Rectangle {
-                        visible: root.context !== ""
+                        visible: root.report.context !== ""
                         implicitWidth: 3
                         implicitHeight: 3
                         radius: Style.pixelated ? 0 : 1.5
@@ -123,7 +69,7 @@ KitPanel {
                     KitLabel {
                         font.pixelSize: 12
                         color: Style.muted
-                        text: root.context
+                        text: root.report.context
                     }
                 }
             }
@@ -138,7 +84,7 @@ KitPanel {
                     font.weight: Font.DemiBold
                     font.letterSpacing: 0.6
                     color: Style.accent
-                    text: Translation.tr("LEVEL %1").arg(Promethee.level.level)
+                    text: "NIVEAU %1".arg(Promethee.level.level)
                 }
                 GaugeBar {
                     Layout.fillWidth: true
@@ -157,7 +103,7 @@ KitPanel {
                     KitLabel {
                         font.pixelSize: 11
                         color: Style.faint
-                        text: Translation.tr("~%1 MIN").arg(Promethee.level.minutesLeft)
+                        text: "~%1 MIN".arg(Promethee.level.minutesLeft)
                     }
                 }
             }
@@ -168,7 +114,7 @@ KitPanel {
                 spacing: 9
 
                 Repeater {
-                    model: root.facts
+                    model: root.report.facts
                     delegate: KitFact {
                         required property var modelData
                         Layout.fillWidth: true
@@ -181,24 +127,24 @@ KitPanel {
 
             PrometheeApps {
                 Layout.fillWidth: true
-                visible: root.topApps.length > 0
-                apps: root.topApps
+                visible: root.report.topApps.length > 0
+                apps: root.report.topApps
             }
 
             KitLabel {
                 Layout.fillWidth: true
-                visible: root.notice !== ""
+                visible: root.report.notice !== ""
                 wrapMode: Text.WordWrap
                 font.pixelSize: 12
                 color: Promethee.available && !Promethee.authenticated ? Style.alert : Style.muted
-                text: root.notice
+                text: root.report.notice
             }
         }
 
         KitFooter {
             Layout.fillWidth: true
-            hint: root.hint
-            aside: Promethee.available ? Translation.tr("Dashboard →") : ""
+            hint: root.report.hint
+            aside: Promethee.available ? "Tableau →" : ""
         }
     }
 }

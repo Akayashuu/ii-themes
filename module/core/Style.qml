@@ -17,6 +17,8 @@ Singleton {
 
     readonly property Component scene: theme.scene
     readonly property bool pixelated: theme.pixelated
+    readonly property bool panoramic: theme.panoramic
+    readonly property Skin skin: theme.skin
     readonly property bool vertical: Config.options.bar.vertical
     readonly property bool animated: Settings.values.animations !== false
     readonly property real radius: pixelated ? 0 : Appearance.rounding.small
