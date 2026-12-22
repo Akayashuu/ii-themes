@@ -1,5 +1,6 @@
 import QtQuick
 import qs.modules.kit.core
+import qs.modules.kit.overview
 import qs.modules.kit.machines
 
 Theme {
@@ -124,13 +125,13 @@ Theme {
             id: space
             readonly property bool crypto: module === "crypto"
             readonly property bool promethee: module === "promethee"
-            readonly property int ground: crypto ? Style.skin.clearing : promethee ? Style.skin.clearing - 14 : 387
+            readonly property int ground: vista ? snap(height - 45) : crypto ? Style.skin.clearing : promethee ? Style.skin.clearing - 14 : 387
             readonly property int unit: crypto ? 2 : 3
-            readonly property int pitch: crypto ? 21 : 33
-            readonly property int drop: crypto ? 17 : promethee ? 24 : 30
-            readonly property int roof: crypto ? 100 : promethee ? 136 : 99
-            readonly property int ranks: crypto ? 6 : promethee ? 2 : 4
-            readonly property int sway: crypto ? 6 : 27
+            readonly property int pitch: crypto ? 21 : vista ? 42 : 33
+            readonly property int drop: vista ? 36 : crypto ? 17 : promethee ? 24 : 30
+            readonly property int roof: vista ? 48 : crypto ? 100 : promethee ? 136 : 99
+            readonly property int ranks: vista ? 6 : crypto ? 6 : promethee ? 2 : 4
+            readonly property int sway: crypto ? 6 : vista ? 90 : 27
             readonly property int across: Math.floor((width - sway - 6) / pitch)
             readonly property int shift: Math.round(bounce(travel * (crypto ? 0.3 : 0.5), sway / 3)) * 3
             readonly property int salvo: 26
@@ -246,7 +247,7 @@ Theme {
             PixelSprite {
                 visible: !space.asleep && !space.crypto && !space.promethee
                 x: space.snap(space.crossing(space.travel * 3, 900))
-                y: 228
+                y: space.vista ? 21 : 228
                 pixelSize: 3
                 color: "#ff5f6d"
                 inks: ({ "e": "#ffe27a" })
@@ -515,6 +516,14 @@ Theme {
             paintBlock(context, 0, rows - 1, columns, 1, blend(Style.card, tint, 0.5));
             if (asleep)
                 paintSnore(context, 51, rows - 8);
+        }
+    }
+
+    Override {
+        slot: "overview.realm"
+
+        Tubes {
+            game: "invaders"
         }
     }
 }

@@ -1,6 +1,6 @@
 # ii-machines
 
-Un kit de modules et de thèmes pour illogical-impulse (Quickshell) : machines (RAM, swap, disque, CPU), Promethee, crypto, date et musique. Un thème est un seul fichier et peut redessiner chaque module. Le kit se réinstalle tout seul après chaque mise à jour du shell.
+Un kit de modules et de thèmes pour illogical-impulse (Quickshell) : machines (RAM, swap, disque, CPU), Promethee, crypto, date, musique, panneau de droite, fond d'écran et vue d'ensemble. Un thème est un seul fichier et peut redessiner chaque module. Le kit se réinstalle tout seul après chaque mise à jour du shell.
 
 ## Installation
 
@@ -33,6 +33,9 @@ Un kit de modules et de thèmes pour illogical-impulse (Quickshell) : machines (
 | `bar` | modules affichés dans la barre, dans l'ordre : `promethee`, `crypto` |
 | `barLook` | barre verticale : `theme` (barre du kit, aux couleurs du thème) ou `ii` (barre d'origine) |
 | `barWidth` | largeur de la barre du kit, de 56 à 96 pixels, 64 par défaut |
+| `sidebar` | panneau de droite : `theme` (aux couleurs du thème) ou `ii` (panneau d'origine) |
+| `wallpaper` | fond d'écran, voir [Fond d'écran](#fond-décran) : `theme`, `free`, `still` ou `ii` |
+| `overview` | vue d'ensemble et recherche, voir [Vue d'ensemble](#vue-densemble) : `theme`, `ii`, ou une disposition imposée |
 | `launcher` | `true` remet le bouton du panneau de gauche d'ii (IA), masqué par défaut |
 | `modules` | options par module, lues au démarrage du shell : `promethee.socket`, `promethee.binary`, `crypto.binary`, vides par défaut |
 | `layout` | `columns` (machines côte à côte) ou `rows` (empilées) |
@@ -60,7 +63,7 @@ La même chose en une commande : `ii-machines theme random space japan campfire 
 
 ### Thèmes animés
 
-![Les 25 thèmes animés](docs/themes.webp)
+![Les thèmes animés](docs/themes.webp)
 
 Toutes les machines partagent un seul paysage. Rien ne se coupe entre deux machines et les personnages passent de l'une à l'autre. La RAM façonne le relief, le CPU donne la vitesse.
 
@@ -85,6 +88,7 @@ Toutes les machines partagent un seul paysage. Rien ne se coupe entre deux machi
 | `gpt` | une seule conversation | le logo sur la vague |
 | `claude` | un terminal, une invite | les mascottes |
 | `grok` | trou noir et disque d'accrétion | l'astronaute |
+| `singularity` | variante chaude de `grok` : disque en fusion, anneau de lumière | une station en orbite |
 | `matrix` | pluie de glyphes et terminal | le lapin blanc |
 | `dvd` | salon, une télé par machine | le logo rebondit de télé en télé |
 | `snake` | écran LCD | un serpent fait le tour des machines |
@@ -120,6 +124,38 @@ De haut en bas :
 | État | volume (clic pour couper), micro (clic pour couper), réseau, Bluetooth et notifications (clic pour le panneau de droite) |
 
 La molette règle la luminosité dans l'espace libre du haut et le volume dans celui du bas. La barre horizontale garde le rendu d'ii.
+
+### Panneau de droite
+
+Le panneau de droite prend le décor, les couleurs et les formes du thème. Chaque notification des douze dernières heures soulève le relief, une notification critique le fait virer au rouge, et le mode Ne pas déranger endort la scène. Les boîtes de dialogue (Wi-Fi, Bluetooth, volume, éclairage nocturne) gardent le rendu d'ii.
+
+### Fond d'écran
+
+Chaque thème anime aussi le bureau. `wallpaper` règle quand :
+
+| Valeur | Effet |
+|---|---|
+| `theme` | animé, sauf derrière une fenêtre en plein écran ou l'écran verrouillé |
+| `free` | animé seulement sur un bureau vide, image fixe sinon |
+| `still` | image fixe du thème |
+| `ii` | fond d'écran d'ii |
+
+### Vue d'ensemble
+
+![Six dispositions de la vue d'ensemble](docs/overviews.webp)
+
+La touche Super ouvre les bureaux en plein écran, avec les vraies fenêtres en miniature. Chaque famille de thèmes a sa propre disposition :
+
+| Disposition | Bureaux | Thèmes |
+|---|---|---|
+| `orbit` | satellites autour d'un astre, la molette les fait tourner | `grok`, `singularity`, `space`, `gemini`, `rainbow` |
+| `quest` | étapes d'une carte, un héros marche jusqu'au bureau actif | `japan`, `noel`, `france`, `bretagne`, `claude`, `promethee`, `campfire`, `llama`, `tux`, `chaaaaa` |
+| `tubes` | mur de vieilles télés, un bureau vide affiche un jeu ou de la neige | `dvd`, `pong`, `tetris`, `invaders`, `snake` |
+| `skyline` | panneaux sur les toits d'une ville | `city` |
+| `circuit` | puces reliées à un processeur | `matrix`, `ascii`, `gpt`, `mistral`, `deepseek`, `shell` |
+| `grid` | grille simple sur le paysage du thème | thèmes sans disposition |
+
+Partout, un clic ouvre le bureau ou la fenêtre, le clic du milieu ferme la fenêtre, et une fenêtre se glisse d'un bureau à l'autre. Taper du texte lance la recherche. Mettre un nom de disposition dans `overview` l'impose à tous les thèmes.
 
 ### Date et musique
 
@@ -203,6 +239,53 @@ Theme {
 
 `skin: Skin { ... }` règle les panneaux posés sur le paysage : `plate`, `edge`, `ink`, `dim`, `glow`, `alarm` et `rise` (rouge et vert de la barre), `sky`, `skyDim`, `skyShade`, `dusk` (voile d'une machine hors ligne), `border`, `radius`, `gap`, `padding`, `clearing` (hauteur de ciel libre) et `words`, qui renomme les titres `promethee`, `level`, `apps`, `crypto`, `coins`, `portfolio`, `clock`, `day`, `calendar`, `tasks` et `music`.
 
+### Partir d'un thème existant
+
+Un thème peut hériter d'un autre et ne changer que ce qu'il veut. `Singularity.qml` part ainsi de `Grok` :
+
+```qml
+import qs.modules.kit.core
+
+Grok {
+    card: "#0b0605"
+    accent: "#ff9a4a"
+}
+```
+
+### Régler le fond d'écran
+
+Sans rien écrire, le fond d'écran reprend le panorama du thème. `outlook` choisit le module dont il suit la composition (`machines`, `promethee` ou `crypto`), `skyline` la hauteur de l'horizon (0.7 par défaut) et `definition` le nombre de lignes de pixels (480 par défaut). `World.vista` vaut `true` quand le paysage sert de fond d'écran.
+
+### Choisir une vue d'ensemble
+
+```qml
+import qs.modules.kit.core
+import qs.modules.kit.overview
+
+Theme {
+    accent: "#f2a65a"
+
+    Override {
+        slot: "overview.realm"
+
+        Quest {
+            land: "#6f9a56"
+            hero: Flora.cat
+        }
+    }
+}
+```
+
+| Disposition | Principaux réglages |
+|---|---|
+| `Orbit` | `heart` (l'astre : `Globe`, `Vortex` ou un composant), `tracers` |
+| `Quest` | `land`, `water`, `trail`, `lakes`, `flora`, `landmarks`, `hero`, `heroInks`, `flyer` |
+| `Tubes` | `wall`, `shells`, `game` (`pong`, `dvd`, `snake`, `invaders`, `tetris`) |
+| `Skyline` | `neon`, `zenith`, `dusk`, `walls`, `cars` |
+| `Circuit` | `board`, `copper`, `resin`, `pulses`, `mascot`, `silkscreen` |
+
+Pour une disposition inédite, `Realm` est la base : `berth(place)` donne la position d'un bureau, `casing` dessine ce qui l'entoure, `cover` ce qui passe devant. Les fenêtres, les clics, le glisser-déposer et la recherche sont déjà gérés.
+
 ### Redessiner un module
 
 Un thème implémente les emplacements qu'il veut. Les autres gardent le rendu standard, à ses couleurs.
@@ -224,6 +307,8 @@ Theme {
 | Emplacement | Contenu | Propriétés reçues |
 |---|---|---|
 | `kit.backdrop` | paysage des cinq popups | `vitals`, `relief`, `stations`, `sleepers`, `module` |
+| `kit.wallpaper` | fond d'écran | `vitals`, `relief` |
+| `kit.tile` | bouton du panneau de droite | `place`, `lit`, `hovered`, `pressed` |
 | `kit.plate` | fond d'un panneau | `place`, `hot`, `title` |
 | `kit.meter` | jauge | `ratio`, `ink` |
 | `machines.popup` | popup ressources entier | aucune |
@@ -242,6 +327,9 @@ Theme {
 | `clock.scene` | animation du popup de la date, rendu standard | `vitals` |
 | `music.popup` | popup de la musique entier | aucune |
 | `music.scene` | animation du popup de la musique, rendu standard | `vitals` |
+| `sidebar.scene` | animation du panneau de droite, rendu standard | `vitals` |
+| `overview.scene` | paysage derrière la disposition `grid` | `vitals`, `relief` |
+| `overview.realm` | vue d'ensemble entière | `atlas` |
 | `bar.music` | musique dans la barre, clics déjà gérés | aucune |
 | `bar.clock` | horloge de la barre, horizontale ou verticale | aucune |
 | `bar.world` | décor de la barre verticale, braises par défaut | `vitals`, `windows` |
@@ -255,6 +343,8 @@ Theme {
 Les données viennent des singletons `Promethee`, `Crypto`, `Clock` et `Music`, et des services d'ii.
 
 Exemples : `Matrix.qml` remplace l'horloge, `Claude.qml` remplace le badge Promethee, `Ascii.qml` montre un panorama complet, `Gpt.qml` des popups entièrement redessinés.
+
+`BlackHole` et `Accretion` sont des shaders en gros pixels, réutilisables dans n'importe quelle scène : `centre`, `girth`, `lean`, `heat` et `grain` règlent le trou noir. Leur source est dans `module/shaders`.
 
 ## Ajouter un module
 

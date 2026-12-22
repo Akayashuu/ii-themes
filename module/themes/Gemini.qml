@@ -1,5 +1,6 @@
 import QtQuick
 import qs.modules.kit.core
+import qs.modules.kit.overview
 import qs.modules.kit.machines
 import qs.modules.kit.promethee
 import qs.modules.kit.crypto
@@ -9,6 +10,7 @@ Theme {
     card: "#0e1118"
     accent: "#6c9bff"
     text: "#e3e8f4"
+    outlook: "promethee"
     pixelated: false
 
     readonly property var spectrum: ["#4f8dff", "#7d83f0", "#a878d8", "#d96f8c", "#f2a65a"]
@@ -1061,6 +1063,27 @@ Theme {
             paintSparkle(context, 45 - Math.cos(orbit) * spread, 12.5 - Math.sin(orbit) * 2, asleep ? 6 : 7 - Math.sin(pulsed) * 1.5);
             if (asleep)
                 paintSnore(context, 56, 5);
+        }
+    }
+
+    Override {
+        slot: "overview.realm"
+
+        Orbit {
+            id: constellation
+            tracers: theme.spectrum
+            heart: Component {
+                Globe {
+                    girth: 56 * constellation.unit
+                    lift: constellation.eye
+                    twin: 1
+                    night: "#0b0e16"
+                    haze: "#5a5fd0"
+                    sea: "#4f8dff"
+                    land: "#e8857f"
+                    light: "#eef2ff"
+                }
+            }
         }
     }
 }

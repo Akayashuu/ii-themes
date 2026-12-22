@@ -1,12 +1,14 @@
 import QtQuick
 import qs.modules.kit.core
 import qs.modules.kit.machines
+import qs.modules.kit.overview
 
 Theme {
     id: theme
     card: "#17111a"
     accent: "#ff9ebb"
     text: "#f9ecf1"
+    outlook: "promethee"
     alert: "#d42a40"
     positive: "#26824a"
 
@@ -107,10 +109,11 @@ Theme {
             id: edo
             readonly property bool measured: module === "machines"
             readonly property bool trading: module === "crypto"
-            readonly property real shore: snap(measured ? height - 48 : Style.skin.clearing - 27)
+            readonly property real shore: snap(vista ? height * 0.74 : measured ? height - 48 : Style.skin.clearing - 27)
             readonly property real sunset: snap(measured ? width / stations - (stations > 1 ? 0 : 66) : width * (trading ? 0.6 : 0.8))
-            readonly property int disc: measured ? stations > 1 ? 27 : 21 : trading ? 14 : 18
-            readonly property real noon: measured ? 141 : trading ? 87 : 99
+            readonly property int disc: vista ? Math.round(height / 24) : measured ? stations > 1 ? 27 : 21 : trading ? 14 : 18
+            readonly property real dawn: vista ? snap(sunset - height * 0.17) : sunset
+            readonly property real noon: vista ? snap(shore - height * 0.34) : measured ? 141 : trading ? 87 : 99
             horizon: trading ? 162 : shore - 27
             swing: trading ? 66 : 0
 
@@ -121,7 +124,7 @@ Theme {
                 cue: edo.outline
                 onDrawn: context => {
                     paintPaper(context);
-                    paintDisc(context, edo.sunset / 3, edo.noon / 3, edo.disc, pigment(stormy ? "#ff2b3f" : theme.vermilion));
+                    paintDisc(context, edo.dawn / 3, edo.noon / 3, edo.disc, pigment(stormy ? "#ff2b3f" : theme.vermilion));
                     if (edo.trading)
                         paintRange(context);
                     else
@@ -152,8 +155,8 @@ Theme {
 
                 function paintFuji(context) {
                     const foot = edo.shore / 3 - (edo.measured ? 32 : 0);
-                    const peak = edo.measured ? 47 : 39;
-                    const breadth = edo.measured ? 66 : 48;
+                    const peak = edo.vista ? Math.round(foot - rows * 0.38) : edo.measured ? 47 : 39;
+                    const breadth = edo.vista ? rows * 0.36 : edo.measured ? 66 : 48;
                     for (let y = peak; y < foot; y++) {
                         const descent = (y - peak) / (foot - peak);
                         const half = 5 + Math.pow(descent, 1.35) * breadth;
@@ -541,6 +544,32 @@ Theme {
                     paintBlock(context, x, petal.y, flat ? 2 : 1, flat ? 1 : 2, index % 3 ? "#ff86a8" : "#e2557f");
                 }
             }
+        }
+    }
+
+    Override {
+        slot: "overview.realm"
+
+        Quest {
+            seed: 3
+            lakes: 0.95
+            deep: "#2f6f86"
+            water: "#4a93a5"
+            foam: "#eafaf6"
+            shore: "#ead9a8"
+            land: "#8fb573"
+            grove: "#7aa262"
+            hill: "#a8c98a"
+            trail: "#e8d3a2"
+            plank: "#8a3f34"
+            flora: [{ art: Flora.tree, inks: { "h": "#ffd3e2", "g": "#f79fc0", "G": "#d9709c", "t": "#5b3a3a" } }, { art: Flora.tree, inks: { "h": "#ffd3e2", "g": "#f79fc0", "G": "#d9709c", "t": "#5b3a3a" } }, { art: Flora.bush, inks: { "h": "#a9cf85", "g": "#6f9f5b", "G": "#4f7f47", "t": "#5a3a22" } }, { art: Flora.pine, inks: { "h": "#6fa56a", "g": "#4f8557", "G": "#35684a", "t": "#5a3a22" } }]
+            landmarks: [{ art: theme.toriiFrames[0], inks: { "#": "#d42a40" }, many: 4 }, { art: Flora.lantern, inks: { "k": "#3b3b44", "h": "#c9c6bd", "g": "#a19d94", "G": "#76736d", "y": "#ffd98a" }, many: 5 }]
+            hero: Flora.cat
+            heroInks: ({ "#": "#ffffff", "e": "#ffffff", "k": "#17111a", "o": "#d42a40", "w": "#f79fc0" })
+            heroColor: "#ffffff"
+            heroFlipped: true
+            flyer: theme.craneFrames
+            flyerInks: ({ "w": "#ffffff", "l": "#8d9dc6", "k": "#17111a", "r": "#d42a40", "b": "#c9973f" })
         }
     }
 

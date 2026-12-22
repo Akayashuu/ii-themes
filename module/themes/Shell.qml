@@ -5,6 +5,7 @@ import qs.modules.common
 import qs.modules.kit.core
 import qs.modules.kit.crypto
 import qs.modules.kit.machines
+import qs.modules.kit.overview
 import qs.modules.kit.promethee
 import qs.services
 
@@ -23,6 +24,7 @@ Theme {
     alert: Appearance.m3colors.m3error
     positive: Appearance.m3colors.m3primary
     family: Appearance.font.family.main
+    definition: 1440
 
     readonly property var hues: [Appearance.m3colors.m3primary, Appearance.m3colors.m3tertiary, Appearance.m3colors.m3secondary]
 
@@ -250,6 +252,29 @@ Theme {
                 height: parent.height
                 radius: height / 2
                 color: parent.ink
+            }
+        }
+    }
+
+    Override {
+        slot: "kit.wallpaper"
+
+        World {
+            id: ocean
+
+            Repeater {
+                model: 5
+                delegate: Wave {
+                    required property int index
+                    readonly property int period: 1400 + index * 260
+                    x: -ocean.wrap(ocean.travel * (0.7 + index * 0.5) + index * 330, period)
+                    y: ocean.height * (0.3 + index * 0.13)
+                    width: ocean.width + period
+                    height: ocean.height - y
+                    hue: theme.hues[index % 3]
+                    strength: 0.16 + index * 0.035
+                    crest: x => 90 + 58 * Math.sin(x / period * Math.PI * 2) + 22 * Math.sin(x / period * Math.PI * 4 + index)
+                }
             }
         }
     }
@@ -766,6 +791,14 @@ Theme {
                     }
                 }
             }
+        }
+    }
+
+    Override {
+        slot: "overview.realm"
+
+        Circuit {
+            pulses: theme.hues
         }
     }
 }

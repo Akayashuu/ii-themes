@@ -1,5 +1,6 @@
 import QtQuick
 import qs.modules.kit.core
+import qs.modules.kit.overview
 import qs.modules.kit.crypto
 import qs.modules.kit.machines
 
@@ -99,12 +100,12 @@ Theme {
             readonly property bool charting: module === "crypto"
             readonly property bool dark: asleep && module === "machines"
             readonly property color pen: dark ? theme.ember : theme.pen
-            readonly property int cell: module === "machines" ? 12 : 10
+            readonly property int cell: vista ? 18 : module === "machines" ? 12 : 10
             readonly property int across: Math.max(8, Math.floor(width / cell))
             readonly property int down: Math.max(8, Math.floor(height / cell))
             readonly property real pitch: height / down
-            readonly property var route: charting ? followPrice() : circleScreens()
-            readonly property int body: charting ? route.length : Math.max(4, Math.round(vitals.level * (route.length - 12)))
+            readonly property var route: vista ? roam() : charting ? followPrice() : circleScreens()
+            readonly property int body: charting ? route.length : Math.max(4, Math.round(vitals.level * (route.length - 12) * (vista ? 0.4 : 1)))
             readonly property int crawled: Math.floor(travel * 0.7)
             readonly property int head: charting ? route.length - 1 : asleep ? body : crawled % route.length
             readonly property int meal: (Math.floor(crawled / 23) * 23 + 26) % route.length
@@ -135,6 +136,20 @@ Theme {
                 walk(spots, across - 1, down - 1);
                 walk(spots, 0, down - 1);
                 walk(spots, 0, 1);
+                return spots;
+            }
+
+            function roam() {
+                const spots = [{ x: 1, y: 1 }];
+                const right = across - 2;
+                const lanes = 2 * Math.floor((down - 3) / 6) + 1;
+                for (let lane = 0; lane <= lanes; lane++) {
+                    const row = 1 + lane * 3;
+                    walk(spots, lane % 2 ? 4 : right, row);
+                    walk(spots, lane % 2 ? 4 : right, lane < lanes ? row + 3 : row);
+                }
+                walk(spots, 1, spots[spots.length - 1].y);
+                walk(spots, 1, 2);
                 return spots;
             }
 
@@ -720,6 +735,14 @@ Theme {
                 paintSnore(context, 44, 12);
             else
                 paintApple(context);
+        }
+    }
+
+    Override {
+        slot: "overview.realm"
+
+        Tubes {
+            game: "snake"
         }
     }
 }

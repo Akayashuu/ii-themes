@@ -2,6 +2,7 @@ import QtQuick
 import qs.modules.kit.core
 import qs.modules.kit.crypto
 import qs.modules.kit.machines
+import qs.modules.kit.overview
 import qs.modules.kit.promethee
 
 Theme {
@@ -9,6 +10,7 @@ Theme {
     card: "#0a1018"
     accent: "#5fe0c0"
     text: "#eaf2f7"
+    skyline: 0.8
 
     readonly property var penguinFrames: [
         [
@@ -131,7 +133,7 @@ Theme {
 
         World {
             id: antarctica
-            readonly property int shore: module === "machines" ? 118 : Style.skin.clearing - 4
+            readonly property int shore: vista ? height - 12 : module === "machines" ? 118 : Style.skin.clearing - 4
             readonly property int depth: module === "machines" ? 18 : 24
             horizon: module === "machines" ? 86 : module === "promethee" ? 176 : 152
             swing: module === "machines" ? 34 : module === "promethee" ? 24 : 78
@@ -142,7 +144,7 @@ Theme {
 
             PixelScene {
                 width: parent.width
-                height: 132
+                height: antarctica.vista ? 270 : 132
                 interval: 150
                 vitals: antarctica.vitals
                 onDrawn: context => {
@@ -623,6 +625,30 @@ Theme {
                     paintPixels(context, Math.round(wrap(flake.x + 3 * Math.sin(time * 0.05 + index), columns)), flake.y, 1, "#ffffff");
                 }
             }
+        }
+    }
+
+    Override {
+        slot: "overview.realm"
+
+        Quest {
+            seed: 26
+            lakes: 1.0
+            deep: "#0f4a6e"
+            water: "#2a86ad"
+            foam: "#ffffff"
+            shore: "#b9e0ec"
+            land: "#f2f9fc"
+            grove: "#dff0f6"
+            hill: "#ffffff"
+            trail: "#a9cbdc"
+            plank: "#2b5a78"
+            flora: [{ art: Flora.rock, inks: { "h": "#ffffff", "g": "#bfe0ec", "G": "#86b9d0" } }, { art: Flora.vent, inks: { "y": "#ffffff", "r": "#eaf7fb", "h": "#ffffff", "g": "#cfe8f1", "G": "#93c3d8" } }, { art: Flora.rock, inks: { "h": "#ffffff", "g": "#d8edf4", "G": "#a3cbdc" } }]
+            landmarks: [{ art: Flora.igloo, inks: { "h": "#ffffff", "g": "#b5d6e4", "G": "#8bb8cc", "k": "#1a3344" }, many: 5 }]
+            hero: theme.penguinFrames
+            heroInks: ({ "#": "#1a212b", "w": "#f4f8fb", "e": "#ffffff", "o": "#ffb02e" })
+            heroColor: "#1a212b"
+            heroShine: "#ffb02e"
         }
     }
 

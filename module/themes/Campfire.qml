@@ -1,12 +1,14 @@
 import QtQuick
 import qs.modules.kit.core
 import qs.modules.kit.machines
+import qs.modules.kit.overview
 
 Theme {
     id: theme
     card: "#14100d"
     accent: "#ff9a3c"
     text: "#f3e6d8"
+    skyline: 0.78
 
     skin: Skin {
         plate: "#3b2618"
@@ -144,8 +146,8 @@ Theme {
         World {
             id: forest
             readonly property bool camping: module === "machines"
-            readonly property real hearth: snap(width * (module === "promethee" ? 0.74 : 0.62))
-            readonly property real tent: snap(camping ? width / stations - (stations > 1 ? 6 : 42) : module === "promethee" ? width * 0.14 : width * 0.9)
+            readonly property real hearth: snap(width * (vista ? 0.5 : module === "promethee" ? 0.74 : 0.62))
+            readonly property real tent: snap(vista ? width * 0.61 : camping ? width / stations - (stations > 1 ? 6 : 42) : module === "promethee" ? width * 0.14 : width * 0.9)
             readonly property color glow: asleep ? "#5a5048" : tint
             horizon: camping ? 273 : module === "promethee" ? 192 : 147
             swing: camping ? 24 : module === "promethee" ? 30 : 102
@@ -215,7 +217,7 @@ Theme {
             }
 
             Loader {
-                active: !forest.camping
+                active: forest.vista || !forest.camping
                 x: forest.hearth - width / 2
                 y: forest.snap(forest.surfaceAt(forest.hearth)) - height + 6
                 width: 93
@@ -611,6 +613,29 @@ Theme {
                 paintBlock(context, 0, floor, columns, 6, "#2c2118");
                 paintSprite(context, visit.back ? mirrored(fox) : fox, visit.x, floor - fox.length, { "o": "#e8702a", "w": "#ffe8d0", "k": "#2b1a16", "e": "#1a1014" });
             }
+        }
+    }
+
+    Override {
+        slot: "overview.realm"
+
+        Quest {
+            seed: 20
+            lakes: 0.95
+            deep: "#0e2230"
+            water: "#1c3d50"
+            foam: "#8fb8c4"
+            shore: "#5f5236"
+            land: "#2f4430"
+            grove: "#26392a"
+            hill: "#3b5439"
+            trail: "#8f6b43"
+            plank: "#553722"
+            flora: [{ art: Flora.pine, inks: { "h": "#5a8a5a", "g": "#3b6644", "G": "#264a34", "t": "#3a2618" } }, { art: Flora.pine, inks: { "h": "#4d7a50", "g": "#315a3d", "G": "#1f402e", "t": "#3a2618" } }, { art: Flora.bush, inks: { "h": "#5f8a55", "g": "#416845", "G": "#2c4d35", "t": "#5a3a22" } }]
+            landmarks: [{ art: Flora.tent, inks: { "h": "#ffb25e", "g": "#e0813a", "G": "#a8562a", "k": "#3a1f12" }, many: 5 }]
+            hero: theme.foxFrames
+            heroInks: ({ "o": "#f07a30", "w": "#ffe8d0", "k": "#2b1a16", "e": "#1a1014" })
+            heroColor: "#f07a30"
         }
     }
 

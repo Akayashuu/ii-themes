@@ -5,6 +5,7 @@ import qs.modules.kit.core
 import qs.modules.kit.crypto
 import qs.modules.kit.machines
 import qs.modules.kit.music
+import qs.modules.kit.overview
 import qs.modules.kit.promethee
 
 Theme {
@@ -225,7 +226,7 @@ Theme {
         property real ratio
         property color ink: Style.accent
         property color valueInk: Style.neutral
-        width: parent.width
+        width: parent?.width ?? 0
         height: 17
         KitLabel {
             width: 72
@@ -289,12 +290,93 @@ Theme {
     }
 
     Override {
+        slot: "kit.wallpaper"
+
+        World {
+            id: dunes
+            horizon: height * 0.76
+            swing: 48
+
+            PixelScene {
+                anchors.fill: parent
+                still: true
+                vitals: dunes.vitals
+                cue: dunes.outline
+                onDrawn: context => {
+                    const dusk = ["#1f1e1b", "#2b2420", "#432e25", "#6b3f2e", "#a05a41", "#d97757", "#eda583"];
+                    const base = Math.round(dunes.horizon / pixelSize);
+                    for (let y = 0; y < rows; y++) {
+                        for (let x = 0; x < columns; x += 2)
+                            paintPixels(context, x, y, 2, dusk[Math.min(6, Math.floor(Math.pow(Math.min(1, y / base), 1.5) * 6 + dither(x >> 1, y)))]);
+                    }
+                    paintStars(context, Math.round(columns / 4), 9, base * 0.45);
+                    const sun = Qt.point(Math.round(columns * 0.66), Math.round(base * 0.74));
+                    for (let ray = 0; ray < 12; ray++) {
+                        const angle = ray * Math.PI / 6 + 0.13;
+                        const long = 34 + 7 * (ray % 3);
+                        for (let step = 25; step < long; step++)
+                            paintBlock(context, Math.round(sun.x + Math.cos(angle) * step) - 1, Math.round(sun.y + Math.sin(angle) * step) - 1, 3, 3, "#f3c4a8");
+                    }
+                    paintDisc(context, sun.x, sun.y, 21, "#f3c4a8");
+                    paintDisc(context, sun.x, sun.y, 17, "#faece0");
+                    [["#8a4a35", -16, 0.019, 0.4], ["#5f3427", -8, 0.026, 2.1], ["#3e2620", 1, 0.034, 4.4]].forEach(([ink, lift, pace, seed]) => {
+                        for (let x = 0; x < columns; x++) {
+                            const top = Math.round(base + lift - 6 * Math.sin(x * pace + seed) - 3 * Math.sin(x * pace * 2.3));
+                            paintBlock(context, x, top, 1, rows - top, ink);
+                            paintPixels(context, x, top, 1, blend(ink, "#f3c4a8", 0.35));
+                        }
+                    });
+                    const soils = ["#2f2320", "#282020", "#221e1c", "#1f1e1b"];
+                    for (let x = 0; x < columns; x++) {
+                        const top = Math.round(dunes.surfaceAt(x * pixelSize) / pixelSize) + 12;
+                        paintPixels(context, x, top, 1, "#d97757");
+                        for (let y = top + 1; y < rows; y++)
+                            paintPixels(context, x, y, 1, soils[Math.min(3, Math.floor((y - top) / 6 + dither(x, y)))]);
+                        if (scatter(x + 7) < 0.1)
+                            paintBlock(context, x, top - 2, 1, 2, "#8a4a35");
+                    }
+                }
+            }
+
+            PixelScene {
+                anchors.fill: parent
+                interval: 180
+                vitals: dunes.vitals
+                onDrawn: context => {
+                    for (let index = 0; index < columns / 5; index++) {
+                        const rise = wrap(scatter(index) * rows + time * (0.1 + agitation * 0.5) * (1 + index % 3), rows);
+                        paintPixels(context, Math.floor(scatter(index + 20) * columns + 3 * Math.sin(rise * 0.09 + index)), Math.floor(rows - rise), 1, Qt.alpha("#ffd9bf", 0.7 * (1 - rise / rows)));
+                    }
+                }
+            }
+
+            Repeater {
+                id: caravan
+                model: Math.max(4, Math.round(dunes.width / 150))
+                delegate: PixelSprite {
+                    required property int index
+                    readonly property real strolled: dunes.crossing(dunes.travel * 1.8 + index * (dunes.width + 90) / caravan.count + 23 * (index % 3), 90)
+                    readonly property real hop: Math.max(0, Math.sin(dunes.beat * 0.35 + index * 2.4)) * (dunes.wrap(dunes.beat + index * 23, 70) < 9 ? 15 : 0)
+                    pixelSize: 3 + index % 2
+                    color: ["#d97757", "#e8926f", "#c96442"][index % 3]
+                    interval: 260
+                    inks: ({ "e": "#1f1e1b" })
+                    frames: theme.critterFrames.slice(0, 2)
+                    x: dunes.snap(strolled)
+                    y: dunes.snap(dunes.surfaceAt(strolled + 24) + 39 - hop) - implicitHeight
+                }
+            }
+        }
+    }
+
+    Override {
         slot: "kit.backdrop"
 
         World {
             id: terminal
             readonly property bool popup: module !== "machines"
-            readonly property int ledge: height - (popup ? 72 : 50)
+            readonly property bool perched: subject === "sidebar"
+            readonly property int ledge: perched ? Style.skin.clearing : height - (popup ? 72 : 50)
 
             PixelScene {
                 y: terminal.ledge - height + 30
@@ -316,6 +398,7 @@ Theme {
                 y: 16
                 width: parent.width - 32
                 height: 100
+                visible: !terminal.perched
                 color: Style.card
                 hot: terminal.stormy
             }
@@ -329,7 +412,7 @@ Theme {
                     readonly property real hop: Math.max(0, Math.sin(terminal.beat * 0.35 + index * 2.4)) * (terminal.wrap(terminal.beat + index * 23, 70) < 9 ? 9 : 0)
                     x: terminal.snap(terminal.asleep ? 40 + index * 58 : strolled)
                     y: terminal.ledge - height - terminal.snap(terminal.asleep ? 0 : hop, 2)
-                    pixelSize: 2 + index % 2
+                    pixelSize: (terminal.perched ? 3 : 2) + index % 2
                     resting: terminal.asleep
                     interval: 260
                     frames: resting ? critterFrames.slice(2) : critterFrames.slice(0, 2)
@@ -339,6 +422,7 @@ Theme {
             Rectangle {
                 x: 16
                 y: terminal.ledge
+                visible: !terminal.perched
                 width: parent.width - 32
                 height: 34
                 radius: 8
@@ -886,6 +970,31 @@ Theme {
                     paintSprite(context, critter, visit.x, floor - critter.length - hop, shell, "#e89a7e");
                 }
             }
+        }
+    }
+
+    Override {
+        slot: "overview.realm"
+
+        Quest {
+            seed: 14
+            lakes: 0.95
+            deep: "#b9ad94"
+            water: "#cfc4ab"
+            foam: "#faf7ee"
+            shore: "#e3d8bf"
+            land: "#f0eadb"
+            grove: "#e6dcc6"
+            hill: "#f7f2e6"
+            trail: "#ecc3a6"
+            plank: "#5b4a3c"
+            podium: "#6b4f3f"
+            flora: [{ art: Flora.spark, inks: { "#": "#d97757" } }, { art: Flora.spark, inks: { "#": "#d9b08f" } }, { art: Flora.bush, inks: { "h": "#c5cfa8", "g": "#9fae80", "G": "#7d8d62", "t": "#5a3a22" } }, { art: Flora.bloom, inks: { "g": "#d97757", "y": "#fff3d6", "s": "#7d8d62" } }]
+            landmarks: [{ art: Flora.tree, inks: { "h": "#e9a283", "g": "#d97757", "G": "#b3583b", "t": "#5b4a3c" }, many: 14 }]
+            hero: theme.critterFrames.slice(0, 2)
+            heroInks: ({ "e": "#1f1e1b" })
+            heroColor: "#d97757"
+            heroShine: "#ef9a7c"
         }
     }
 

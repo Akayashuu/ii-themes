@@ -1,5 +1,6 @@
 import QtQuick
 import qs.modules.kit.core
+import qs.modules.kit.overview
 import qs.modules.kit.machines
 
 Theme {
@@ -95,9 +96,9 @@ Theme {
             id: court
             readonly property bool crypto: module === "crypto"
             readonly property bool promethee: module === "promethee"
-            readonly property int roof: crypto ? 87 : promethee ? 135 : 33
-            readonly property int floor: crypto ? 210 : promethee ? 195 : 279
-            readonly property int racket: promethee ? 21 : crypto ? 33 : 51
+            readonly property int roof: vista ? 36 : crypto ? 87 : promethee ? 135 : 33
+            readonly property int floor: vista ? snap(height - 42) : crypto ? 210 : promethee ? 195 : 279
+            readonly property int racket: vista ? 84 : promethee ? 21 : crypto ? 33 : 51
             readonly property real rally: travel * 7
             readonly property point ball: ballAt(rally)
             readonly property color chalk: asleep ? "#5a5a5a" : Style.text
@@ -229,7 +230,7 @@ Theme {
                         delegate: Item {
                             id: result
                             required property var modelData
-                            width: parent.width
+                            width: parent?.width ?? 0
                             height: 24
                             KitLabel {
                                 color: Style.text
@@ -363,6 +364,14 @@ Theme {
                 const past = ballAt(played - trail * 1.2);
                 paintBlock(context, past.x, past.y, 2, 2, blend(Style.card, tint, 1 - trail * 0.25));
             }
+        }
+    }
+
+    Override {
+        slot: "overview.realm"
+
+        Tubes {
+            game: "pong"
         }
     }
 }

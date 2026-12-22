@@ -6,6 +6,9 @@
   "bar": ["promethee", "crypto"],
   "barLook": "theme",
   "barWidth": 64,
+  "sidebar": "theme",
+  "wallpaper": "theme",
+  "overview": "theme",
   "launcher": false,
   "modules": {
     "promethee": { "socket": "", "binary": "" },

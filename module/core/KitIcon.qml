@@ -6,6 +6,8 @@ Item {
     required property string name
     property color color: Style.muted
     property int iconSize: 14
+    property int grain: 2
+    property bool lively: true
     readonly property var frames: Style.pixelated ? PixelArt.icons[name] ?? null : null
     readonly property Item shown: frames ? sprite : symbol
 
@@ -15,7 +17,8 @@ Item {
     PixelSprite {
         id: sprite
         visible: root.frames !== null
-        frames: root.frames ?? [[]]
+        frames: !root.frames ? [[]] : root.lively ? root.frames : [root.frames[0]]
+        pixelSize: root.grain
         color: root.color
     }
     MaterialSymbol {

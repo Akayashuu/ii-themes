@@ -6,19 +6,12 @@ Column {
     property color ink: Style.skin.ink
     property color dim: Style.skin.dim
     property color glow: Style.skin.glow
-    property color face: [Style.card, Style.skin.plate, ink].reduce((best, tone) => distance(tone) > distance(best) ? tone : best)
+    property color face: Style.skin.facing(glow, ink)
+    property var weeks: Clock.weeks
     property real curve: 0
     property int rowHeight: 18
     readonly property real cell: width / 7
     spacing: 2
-
-    function brightness(tone) {
-        return 0.3 * tone.r + 0.59 * tone.g + 0.11 * tone.b;
-    }
-
-    function distance(tone) {
-        return Math.abs(brightness(tone) - brightness(glow));
-    }
 
     Row {
         Repeater {
@@ -35,7 +28,7 @@ Column {
     }
 
     Repeater {
-        model: Clock.weeks
+        model: root.weeks
         delegate: Row {
             id: week
             required property var modelData

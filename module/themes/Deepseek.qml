@@ -1,6 +1,7 @@
 import QtQuick
 import qs.modules.kit.core
 import qs.modules.kit.machines
+import qs.modules.kit.overview
 
 Theme {
     id: theme
@@ -481,6 +482,21 @@ Theme {
                     paintBlock(context, bubble.x, rows - bubble.y, size, size, over("#dfe6ff", 0.75));
                 }
             }
+        }
+    }
+
+    Override {
+        slot: "overview.realm"
+
+        Circuit {
+            board: "#0a1740"
+            copper: "#3f63d8"
+            resin: "#080d1d"
+            pulses: ["#7ce0ff", "#5b7cff", "#ffffff"]
+            mascot: theme.whaleFrames
+            mascotColor: "#6f88ff"
+            mascotInks: ({ "w": "#eef2ff", "e": "#050a1c" })
+            silkscreen: "DEEPSEEK R1 671B"
         }
     }
 

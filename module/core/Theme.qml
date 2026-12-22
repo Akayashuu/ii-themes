@@ -5,6 +5,9 @@ QtObject {
     property bool pixelated: scene !== null
     default property list<Override> overrides
     property Skin skin: Skin {}
+    property string outlook: "machines"
+    property real skyline: 0.7
+    property int definition: 480
     readonly property bool panoramic: component("kit.backdrop") !== null
 
     property color card: "#262626"
@@ -23,6 +26,6 @@ QtObject {
     property string family: ""
 
     function component(slot) {
-        return Array.from(overrides).find(override => override.slot === slot)?.content ?? null;
+        return Array.from(overrides).reverse().find(override => override.slot === slot)?.content ?? null;
     }
 }

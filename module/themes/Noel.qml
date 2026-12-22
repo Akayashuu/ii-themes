@@ -1,12 +1,14 @@
 import QtQuick
 import qs.modules.kit.core
 import qs.modules.kit.machines
+import qs.modules.kit.overview
 
 Theme {
     id: theme
     card: "#0b1512"
     accent: "#4fc47f"
     text: "#f3f7f2"
+    outlook: "promethee"
 
     readonly property var snowmanFrames: [
         [
@@ -633,6 +635,31 @@ Theme {
                     paintBlock(context, Math.round(wrap(flake.x + 3 * Math.sin(time * 0.05 + index), columns)), flake.y, flake.grain > 0.8 ? 2 : 1, flake.grain > 0.8 ? 2 : 1, "#ffffff");
                 }
             }
+        }
+    }
+
+    Override {
+        slot: "overview.realm"
+
+        Quest {
+            seed: 8
+            lakes: 0.95
+            deep: "#3f7da6"
+            water: "#79b7d6"
+            foam: "#ffffff"
+            shore: "#cfe4ee"
+            land: "#eef5f8"
+            grove: "#dbe8ef"
+            hill: "#ffffff"
+            trail: "#c9b48f"
+            plank: "#a5303c"
+            flora: [{ art: Flora.pine, inks: { "h": "#ffffff", "g": "#3f8a63", "G": "#28664a", "t": "#5a3a22" } }, { art: Flora.pine, inks: { "h": "#ffffff", "g": "#e4f0f5", "G": "#3f8a63", "t": "#5a3a22" } }, { art: Flora.pine, inks: { "h": "#ffffff", "g": "#4f9a70", "G": "#2f7355", "t": "#5a3a22" } }, { art: Flora.rock, inks: { "h": "#ffffff", "g": "#b9c9d4", "G": "#8ea2b2" } }]
+            landmarks: [{ art: theme.chaletFrames[0], inks: { "k": "#6b4a45", "w": "#ffffff", "t": "#7a4630", "d": "#4d2a1d", "l": "#4d2a1d", "y": "#ffd75e" }, many: 4 }]
+            hero: theme.snowmanFrames
+            heroInks: ({ "#": "#2b2f36", "w": "#ffffff", "e": "#22262c", "o": "#ff9a3c", "r": "#d8404b" })
+            heroColor: "#2b2f36"
+            flyer: theme.reindeerFrames
+            flyerInks: ({ "a": "#7a5330", "b": "#a8713f", "w": "#f4e6d2", "n": "#ff4040" })
         }
     }
 

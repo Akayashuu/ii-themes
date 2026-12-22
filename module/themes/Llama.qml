@@ -1,12 +1,14 @@
 import QtQuick
 import qs.modules.kit.core
 import qs.modules.kit.machines
+import qs.modules.kit.overview
 
 Theme {
     id: theme
     card: "#10141f"
     accent: "#6fa8ff"
     text: "#e8ecf5"
+    skyline: 0.52
 
     readonly property var llamaFrames: [
         [
@@ -133,10 +135,10 @@ Theme {
         World {
             id: andes
             readonly property bool charted: relief.length > stations
-            readonly property int trail: snap(module === "machines" ? height - theme.soil : Style.skin.clearing + (module === "crypto" ? 14 : 0) - 6)
+            readonly property int trail: snap(vista ? height - 54 : module === "machines" ? height - theme.soil : Style.skin.clearing + (module === "crypto" ? 14 : 0) - 6)
             readonly property var peaks: module === "promethee" ? [width * 0.76, width * 0.24] : Array.from({ length: stations }, (unused, index) => (index + 0.5) * width / stations)
-            horizon: module === "machines" ? theme.summitOf(0.5) : module === "crypto" ? 150 : 158
-            swing: module === "machines" ? theme.summitOf(0) - theme.summitOf(1) : module === "crypto" ? 96 : 30
+            horizon: vista ? height * 0.52 : module === "machines" ? theme.summitOf(0.5) : module === "crypto" ? 150 : 158
+            swing: vista ? 150 : module === "machines" ? theme.summitOf(0) - theme.summitOf(1) : module === "crypto" ? 96 : 30
 
             function crestAt(x) {
                 if (charted)
@@ -175,7 +177,7 @@ Theme {
                         }
                     };
                     const jagged = (x, period, seed) => Math.abs(wrap(x + seed, period) - period / 2) / (period / 2);
-                    const distant = andes.charted ? Math.min(base - 24, 30) : base - 38;
+                    const distant = andes.vista ? base * 0.42 : andes.charted ? Math.min(base - 24, 30) : base - 38;
                     paintRange(x => distant + 14 - 9 * jagged(x, 46, 11) - 6 * jagged(x, 29, 4) + scatter(x >> 1), blend(Style.card, tint, 0.36), blend(Style.card, faded("#ffd9d0"), 0.6), 3);
                     paintRange(x => andes.crestAt(x * 3) / 3 + 1.6 * scatter(x >> 1), blend(Style.card, tint, 0.55), faded("#f4f7ff"), andes.charted ? 4 : 9);
 
@@ -449,6 +451,32 @@ Theme {
                 for (let x = 1; x < columns; x += 4)
                     paintBlock(context, x + Math.round(0.6 * Math.sin(time * 0.1 + x)), meadow - 1, 1, 2, "#6fbf6a");
             }
+        }
+    }
+
+    Override {
+        slot: "overview.realm"
+
+        Quest {
+            seed: 23
+            lakes: 0.95
+            deep: "#28628a"
+            water: "#4696b8"
+            foam: "#e4f6f5"
+            shore: "#dcb880"
+            land: "#c79a5e"
+            grove: "#b88a52"
+            hill: "#dab377"
+            trail: "#f0d9a8"
+            plank: "#a8402f"
+            flora: [{ art: Flora.cactus, inks: { "h": "#9fd08a", "g": "#5f9f5b", "G": "#3f7a47" } }, { art: Flora.rock, inks: { "h": "#f0c99a", "g": "#c08a5c", "G": "#8f5f42" } }, { art: Flora.bush, inks: { "h": "#cfcf7a", "g": "#a5a552", "G": "#7f7f3f", "t": "#5a3a22" } }]
+            landmarks: [{ art: [".......ww.......", "......wwww......", ".....wwwggg.....", "....hwgwgGGG....", "...hhgghgGGGG...", "..hhgghggGGGGG..", ".hhgggghggGGGGG.", "hhgggghgggGGGGGG"], inks: { "w": "#ffffff", "h": "#b98f86", "g": "#94706f", "G": "#6f5259" }, many: 7 }]
+            hero: theme.llamaFrames
+            heroInks: ({ "e": "#1b1410", "b": "#e2476f", "o": "#ffd75e" })
+            heroColor: "#fff3df"
+            heroShine: "#ffffff"
+            flyer: theme.condorFrames
+            flyerInks: ({ "#": "#2a2430", "w": "#ffffff" })
         }
     }
 

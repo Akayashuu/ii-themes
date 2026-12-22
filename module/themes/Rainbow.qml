@@ -1,5 +1,6 @@
 import QtQuick
 import qs.modules.kit.core
+import qs.modules.kit.overview
 import qs.modules.kit.machines
 
 Theme {
@@ -522,6 +523,25 @@ Theme {
             paintSprite(context, cat, x, y, { "#": faded("#a9adc4"), "p": faded("#ff8ad1"), "e": asleep ? "#7c8094" : "#1b1f33", "o": faded("#ffb3c8") }, faded("#d6d9e8"));
             if (asleep)
                 paintSnore(context, x + 16, y - 1);
+        }
+    }
+
+    Override {
+        slot: "overview.realm"
+
+        Orbit {
+            id: carousel
+            tracers: theme.bands
+            heart: Component {
+                Globe {
+                    girth: 44 * carousel.unit
+                    lift: carousel.eye
+                    prism: 1
+                    night: "#0b1230"
+                    haze: "#8a5ad0"
+                    light: "#ffffff"
+                }
+            }
         }
     }
 }

@@ -4,6 +4,7 @@ import qs.modules.kit.core
 import qs.modules.kit.crypto
 import qs.modules.kit.machines
 import qs.modules.kit.music
+import qs.modules.kit.overview
 import qs.modules.kit.promethee
 
 Theme {
@@ -11,6 +12,7 @@ Theme {
     card: "#212121"
     accent: "#19c37d"
     text: "#ececec"
+    definition: 1440
     pixelated: false
 
     skin: Skin {
@@ -216,16 +218,96 @@ Theme {
     }
 
     Override {
+        slot: "kit.wallpaper"
+
+        World {
+            id: voice
+            readonly property real breath: 1 + (0.02 + vitals.agitation * 0.05) * Math.sin(beat * 0.14)
+
+            Repeater {
+                model: 4
+                delegate: Rectangle {
+                    required property int index
+                    anchors.centerIn: orb
+                    width: orb.width + 70 + index * 110 + 14 * Math.sin(voice.beat * 0.09 - index)
+                    height: width
+                    radius: width / 2
+                    color: Qt.alpha(voice.tint, 0.05 - index * 0.011)
+                }
+            }
+
+            Canvas {
+                id: orb
+                readonly property int beat: voice.beat
+                x: (parent.width - width) / 2
+                y: parent.height * 0.44 - height / 2
+                width: Math.round(parent.height * 0.4)
+                height: width
+                scale: voice.breath
+                onBeatChanged: requestPaint()
+                onWidthChanged: requestPaint()
+                onPaint: {
+                    const context = getContext("2d");
+                    context.reset();
+                    context.beginPath();
+                    context.arc(width / 2, width / 2, width / 2 - 1, 0, Math.PI * 2);
+                    context.clip();
+                    const sheen = context.createLinearGradient(0, 0, 0, height);
+                    sheen.addColorStop(0, "#f4fffa");
+                    sheen.addColorStop(0.5, Qt.lighter(voice.tint, 1.5));
+                    sheen.addColorStop(1, voice.tint);
+                    context.fillStyle = sheen;
+                    context.fillRect(0, 0, width, height);
+                    const stir = width * (0.05 + voice.vitals.agitation * 0.06);
+                    for (let layer = 0; layer < 4; layer++) {
+                        const wash = context.createLinearGradient(0, 0, 0, height);
+                        wash.addColorStop(0.2, Qt.alpha(layer % 2 ? "#ffffff" : voice.tint, 0.55));
+                        wash.addColorStop(1, Qt.alpha(voice.tint, 0.1));
+                        context.fillStyle = wash;
+                        context.beginPath();
+                        context.moveTo(0, height);
+                        for (let x = 0; x <= width + 4; x += 4)
+                            context.lineTo(x, height * (0.4 + layer * 0.13) + stir * Math.sin(x / width * (4 + layer) + voice.travel * (0.09 + layer * 0.03) + layer * 2) + stir * 0.6 * Math.sin(x / width * 9 - voice.travel * 0.07 + layer));
+                        context.lineTo(width, height);
+                        context.fill();
+                    }
+                }
+            }
+
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: parent.height * 0.82
+                spacing: 12
+
+                Repeater {
+                    model: 9
+                    delegate: Rectangle {
+                        required property int index
+                        readonly property real swell: Math.abs(Math.sin(voice.beat * 0.16 + index * 0.9)) * (1 - Math.abs(index - 4) / 6)
+                        anchors.verticalCenter: parent?.verticalCenter
+                        width: 8
+                        height: 10 + swell * (26 + voice.vitals.agitation * 50)
+                        radius: 4
+                        color: Qt.alpha(Style.text, 0.75)
+                    }
+                }
+            }
+        }
+    }
+
+    Override {
         slot: "kit.backdrop"
 
         World {
             id: chat
-            horizon: height - 78
+            readonly property bool perched: subject === "sidebar"
+            readonly property int floor: perched ? Style.skin.clearing + 14 : height
+            horizon: floor - 78
             swing: module === "crypto" ? 36 : 50
 
             Canvas {
                 readonly property int beat: chat.beat
-                anchors.bottom: parent.bottom
+                y: chat.floor - height
                 width: parent.width
                 height: 136
                 onBeatChanged: {
@@ -236,7 +318,7 @@ Theme {
                 onPaint: {
                     const context = getContext("2d");
                     context.reset();
-                    const top = chat.height - height;
+                    const top = chat.floor - height;
                     const stir = chat.asleep ? 1 : 4 + chat.vitals.agitation * 9;
                     for (let layer = 0; layer < 3; layer++) {
                         const glow = context.createLinearGradient(0, 0, 0, height);
@@ -258,7 +340,7 @@ Theme {
             Avatar {
                 readonly property real rolled: chat.asleep ? chat.width / 2 : chat.crossing(chat.travel * 3.2, width)
                 x: rolled
-                y: chat.height - 58 - height
+                y: chat.floor - (chat.perched ? 14 : 58) - height
                 idle: chat.asleep
                 turn: rolled / 13 * 180 / Math.PI
             }
@@ -879,6 +961,18 @@ Theme {
                     }
                 }
             }
+        }
+    }
+
+    Override {
+        slot: "overview.realm"
+
+        Circuit {
+            board: "#0f2b22"
+            copper: "#c89b45"
+            resin: "#171717"
+            pulses: ["#19c37d", "#ffffff"]
+            silkscreen: "175 000 000 000 PARAMETERS"
         }
     }
 

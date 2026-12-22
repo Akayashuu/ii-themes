@@ -1,6 +1,7 @@
 import QtQuick
 import qs.modules.kit.core
 import qs.modules.kit.machines
+import qs.modules.kit.overview
 
 Theme {
     id: theme
@@ -355,6 +356,20 @@ Theme {
                     paintSprite(context, ["#..##.", "######", "#..##."], fish, lower.top + 8 + index * 5, { "#": index % 2 ? "#ffb347" : "#ff7a66" }, "#ffd98a");
                 }
             }
+        }
+    }
+
+    Override {
+        slot: "overview.realm"
+
+        Circuit {
+            board: "#0c1a2b"
+            copper: "#2f7fae"
+            pulses: ["#55c2f0", "#dbe5ef"]
+            mascot: theme.orcaFrames
+            mascotColor: "#3a4d63"
+            mascotInks: ({ "w": "#f4f8fb", "s": "#6b7b8d" })
+            silkscreen: "ORCA 8-BIT REV 5"
         }
     }
 

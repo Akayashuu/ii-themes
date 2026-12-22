@@ -1,5 +1,6 @@
 import QtQuick
 import qs.modules.kit.core
+import qs.modules.kit.overview
 import qs.modules.kit.machines
 
 Theme {
@@ -69,6 +70,69 @@ Theme {
             pixelSize: logo.unit
             color: logo.ink
             frames: platterFrames
+        }
+    }
+
+    Override {
+        slot: "kit.wallpaper"
+
+        World {
+            id: screen
+            readonly property int unit: 9
+            readonly property int roomX: Math.max(1, width - 13 * unit)
+            readonly property int roomY: Math.max(1, height - 9 * unit)
+            readonly property real drift: travel * 5 + width * 0.3
+            readonly property int hits: Math.floor(drift / roomX) + Math.floor(drift * 0.62 / roomY)
+            readonly property color neon: stormy ? Style.alert : neons[hits % neons.length]
+
+            Rectangle {
+                anchors.fill: parent
+                color: "#0a0c1c"
+            }
+            PixelScene {
+                anchors.fill: parent
+                still: true
+                vitals: screen.vitals
+                cue: `${screen.width}:${screen.neon}`
+                onDrawn: context => {
+                    const inks = [0.05, 0.1, 0.16].map(strength => blend("#0a0c1c", screen.neon, strength));
+                    for (let y = 0; y < rows; y++) {
+                        for (let x = 0; x < columns; x++) {
+                            const far = Math.hypot((x - columns / 2) / columns, (y - rows / 2) / rows) * 2;
+                            const shade = Math.floor((1.15 - far) * 3 + dither(x, y) - 0.5);
+                            if (shade > 0)
+                                paintPixels(context, x, y, 1, inks[Math.min(2, shade - 1)]);
+                        }
+                    }
+                }
+            }
+            Repeater {
+                model: 5
+                delegate: Logo {
+                    required property int index
+                    readonly property real past: screen.drift - (4 - index) * 22
+                    x: screen.snap(screen.bounce(past, screen.roomX))
+                    y: screen.snap(screen.bounce(past * 0.62, screen.roomY))
+                    unit: screen.unit
+                    ink: Qt.alpha(screen.neon, index === 4 ? 1 : 0.05 + index * 0.05)
+                }
+            }
+            Repeater {
+                model: Math.ceil(screen.height / 6)
+                delegate: Rectangle {
+                    required property int index
+                    y: index * 6
+                    width: screen.width
+                    height: 2
+                    color: "#38000000"
+                }
+            }
+            Rectangle {
+                y: screen.beat * 4 % (screen.height + 160) - 80
+                width: parent.width
+                height: 60
+                color: "#08ffffff"
+            }
         }
     }
 
@@ -568,6 +632,14 @@ Theme {
                 paintPlayer(context, index);
             if (asleep)
                 paintSnore(context, 54, 5);
+        }
+    }
+
+    Override {
+        slot: "overview.realm"
+
+        Tubes {
+            game: "dvd"
         }
     }
 }

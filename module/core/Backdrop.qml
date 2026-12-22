@@ -8,7 +8,7 @@ Slot {
     property var sleepers: [vitals.asleep]
     property string module: "machines"
     readonly property var land: shown
-    readonly property string layout: ({ clock: "promethee", music: "crypto" })[module] ?? module
+    readonly property string layout: ({ clock: "promethee", music: "crypto", sidebar: "promethee" })[module] ?? module
 
     name: "kit.backdrop"
     given: ({ vitals, relief, stations, sleepers, module: layout })

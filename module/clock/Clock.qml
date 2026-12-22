@@ -61,7 +61,7 @@ Singleton {
         return phases[Math.round(age * 8) % 8];
     }
 
-    function monthOf(stamp) {
+    function monthOf(stamp, marked = stamp) {
         const [year, month] = stamp.split("-").map(Number);
         const first = dayNumber(`${year}-${month}-1`);
         const start = first - (first + 3) % 7;
@@ -72,7 +72,7 @@ Singleton {
             return {
                 day: new Date(number * 86400000).getUTCDate(),
                 inside: number >= first && number < first + length,
-                current: number === dayNumber(stamp),
+                current: number === dayNumber(marked),
                 weekend: column > 4
             };
         }));

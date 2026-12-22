@@ -2,6 +2,7 @@ import QtQuick
 import qs.modules.common
 import qs.modules.kit.core
 import qs.modules.kit.machines
+import qs.modules.kit.overview
 import qs.modules.kit.promethee
 import qs.modules.kit.themes.chaaaaa
 import qs.services
@@ -180,6 +181,14 @@ Theme {
                 radius: Style.skin.radius
                 color: cushion.hot ? "#ffe3e8" : Style.skin.plate
             }
+        }
+    }
+
+    Override {
+        slot: "kit.wallpaper"
+
+        Valley {
+            property var relief
         }
     }
 
@@ -396,6 +405,32 @@ Theme {
                     }
                 }
             }
+        }
+    }
+
+    Override {
+        slot: "overview.realm"
+
+        Quest {
+            seed: 29
+            lakes: 0.95
+            deep: "#5aa9ff"
+            water: "#8cc7ff"
+            foam: "#ffffff"
+            shore: "#ffe9bd"
+            land: "#bfe8a6"
+            grove: "#a9dc93"
+            hill: "#d6f3bd"
+            trail: "#fff3dc"
+            plank: "#ff6200"
+            podium: "#ffc933"
+            flora: [{ art: Flora.tree, inks: { "h": "#ffd0e4", "g": "#ff9cc6", "G": "#e06fa3", "t": "#8a5a3e" } }, { art: Flora.tree, inks: { "h": "#ffe08a", "g": "#ffc933", "G": "#e09f1a", "t": "#8a5a3e" } }, { art: Flora.tree, inks: { "h": "#a6ecd4", "g": "#3fd0a8", "G": "#25a383", "t": "#8a5a3e" } }, { art: Flora.bloom, inks: { "g": "#a885ff", "y": "#ffffff", "s": "#4fae6d" } }]
+            landmarks: [{ art: Flora.fish, inks: { "o": "#5aa9ff", "e": "#ffffff", "k": "#151515" }, many: 5 }, { art: Flora.yarn, inks: { "r": "#ff86b8", "w": "#ffc4dc" }, many: 5 }]
+            hero: Flora.cat
+            heroInks: ({ "#": "#ff8a3d", "e": "#ffffff", "k": "#151515", "o": "#ff86b8", "w": "#fff3dc" })
+            heroColor: "#ff8a3d"
+            heroFlipped: true
+            heroSize: 6
         }
     }
 

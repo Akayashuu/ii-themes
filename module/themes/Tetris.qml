@@ -1,5 +1,6 @@
 import QtQuick
 import qs.modules.kit.core
+import qs.modules.kit.overview
 import qs.modules.kit.machines
 
 Theme {
@@ -179,6 +180,36 @@ Theme {
     }
 
     Override {
+        slot: "kit.tile"
+
+        Item {
+            id: brick
+            property int place
+            property bool lit
+            property bool hovered
+            property bool pressed
+            readonly property color ink: Qt.tint(theme.inks[(place * 3 + 1) % 7], Qt.alpha(Style.card, lit ? 0 : hovered ? 0.62 : 0.74))
+
+            Rectangle {
+                anchors.fill: parent
+                color: Qt.darker(brick.ink, 1.7)
+            }
+            Rectangle {
+                width: parent.width - 3
+                height: parent.height - 3
+                color: Qt.lighter(brick.ink, brick.pressed ? 1 : 1.5)
+            }
+            Rectangle {
+                x: 3
+                y: 3
+                width: parent.width - 6
+                height: parent.height - 6
+                color: brick.ink
+            }
+        }
+    }
+
+    Override {
         slot: "kit.backdrop"
 
         World {
@@ -188,7 +219,9 @@ Theme {
             readonly property int down: Math.ceil(height / cell)
             readonly property real hoist: height - down * cell
             readonly property int journey: Math.round(horizon / cell) + 9
-            readonly property int lanes: Math.max(1, Math.floor(across / 11))
+            readonly property bool labelled: subject === "sidebar"
+            readonly property int margin: labelled ? 11 : 0
+            readonly property int lanes: labelled ? 1 : Math.max(1, Math.floor(across / 11))
             readonly property var skyline: Array.from({ length: across }, (unused, column) => crestAt(column))
 
             function crestAt(column) {
@@ -232,7 +265,7 @@ Theme {
                     readonly property int fallen: Math.floor(well.travel * 0.45) + index * 8
                     readonly property int turn: Math.floor(fallen / well.journey)
                     readonly property int step: fallen % well.journey
-                    readonly property int column: index * 11 + Math.floor(pile.scatter(turn * 7 + index * 31 + 60) * 8)
+                    readonly property int column: well.margin + index * 11 + Math.floor(pile.scatter(turn * 7 + index * 31 + 60) * 8)
                     readonly property int landing: Math.min(...theme.pieces[kind].map(([x, y]) => (well.skyline[column + x] ?? well.down) - 1 - y))
                     readonly property bool landed: step - 2 > landing
                     kind: well.kindOf(index, turn)
@@ -250,7 +283,7 @@ Theme {
                     readonly property int lane: Math.min(well.lanes - 1, Math.floor((index + 0.5) * well.lanes / well.stations))
                     readonly property int kind: well.kindOf(lane, Math.floor((Math.floor(well.travel * 0.45) + lane * 8) / well.journey) + 1)
                     x: (index + 1) * well.width / well.stations - width - 12
-                    y: 38
+                    y: well.labelled ? 56 : 38
                     width: 84
                     height: 52
 
@@ -487,6 +520,14 @@ Theme {
                 paintSnore(context, 42, 5);
             else
                 [0, 1, 2].forEach(slot => paintFalling(context, slot));
+        }
+    }
+
+    Override {
+        slot: "overview.realm"
+
+        Tubes {
+            game: "tetris"
         }
     }
 }

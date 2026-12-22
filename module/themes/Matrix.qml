@@ -3,6 +3,7 @@ import qs.modules.common
 import qs.modules.kit.core
 import qs.modules.kit.crypto
 import qs.modules.kit.machines
+import qs.modules.kit.overview
 import qs.modules.kit.promethee
 import qs.services
 
@@ -166,7 +167,7 @@ Theme {
 
         World {
             id: construct
-            readonly property int roof: module === "machines" ? 72 : Style.skin.clearing - (module === "crypto" ? 0 : 18)
+            readonly property int roof: vista ? height : module === "machines" ? 72 : Style.skin.clearing - (module === "crypto" ? 0 : 18)
             horizon: 152
             swing: 90
 
@@ -673,6 +674,22 @@ Theme {
                     paintSprite(context, visit.back ? mirrored(rabbit) : rabbit, visit.x, lower.bottom - 10 - Math.round(5 * Math.abs(Math.sin(time * 0.25))), { "#": "#ffffff", "e": Style.card }, "#ffffff");
                 }
             }
+        }
+    }
+
+    Override {
+        slot: "overview.realm"
+
+        Circuit {
+            board: "#07140b"
+            copper: "#1f7a3d"
+            resin: "#050805"
+            pin: "#6f8f78"
+            pulses: ["#3ddc6a", "#b8ffcb"]
+            mascot: rabbitFrames
+            mascotColor: "#ffffff"
+            mascotInks: ({ "e": "#060b07" })
+            silkscreen: "ZION MAINFRAME 1999"
         }
     }
 

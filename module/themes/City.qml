@@ -1,12 +1,14 @@
 import QtQuick
 import qs.modules.kit.core
 import qs.modules.kit.machines
+import qs.modules.kit.overview
 
 Theme {
     id: theme
     card: "#120d1f"
     accent: "#c084ff"
     text: "#f0e6fa"
+    skyline: 0.74
 
     readonly property var carFrames: [
         [
@@ -85,7 +87,7 @@ Theme {
                             paintBlock(context, x + 3, street - tall - 4, 1, 4, blend(Style.card, "#7a4fb0", 0.3));
                         x += breadth;
                     }
-                    if (!skyline.wired)
+                    if (skyline.vista || !skyline.wired)
                         paintTowers(context, street);
                     paintBlock(context, 0, street, columns, rows - street, "#0a0713");
                     if (!skyline.wired)
@@ -424,6 +426,15 @@ Theme {
                         paintPixels(context, flight.back ? flight.x + 15 + step * 2 : flight.x - 2 - step * 2, upper.top + height + 2, 1, Qt.alpha("#5ee7ff", 0.9 - step * 0.14));
                 }
             }
+        }
+    }
+
+    Override {
+        slot: "overview.realm"
+
+        Skyline {
+            neon: theme.neon
+            cars: theme.carFrames
         }
     }
 

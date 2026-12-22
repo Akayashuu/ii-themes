@@ -1,5 +1,6 @@
 import QtQuick
 import qs.modules.kit.core
+import qs.modules.kit.overview
 import qs.modules.kit.machines
 
 Theme {
@@ -7,6 +8,9 @@ Theme {
     card: "#050505"
     accent: "#e8e8e8"
     text: "#f5f5f5"
+
+    property color beam: "#ffffff"
+    property color seam: "#3a3a3a"
 
     readonly property var astronautFrames: [
         [
@@ -35,6 +39,25 @@ Theme {
         ]
     ]
 
+    readonly property var landerFrame: [
+        ".........r..........",
+        ".........d..........",
+        "......dd.d..........",
+        ".....wwwwwwww.......",
+        "....wwwkkwwwws......",
+        "....wwkkkkwwss......",
+        "....wwwkkwwwss......",
+        ".....wwwwwwws.......",
+        "...ddddddddddddd....",
+        "...swwswwswwswws....",
+        "...swwswwswwswws....",
+        "...ddddddddddddd....",
+        "..d.d...ddd...d.d...",
+        ".d..d..d...d..d..d..",
+        ".d.d.............dd.",
+        "ddd...............dd"
+    ]
+
     skin: Skin {
         plate: "#e0050505"
         edge: "#3a3a3a"
@@ -58,6 +81,125 @@ Theme {
     }
 
     Override {
+        slot: "kit.wallpaper"
+
+        World {
+            id: frontier
+            readonly property real holeX: width * 0.6
+            readonly property real holeY: height * 0.4
+            horizon: height * 0.86
+            swing: 54
+
+            PixelScene {
+                anchors.fill: parent
+                interval: 400
+                vitals: frontier.vitals
+                onDrawn: context => {
+                    paintStars(context, Math.round(columns * 1.1), 11, frontier.horizon / pixelSize);
+                    for (let index = 0; index < 9; index++) {
+                        const x = Math.floor(scatter(index + 300) * columns);
+                        const y = Math.floor(scatter(index + 340) * rows * 0.7);
+                        const gleam = blend("#000000", tint, 0.35 + 0.45 * Math.abs(Math.sin(time * 0.05 + index)));
+                        paintPixels(context, x - 1, y, 3, gleam);
+                        paintBlock(context, x, y - 1, 1, 3, gleam);
+                    }
+                }
+            }
+
+            Accretion {
+                anchors.fill: parent
+                tint: frontier.stormy ? Style.alert : Style.accent
+                centre: Qt.vector2d(Math.round(frontier.holeX / grain), Math.round(frontier.holeY / grain))
+                swirl: Math.floor(frontier.travel * 1.5) * 0.2 % (Math.PI * 2)
+            }
+
+            Repeater {
+                model: 9
+                delegate: Rectangle {
+                    required property int index
+                    readonly property real fall: frontier.wrap(frontier.travel * 0.012 + index / 9, 1)
+                    readonly property real spin: fall * 7 + index * 2.4
+                    readonly property real span: 470 * Math.pow(1 - fall, 0.8) + 90
+                    x: frontier.snap(frontier.holeX + Math.cos(spin) * span)
+                    y: frontier.snap(frontier.holeY + Math.sin(spin) * span / 5 + Math.cos(spin) * span * 0.12)
+                    visible: Math.sin(spin) > 0 || span > 200
+                    width: index % 3 ? 3 : 6
+                    height: 3
+                    color: index % 2 ? "#ffffff" : "#b8b8b8"
+                }
+            }
+
+            PixelScene {
+                anchors.fill: parent
+                still: true
+                vitals: frontier.vitals
+                cue: frontier.outline
+                onDrawn: context => {
+                    const ridge = x => rows * 0.79 - 5 * Math.sin(x * 0.03 + 1) - 3 * Math.sin(x * 0.081) - 2 * Math.abs(Math.sin(x * 0.21));
+                    for (let x = 0; x < columns; x++) {
+                        const top = Math.round(ridge(x));
+                        paintBlock(context, x, top, 1, rows - top, "#0c0c0c");
+                        paintPixels(context, x, top, 1, ridge(x + 2) > ridge(x) ? "#4a4a4a" : "#242424");
+                    }
+                    const dusts = ["#b4b4b4", "#8a8a8a", "#646464", "#464646", "#303030", "#202020", "#161616"];
+                    const surfaces = Array.from({ length: columns }, (unused, x) => Math.round(frontier.surfaceAt(x * pixelSize) / pixelSize));
+                    surfaces.forEach((top, x) => {
+                        paintPixels(context, x, top, 1, "#f0f0f0");
+                        for (let y = top + 1; y < rows; y++)
+                            paintPixels(context, x, y, 1, dusts[Math.min(6, Math.floor((y - top) / 4 + dither(x, y) * 1.3))]);
+                    });
+                    for (let crater = 0; crater < columns / 10; crater++) {
+                        const middle = Math.floor(scatter(crater + 5) * columns);
+                        const breadth = 2 + Math.floor(scatter(crater + 40) * 8);
+                        const line = (surfaces[middle] ?? 0) + 3 + Math.floor(scatter(crater + 90) * 12);
+                        paintBlock(context, middle - breadth, line, breadth * 2, 1, "#161616");
+                        paintBlock(context, middle - breadth + 1, line + 1, breadth * 2 - 2, 1, "#2a2a2a");
+                        paintBlock(context, middle - breadth + 1, line + 2, breadth * 2 - 2, 1, "#c4c4c4");
+                    }
+                }
+            }
+
+            PixelSprite {
+                readonly property real plot: frontier.width * 0.17
+                pixelSize: 3
+                frames: [theme.landerFrame]
+                inks: ({ "w": "#f0f0f0", "s": "#a8a8a8", "d": "#565656", "k": "#141414", "r": frontier.beat % 16 < 5 ? "#ffffff" : "#4a4a4a" })
+                x: frontier.snap(plot)
+                y: frontier.snap(frontier.surfaceAt(plot + 30)) + 3 - implicitHeight
+            }
+
+            PixelSprite {
+                readonly property real path: frontier.crossing(frontier.travel * 1.1 + frontier.width * 0.42, 60)
+                pixelSize: 3
+                interval: 700
+                frames: theme.astronautFrames
+                inks: ({ "#": "#8a8a8a", "w": "#f5f5f5", "k": "#1c1c1c", "g": "#ffffff" })
+                x: frontier.snap(path)
+                y: frontier.snap(frontier.surfaceAt(path + 16) - 32 - 21 * Math.abs(Math.sin(path * 0.035)))
+            }
+
+            Item {
+                readonly property real streak: frontier.beat % 160
+                visible: streak < 16
+                x: frontier.snap(frontier.width * (0.1 + 0.3 * (Math.floor(frontier.beat / 160) % 3)) + streak * 18)
+                y: frontier.snap(24 + streak * 6)
+
+                Repeater {
+                    model: 8
+                    delegate: Rectangle {
+                        required property int index
+                        x: -index * 9
+                        y: -index * 3
+                        width: 9
+                        height: 3
+                        color: Qt.alpha("#ffffff", 1 - index / 8)
+                    }
+                }
+            }
+        }
+    }
+
+    Override {
         slot: "kit.backdrop"
 
         World {
@@ -74,7 +216,7 @@ Theme {
             }
 
             PixelScene {
-                width: parent.width
+                width: abyss.width
                 height: 240
                 vitals: abyss.vitals
                 interval: 150
@@ -152,7 +294,7 @@ Theme {
                 readonly property real path: abyss.crossing(abyss.travel * 1.1 + abyss.width * 0.35, 60)
                 pixelSize: 3
                 interval: 700
-                frames: astronautFrames
+                frames: theme.astronautFrames
                 inks: ({ "#": "#8a8a8a", "w": abyss.asleep ? "#777777" : "#f5f5f5", "k": "#1c1c1c", "g": abyss.asleep ? "#1c1c1c" : "#ffffff" })
                 x: abyss.snap(path)
                 y: abyss.snap(abyss.surfaceAt(path + 16) - 32 - 14 * Math.abs(Math.sin(path * 0.045)))
@@ -177,7 +319,7 @@ Theme {
             Rectangle {
                 width: 24
                 height: 2
-                color: parent.hot ? Style.alert : "#ffffff"
+                color: parent.hot ? Style.alert : theme.beam
             }
         }
     }
@@ -194,7 +336,7 @@ Theme {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width
                 height: 1
-                color: "#3a3a3a"
+                color: theme.seam
             }
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
@@ -239,7 +381,7 @@ Theme {
                     x: 18
                     y: 42
                     pixelSize: 4
-                    color: probe.tone(probe.lead, "#ffffff")
+                    color: probe.tone(probe.lead, theme.beam)
                     shade: Style.skin.skyShade
                     text: probe.lead.headline.value
                 }
@@ -262,17 +404,17 @@ Theme {
                         delegate: Item {
                             id: entry
                             required property var modelData
-                            width: parent.width
+                            width: parent?.width ?? 0
                             height: 29
                             Rectangle {
                                 width: parent.width
                                 height: 1
-                                color: "#333333"
+                                color: theme.seam
                             }
                             Rectangle {
                                 width: Math.round(parent.width * entry.modelData.ratio)
                                 height: 1
-                                color: probe.tone(entry.modelData, "#ffffff")
+                                color: probe.tone(entry.modelData, theme.beam)
                             }
                             KitLabel {
                                 anchors.verticalCenter: parent.verticalCenter
@@ -288,7 +430,7 @@ Theme {
                             KitLabel {
                                 anchors.verticalCenter: parent.verticalCenter
                                 anchors.right: parent.right
-                                color: probe.tone(entry.modelData, "#ffffff")
+                                color: probe.tone(entry.modelData, theme.beam)
                                 text: entry.modelData.summary
                             }
                         }
@@ -389,7 +531,7 @@ Theme {
                             paintPixels(context, centre + x, middle + y, 1, light > 0.72 ? "#ffffff" : light > 0.4 ? "#c8c8c8" : "#7d7d7d");
                     }
                 }
-                const astronaut = astronautFrames[Math.floor(time / 9) % astronautFrames.length];
+                const astronaut = theme.astronautFrames[Math.floor(time / 9) % theme.astronautFrames.length];
                 const x = Math.round(centre - 5 + 8 * Math.sin(time * 0.03));
                 const y = Math.round(upper.middle - 5 + Math.min(16, upper.height / 4) * Math.sin(time * 0.021));
                 for (let step = 0; step <= 20; step++) {
@@ -433,6 +575,22 @@ Theme {
             paintDisk(context, true);
             if (asleep)
                 paintSnore(context, 56, 5);
+        }
+    }
+
+    Override {
+        slot: "overview.realm"
+
+        Orbit {
+            id: maelstrom
+            tracers: ["#ffffff", "#9a9a9a", "#5a5a5a"]
+            heart: Component {
+                Vortex {
+                    girth: 38 * maelstrom.unit
+                    lift: maelstrom.eye
+                    pallor: 1
+                }
+            }
         }
     }
 }

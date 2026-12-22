@@ -1,12 +1,14 @@
 import QtQuick
 import qs.modules.kit.core
 import qs.modules.kit.machines
+import qs.modules.kit.overview
 
 Theme {
     id: theme
     card: "#170f0a"
     accent: "#ff8205"
     text: "#fff0c3"
+    skyline: 0.68
 
     readonly property var mistralFrames: [
         [
@@ -137,11 +139,11 @@ Theme {
         World {
             id: provence
             readonly property bool charted: module === "crypto"
-            readonly property int plain: module === "machines" ? 168 : Style.skin.clearing + (charted ? 8 : -6)
+            readonly property int plain: vista ? snap(height - 60) : module === "machines" ? 168 : Style.skin.clearing + (charted ? 8 : -6)
             readonly property int masthead: module === "machines" ? 36 : charted ? 84 : 126
             readonly property real drift: travel * 3.4
             horizon: module === "machines" ? 138 : charted ? 150 : 190
-            swing: module === "machines" ? 42 : charted ? 96 : 30
+            swing: module === "machines" ? vista ? 66 : 42 : charted ? 96 : 30
 
             function hillAt(x) {
                 return snap(surfaceAt(x) + (charted ? 0 : 9 * Math.sin(x * 0.021 + 1)), 6);
@@ -426,6 +428,20 @@ Theme {
                     paintPixels(context, x, gust.y + Math.round(Math.sin(x * 0.3)), 4 + Math.floor(gust.grain * 7), over("#ffd800", 0.5));
                 }
             }
+        }
+    }
+
+    Override {
+        slot: "overview.realm"
+
+        Circuit {
+            board: "#2a130a"
+            copper: "#c25a14"
+            pulses: theme.stripes
+            mascot: theme.mistralFrames
+            mascotInks: theme.dyes
+            mascotColor: "#ff8205"
+            silkscreen: "MISTRAL 8X7B"
         }
     }
 

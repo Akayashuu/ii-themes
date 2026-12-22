@@ -1,5 +1,6 @@
 import QtQuick
 import qs.modules.kit.core
+import qs.modules.kit.overview
 import qs.modules.kit.machines
 
 Theme {
@@ -7,6 +8,7 @@ Theme {
     card: "#0b0a18"
     accent: "#9b8cff"
     text: "#e6e3f7"
+    skyline: 0.78
 
     readonly property var rocketFrames: [
         [
@@ -211,9 +213,9 @@ Theme {
             readonly property bool docked: module === "machines"
             readonly property bool charted: module === "crypto"
             readonly property real plot: width / stations
-            readonly property int sill: module === "promethee" ? 231 : 243
-            readonly property int ceiling: 36
-            readonly property var planet: docked ? Qt.point(stations > 1 ? plot : width * 0.88, 93) : charted ? Qt.point(width * 0.6, 117) : Qt.point(width * 0.76, 99)
+            readonly property int sill: vista ? height + 9 : module === "promethee" ? 231 : 243
+            readonly property int ceiling: vista ? 0 : 36
+            readonly property var planet: vista ? Qt.point(width * 0.74, height * 0.28) : docked ? Qt.point(stations > 1 ? plot : width * 0.88, 93) : charted ? Qt.point(width * 0.6, 117) : Qt.point(width * 0.76, 99)
             readonly property var outposts: docked ? Array.from({ length: stations * 2 }, (unused, index) => (index * 0.5 + 0.23) * plot) : [width * 0.8, width * 0.2]
             horizon: docked ? 214 : charted ? 156 : 188
             swing: docked ? 36 : charted ? 84 : 36
@@ -264,7 +266,7 @@ Theme {
                     required property int index
                     readonly property int nearness: 1 + index % 3
                     x: orbit.snap(orbit.wrap(index * 97 - orbit.travel * nearness * 1.6, orbit.width + 30) - 30)
-                    y: orbit.snap(orbit.ceiling + 6 + index * 61 % 150)
+                    y: orbit.snap(orbit.ceiling + 6 + index * 61 % (orbit.vista ? 300 : 150))
                     width: orbit.asleep ? 3 : 3 + orbit.snap(nearness * (1 + orbit.vitals.agitation * 14))
                     height: 3
                     visible: !orbit.hushedAt(x, y)
@@ -279,13 +281,14 @@ Theme {
                 cue: orbit.outline
                 onDrawn: context => {
                     const centre = Qt.point(Math.round(orbit.planet.x / 3), Math.round(orbit.planet.y / 3));
-                    const radius = 15;
+                    const radius = orbit.vista ? 36 : 15;
+                    const scale = radius / 15;
                     const paintRing = front => {
-                        for (let x = -27; x <= 27; x++) {
-                            for (let y = -14; y <= 14; y++) {
+                        for (let x = -Math.ceil(27 * scale); x <= 27 * scale; x++) {
+                            for (let y = -Math.ceil(14 * scale); y <= 14 * scale; y++) {
                                 const across = x * 0.94 - y * 0.34;
                                 const along = (x * 0.34 + y * 0.94) * 3.6;
-                                const reach = Math.sqrt(across * across + along * along);
+                                const reach = Math.sqrt(across * across + along * along) / scale;
                                 if (reach < 18.5 || reach > 27 || reach > 22.4 && reach < 23.4 || along > 0 !== front)
                                     continue;
                                 paintPixels(context, centre.x + x, centre.y + y, 1, faded(reach > 23 ? "#b98a6a" : reach > 20.5 ? "#ffd9a8" : "#e0a878"));
@@ -297,7 +300,7 @@ Theme {
                         for (let x = -radius; x <= radius; x++) {
                             if (x * x + y * y > radius * radius + 5)
                                 continue;
-                            const band = Math.sin((y + x * 0.34) * 0.75) > 0.25;
+                            const band = Math.sin((y + x * 0.34) * 0.75 / scale) > 0.25;
                             const light = 0.72 - (x + y) / (radius * 2.2) + dither(x + 32, y + 32) * 0.3;
                             const shades = band ? ["#3d2a78", "#6a4ec0", "#a894ff", "#d9ceff"] : ["#33226a", "#5a3fae", "#8f78f0", "#c0b0ff"];
                             paintPixels(context, centre.x + x, centre.y + y, 1, faded(stormy ? blend(shades[Math.max(0, Math.min(3, Math.floor(light * 3)))], Style.alert, 0.45) : shades[Math.max(0, Math.min(3, Math.floor(light * 3)))]));
@@ -331,6 +334,8 @@ Theme {
                         paintBlock(context, x, y + 1, breadth, 1, faded("#e0dbf7"));
                     }
 
+                    if (orbit.vista)
+                        return;
                     const paintHull = (top, height) => {
                         paintBlock(context, 0, top, columns, height, theme.hull);
                         for (let x = 21; x < columns; x += 52)
@@ -413,7 +418,7 @@ Theme {
                 id: shuttle
                 visible: orbit.awake
                 x: orbit.snap(orbit.crossing(orbit.travel * 4 + orbit.width * 0.3 + 150, 150) + 78)
-                y: orbit.snap((orbit.docked ? 45 : orbit.charted ? 90 : 129) + 3 * Math.sin(orbit.beat * 0.12))
+                y: orbit.snap((orbit.vista ? orbit.height * 0.42 : orbit.docked ? 45 : orbit.charted ? 90 : 129) + 3 * Math.sin(orbit.beat * 0.12))
 
                 Repeater {
                     model: 12 + Math.round(orbit.vitals.agitation * 6)
@@ -436,7 +441,7 @@ Theme {
             }
 
             Repeater {
-                model: Math.floor(orbit.width / 39)
+                model: orbit.vista ? 0 : Math.floor(orbit.width / 39)
                 delegate: Rectangle {
                     required property int index
                     readonly property bool lit: orbit.awake && (Math.floor(orbit.beat / 5) + index * 7) % 11 < 6
@@ -780,6 +785,27 @@ Theme {
             paintMoon(context);
             paintNebula(context);
             paintRocket(context);
+        }
+    }
+
+    Override {
+        slot: "overview.realm"
+
+        Orbit {
+            id: system
+            tracers: ["#6ff0c8", "#9b8cff", "#ffcf70"]
+            heart: Component {
+                Globe {
+                    girth: 44 * system.unit
+                    lift: system.eye
+                    night: "#0b0a18"
+                    haze: "#5a45b8"
+                    sea: "#3a63c9"
+                    land: "#58c98f"
+                    light: "#f4f1ff"
+                    band: "#d79a6a"
+                }
+            }
         }
     }
 }
