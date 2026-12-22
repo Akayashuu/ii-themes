@@ -23,6 +23,29 @@ Singleton {
     })
 
     readonly property var palettes: ({
+        ascii: pixelated("sea", "#0a0e14", "#55c2f0", "#dbe5ef"),
+        space: pixelated("space", "#0b0a18", "#9b8cff", "#e6e3f7"),
+        campfire: pixelated("campfire", "#14100d", "#ff9a3c", "#f3e6d8"),
+        city: pixelated("city", "#120d1f", "#c084ff", "#f0e6fa"),
+        matrix: pixelated("matrix", "#060b07", "#3ddc6a", "#d3f5da"),
+        claude: pixelated("claude", "#1f1e1b", "#d97757", "#f0eee6"),
+        gpt: pixelated("gpt", "#0d0d0d", "#19c37d", "#ececec"),
+        mistral: pixelated("mistral", "#170f0a", "#ff8205", "#fff0c3"),
+        gemini: pixelated("gemini", "#0e1118", "#6c9bff", "#e3e8f4"),
+        grok: pixelated("grok", "#050505", "#e8e8e8", "#f5f5f5"),
+        llama: pixelated("llama", "#10141f", "#6fa8ff", "#e8ecf5"),
+        deepseek: pixelated("deepseek", "#070d1f", "#5b7cff", "#e2e8ff"),
+        france: pixelated("france", "#0a0f22", "#6f8dff", "#f3f4fa"),
+        bretagne: pixelated("bretagne", "#0d1114", "#8fc7c9", "#f2f4f4"),
+        japan: pixelated("japan", "#17111a", "#ff9ebb", "#f9ecf1"),
+        noel: pixelated("noel", "#0b1512", "#4fc47f", "#f3f7f2"),
+        tux: pixelated("tux", "#0a1018", "#5fe0c0", "#eaf2f7"),
+        tetris: pixelated("tetris", "#0c0c14", "#b36bff", "#ebe9f5"),
+        snake: pixelated("snake", "#0d1208", "#a4d13f", "#e9f2d8"),
+        invaders: pixelated("invaders", "#08080c", "#6dff8a", "#eaf5ec"),
+        pong: pixelated("pong", "#0a0a0a", "#f0f0f0", "#f0f0f0"),
+        rainbow: pixelated("rainbow", "#0b1230", "#ff8ad1", "#eef0ff"),
+        dvd: pixelated("dvd", "#08080a", "#4fd1ff", "#ececf0"),
         promethee: {
             card: "#262626",
             inset: "#303030",
@@ -33,17 +56,6 @@ Singleton {
             neutral: "#a8a8a8",
             alert: "#ff6470",
             accent: "#df633a"
-        },
-        ascii: {
-            card: "#0a0e14",
-            inset: "#0a0e14",
-            track: "#2c3846",
-            line: "#2c3846",
-            text: "#dbe5ef",
-            muted: "#8494a6",
-            neutral: "#9fb3c8",
-            alert: "#ff6470",
-            accent: "#55c2f0"
         },
         shell: {
             card: Appearance.m3colors.m3surfaceContainer,
@@ -58,8 +70,12 @@ Singleton {
         }
     })
 
-    readonly property var palette: palettes[values.theme] ?? palettes.promethee
-    readonly property bool ascii: values.theme === "ascii"
+    readonly property var animatedThemes: Object.keys(palettes).filter(name => palettes[name].scene)
+    property string surprise: "ascii"
+    readonly property string theme: values.theme === "random" ? surprise : values.theme
+    readonly property var palette: palettes[theme] ?? palettes.promethee
+    readonly property string scene: palette.scene ?? ""
+    readonly property bool ascii: scene !== ""
     readonly property bool animated: values.animations !== false
     readonly property color card: palette.card
     readonly property color inset: palette.inset
@@ -73,9 +89,25 @@ Singleton {
     readonly property string family: {
         if (ascii)
             return Appearance.font.family.monospace;
-        if (values.theme === "shell" || dmSans.status !== FontLoader.Ready)
+        if (theme === "shell" || dmSans.status !== FontLoader.Ready)
             return Appearance.font.family.main;
         return dmSans.name;
+    }
+
+    function blend(base, tone, strength) {
+        const from = Qt.color(base);
+        const to = Qt.color(tone);
+        return Qt.rgba(from.r + (to.r - from.r) * strength, from.g + (to.g - from.g) * strength, from.b + (to.b - from.b) * strength, 1);
+    }
+
+    function pixelated(scene, card, accent, text) {
+        const line = blend(card, blend(accent, text, 0.5), 0.2);
+        return { scene, card, inset: card, track: line, line, text, muted: blend(card, text, 0.58), neutral: blend(card, text, 0.72), alert: "#ff5f6d", accent };
+    }
+
+    function drawSurprise() {
+        const others = animatedThemes.filter(name => name !== surprise);
+        surprise = others[Math.floor(Math.random() * others.length)];
     }
 
     function parse(text) {

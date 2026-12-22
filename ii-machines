@@ -9,6 +9,8 @@ shell_dir=$config_home/quickshell/ii
 popup=modules/ii/bar/ResourcesPopup.qml
 module=modules/ii/machines
 upstream_popup=$state_dir/ResourcesPopup.upstream.qml
+mapfile -t themes < <(grep -oP '^ {8}\K\w+(?=: (pixelated\(|\{$))' "$source_dir/module/MachineSettings.qml")
+themes+=(random)
 units=(ii-machines.path ii-machines.service)
 work_dir=
 staging=
@@ -181,9 +183,34 @@ uninstall() {
     fi
 }
 
+choose_theme() {
+    local config=$settings_dir/config.json wanted=${1:-} current candidate updated
+    current=$(jq -r '.theme // "promethee"' "$config")
+    if [[ -z $wanted ]]; then
+        for candidate in "${themes[@]}"; do
+            [[ $candidate == "$current" ]] && echo "* $candidate" || echo "  $candidate"
+        done
+        return
+    fi
+    if [[ $wanted == next ]]; then
+        wanted=${themes[0]}
+        for candidate in "${!themes[@]}"; do
+            [[ ${themes[candidate]} != "$current" ]] || wanted=${themes[(candidate + 1) % ${#themes[@]}]}
+        done
+    fi
+    if [[ " ${themes[*]} " != *" $wanted "* ]]; then
+        echo "Thème inconnu : $wanted (${themes[*]})" >&2
+        return 2
+    fi
+    updated=$(jq --arg theme "$wanted" '.theme = $theme' "$config")
+    printf '%s\n' "$updated" >"$config"
+    echo "Thème : $wanted"
+}
+
 case ${1:-} in
     install | apply | uninstall) "$1" ;;
+    theme) choose_theme "${2:-}" ;;
     edit) "${EDITOR:-nano}" "$settings_dir/config.json" ;;
     extensions) "${EDITOR:-nano}" "$settings_dir/extensions" ;;
-    *) echo "Usage : ii-machines install | apply | uninstall | edit | extensions" >&2; exit 2 ;;
+    *) echo "Usage : ii-machines install | apply | uninstall | theme [nom | next | random] | edit | extensions" >&2; exit 2 ;;
 esac

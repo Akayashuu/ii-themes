@@ -76,6 +76,14 @@ ColumnLayout {
         return readStorage(machineMonitor[metric], metric, presentations[metric] ?? { icon: "help", label: metric, caption: metric }, 1);
     }
 
+    readonly property var vitals: ({
+        awake: machineMonitor.online,
+        asleep: machineMonitor.unreachable,
+        level: machineMonitor.ram?.total > 0 ? machineMonitor.ram.used / machineMonitor.ram.total : 0.4,
+        agitation: Math.max(0, machineMonitor.cpuUsage),
+        stormy: read("ram").warning
+    })
+
     MachineMonitor {
         id: machineMonitor
         host: root.machine.host ?? ""
@@ -135,18 +143,13 @@ ColumnLayout {
         }
     }
 
-    Loader {
+    SceneGallery {
         active: MachineSettings.ascii
         visible: active
         Layout.fillWidth: true
         Layout.preferredHeight: 78
-        sourceComponent: SeaScene {
-            awake: machineMonitor.online
-            asleep: machineMonitor.unreachable
-            level: machineMonitor.ram?.total > 0 ? machineMonitor.ram.used / machineMonitor.ram.total : 0.4
-            agitation: Math.max(0, machineMonitor.cpuUsage)
-            stormy: root.read("ram").warning
-        }
+        name: root.machine.scene ?? MachineSettings.scene
+        vitals: root.vitals
     }
 
     MachineHero {

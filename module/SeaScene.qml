@@ -1,29 +1,11 @@
 import QtQuick
 
-Canvas {
+PixelScene {
     id: root
-    required property bool awake
-    required property bool asleep
-    required property real level
-    required property real agitation
-    required property bool stormy
-    property int time: 0
     property real swum: 6
-    readonly property int pixelSize: 3
-    readonly property int columns: Math.ceil(width / pixelSize)
-    readonly property int rows: Math.floor(height / pixelSize)
     readonly property int leapEvery: 3
-    readonly property color water: asleep ? MachineSettings.muted : stormy ? MachineSettings.alert : MachineSettings.accent
-    readonly property var shades: [0.95, 0.62, 0.38, 0.2].map(strength => blend(MachineSettings.card, water, strength))
-    readonly property var threshold: [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+    readonly property var shades: [0.95, 0.62, 0.38, 0.2].map(strength => blend(MachineSettings.card, tint, strength))
     readonly property var stars: [[7, 3], [19, 7], [31, 2], [44, 5], [58, 3], [69, 8], [81, 2], [86, 6]]
-
-    antialiasing: false
-    smooth: false
-
-    function blend(base, tint, strength) {
-        return Qt.rgba(base.r + (tint.r - base.r) * strength, base.g + (tint.g - base.g) * strength, base.b + (tint.b - base.b) * strength, 1);
-    }
 
     function surfaceAt(x) {
         const calm = rows * (0.62 - 0.36 * Math.max(0, Math.min(1, level)));
@@ -36,13 +18,8 @@ Canvas {
             return 0;
         const shimmer = 0.45 * Math.sin(x * 0.17 + y * 0.6 + time * 0.12);
         const darkness = 0.7 + depth * 0.2 + shimmer;
-        const dithered = Math.floor(darkness + threshold[y % 4][x % 4] / 16);
+        const dithered = Math.floor(darkness + dither(x, y));
         return Math.max(0, Math.min(shades.length - 1, dithered));
-    }
-
-    function paintPixels(context, x, y, count, ink) {
-        context.fillStyle = ink;
-        context.fillRect(x * pixelSize, y * pixelSize, count * pixelSize, pixelSize);
     }
 
     function paintSky(context) {
@@ -78,51 +55,16 @@ Canvas {
         const leaping = awake && lap % leapEvery === 0 && progress > 0 && progress < 1;
         const resting = Math.min(rows - frame.length, surfaceAt(x + 12) + (asleep ? -3 : 2));
         const y = Math.max(0, Math.round(resting - (leaping ? Math.sin(progress * Math.PI) * 10 : 0)));
-        const inks = { "#": "#1b2430", "w": "#f4f8fb", "s": "#6b7b8d" };
-        const outline = blend(MachineSettings.card, MachineSettings.text, 0.45);
-        frame.forEach((row, line) => {
-            for (let column = 0; column < row.length; column++) {
-                if (row[column] === ".")
-                    continue;
-                const edge = row[column] === "#" && (frame[line - 1]?.[column] ?? ".") === ".";
-                paintPixels(context, x + column, y + line, 1, edge ? outline : inks[row[column]]);
-            }
-        });
+        paintSprite(context, frame, x, y, { "#": "#1b2430", "w": "#f4f8fb", "s": "#6b7b8d" });
         if (asleep)
             paintSnore(context, x + 26, y);
     }
 
-    function paintSnore(context, x, y) {
-        const drift = Math.floor(time / 6) % 4;
-        ["####", "..#.", ".#..", "####"].forEach((row, line) => {
-            for (let column = 0; column < row.length; column++) {
-                if (row[column] === "#")
-                    paintPixels(context, x + column + drift, y - drift + line, 1, MachineSettings.text);
-            }
-        });
-    }
-
-    onPaint: {
-        const context = getContext("2d");
-        context.reset();
+    onAdvanced: swum += 0.35 + agitation * 1.8
+    onDrawn: context => {
         paintSky(context);
         paintWater(context);
         if (awake || asleep)
             paintOrca(context);
-    }
-    onAwakeChanged: requestPaint()
-    onAsleepChanged: requestPaint()
-    onShadesChanged: requestPaint()
-    onLevelChanged: requestPaint()
-
-    Timer {
-        running: root.visible && MachineSettings.animated
-        repeat: true
-        interval: 90
-        onTriggered: {
-            root.time++;
-            root.swum += 0.35 + root.agitation * 1.8;
-            root.requestPaint();
-        }
     }
 }

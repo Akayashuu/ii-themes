@@ -16,6 +16,8 @@ Rectangle {
     border.width: 1
     border.color: MachineSettings.line
 
+    Component.onCompleted: MachineSettings.drawSurprise()
+
     ColumnLayout {
         id: content
         anchors.centerIn: parent
