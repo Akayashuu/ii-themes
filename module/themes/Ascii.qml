@@ -259,6 +259,51 @@ Theme {
     }
 
     Override {
+        slot: "promethee.mark"
+
+        BarMark {
+            onDrawn: context => {
+                const bob = Math.round(Math.sin(time * 0.18));
+                const lamp = lit && time % 23 !== 0;
+                if (lamp)
+                    disc(context, 5, distance => distance > 2 && (Math.round(distance) + time) % 3 === 0 ? over("#ffe27a", 0.45) : null, 16, 5 + bob);
+                paintBlock(context, 9, 3 + bob, 5, 1, "#6fb7d6");
+                paintBlock(context, 14, 4 + bob, 1, 1, "#6fb7d6");
+                paintBlock(context, 15, 4 + bob, 3, 3, lamp ? "#fff3b0" : over(Style.text, 0.4));
+                stamp(context, [
+                    ".....####.....",
+                    "#...#######...",
+                    "##.#########..",
+                    ".########ww##.",
+                    ".########we###",
+                    "..############",
+                    ".#######t.t.t.",
+                    "##.#####......",
+                    "#...######t.t#",
+                    "......#######."
+                ], 2, 6 + bob, { "#": "#2f7fa8", "w": "#ffffff", "e": "#06131c", "t": "#ffffff" });
+            }
+        }
+    }
+
+    Override {
+        slot: "crypto.mark"
+
+        BarMark {
+            onDrawn: context => {
+                const shut = time % 70 > 64 ? 1 : 0;
+                disc(context, 7, (distance, angle, x, y) => distance > 6.4 ? "#8fb9c9" : x + y < -7 ? "#ffffff" : distance > 5 && x + y > 5 ? "#b9d6e2" : "#eef8fc", centre, 7 + shut);
+                engrave(context, "#0b4a66", centre, 7 + shut);
+                for (let line = 0; line < 5; line++) {
+                    const half = 10 - Math.floor(line * line * 0.4);
+                    for (let x = -half; x <= half; x++)
+                        paintPixels(context, centre + x, 13 + line, 1, line === 0 && x % 4 === 0 ? ground : (x + 12) % 4 === 0 ? "#c9506f" : "#ff8fa8");
+                }
+            }
+        }
+    }
+
+    Override {
         slot: "bar.world"
 
         BarWorld {

@@ -546,6 +546,45 @@ Theme {
     }
 
     Override {
+        slot: "promethee.mark"
+
+        BarMark {
+            onDrawn: context => {
+                const frame = penguinFrames[lit ? Math.floor(time / 5) % penguinFrames.length : 0];
+                const waddle = lit ? Math.round(Math.sin(time * 0.3)) : 0;
+                stamp(context, frame, 6 + waddle, 3, { "#": "#3d4f66", "w": "#ffffff", "o": "#ffa928", "e": lit ? "#ffffff" : "#3d4f66" });
+                paintBlock(context, 3, 15, 17, 1, "#e6fbff");
+                paintBlock(context, 4, 16, 15, 1, "#9fd8ea");
+                paintBlock(context, 6, 17, 11, 1, "#5fa9c4");
+                if (lit) {
+                    for (let index = 0; index < 5; index++)
+                        paintPixels(context, scatter(index + 3) * 22, Math.floor(wrap(time * 0.4 + index * 5, 15)), 1, "#ffffff");
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "crypto.mark"
+
+        BarMark {
+            onDrawn: context => {
+                for (let y = 0; y < 17; y++) {
+                    for (let x = 0; x < 19; x++) {
+                        const corner = (x === 0 || x === 18) && (y === 0 || y === 16);
+                        const edge = x === 0 || y === 0;
+                        const shade = x === 18 || y === 16;
+                        const gleam = wrap(x + y - time * 0.6, 70) < 3;
+                        if (!corner)
+                            paintPixels(context, 2 + x, 1 + y, 1, edge ? "#ffffff" : shade ? "#4f9fc0" : gleam ? "#ffffff" : x + y < 7 ? "#d4f6ff" : "#9fe0f2");
+                    }
+                }
+                engrave(context, "#0f4a63");
+            }
+        }
+    }
+
+    Override {
         slot: "bar.world"
 
         BarWorld {

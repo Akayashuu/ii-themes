@@ -599,6 +599,48 @@ Theme {
     }
 
     Override {
+        slot: "promethee.mark"
+
+        BarMark {
+            onDrawn: context => {
+                for (let y = 0; y < 9; y++) {
+                    const inset = [2, 1, 0, 0, 0, 0, 0, 1, 2][y];
+                    for (let x = inset; x < 20 - inset; x++) {
+                        const red = x < 10;
+                        const edge = y === 0 || y === 8 || x === inset || x === 19 - inset;
+                        const glowing = red ? lit : false;
+                        const body = red ? (glowing ? "#ff3b4a" : "#7a2a32") : over("#3ddc6a", lit ? 0.4 : 0.3);
+                        paintPixels(context, 1 + x, 5 + y, 1, y === 2 && x > 2 && x < 17 ? blend(body, "#ffffff", 0.55) : edge ? blend(body, "#000000", 0.4) : body);
+                    }
+                }
+                if (lit) {
+                    for (let index = 0; index < 7; index++) {
+                        const y = wrap(time * (0.4 + scatter(index) * 0.4) + index * 5, 24) - 3;
+                        if (y < 4 || y > 14)
+                            paintBlock(context, 2 + index * 3, y, 1, 2, "#3ddc6a");
+                    }
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "crypto.mark"
+
+        BarMark {
+            onDrawn: context => {
+                disc(context, 8, (distance, angle, x, y) => {
+                    if (distance > 7.4)
+                        return "#3ddc6a";
+                    const fall = wrap(y - time * (0.3 + scatter(x + 20) * 0.5) + scatter(x + 40) * 17, 17) / 17;
+                    return over("#3ddc6a", 0.06 + fall * fall * 0.4);
+                });
+                engrave(context, "#d8ffe2");
+            }
+        }
+    }
+
+    Override {
         slot: "bar.world"
 
         BarWorld {

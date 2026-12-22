@@ -102,6 +102,10 @@ Promethee et crypto ont leur version de chaque thème, et le cours des dernière
 
 ![La barre verticale dans les thèmes animés](docs/bars.webp)
 
+Chaque thème animé a aussi son propre emblème Promethee et sa propre pièce crypto.
+
+![Les emblèmes Promethee et crypto de chaque thème](docs/marks.png)
+
 Toute la barre est un décor en pixel art animé, propre à chaque thème : la mer et son orque, le phare, le feu de camp, la ville néon. Le décor est net dans les deux espaces libres et voilé derrière les informations, qui restent lisibles. Il réagit à la machine : sa vitesse suit le processeur, et certains thèmes montrent la mémoire (le niveau de la mer, la longueur du serpent). `"animations": false` le fige.
 
 De haut en bas :
@@ -227,9 +231,11 @@ Theme {
 | `machines.card` | carte d'une machine | `machine` (ses réglages), `active` |
 | `machines.scene` | animation d'une machine, rendu standard | `vitals` |
 | `promethee.badge` | Promethee dans la barre, clics déjà gérés | `pressed`, `holdDuration` |
+| `promethee.mark` | emblème Promethee de la barre verticale | `lit`, `halted`, `progress` |
 | `promethee.popup` | popup Promethee entier | aucune |
 | `promethee.scene` | animation du popup Promethee, rendu standard | `vitals` |
 | `crypto.badge` | crypto dans la barre, clics déjà gérés | aucune |
+| `crypto.mark` | pièce crypto de la barre verticale | `symbol`, `tone`, `alarmed` |
 | `crypto.popup` | popup crypto entier | aucune |
 | `crypto.scene` | animation du popup crypto, rendu standard | `vitals` |
 | `clock.popup` | popup de la date entier | aucune |
@@ -243,6 +249,8 @@ Theme {
 `vitals` contient `awake`, `asleep`, `level`, `agitation` et `stormy`. `Style.vertical` indique le sens de la barre et `Style.dressed` si c'est celle du kit. `windows` donne la position et la hauteur des deux espaces libres de la barre.
 
 `BarWorld` est la base d'un `bar.world` : `onSettled` peint le décor fixe une seule fois, `onDrawn` peint ce qui bouge, `upper` et `lower` sont les deux espaces libres en cases, et `patrol`, `drop`, `stamp` et `sprinkle` font traverser, tomber, dessiner et scintiller. Pour un mouvement continu, utilise `drift` : il avance plus vite quand le processeur travaille.
+
+`BarMark` est la base de `promethee.mark` et `crypto.mark` : une toile de 22 par 18 cases où `onDrawn` peint l'emblème. `disc`, `flame` et `stamp` dessinent un disque, une flamme ou un sprite, `engrave` grave le symbole de la monnaie suivie (Bitcoin, Ethereum, Solana, sinon son initiale), et `centre` et `middle` donnent le milieu. La pause et l'alerte de prix sont ajoutées toutes seules. Un thème sans `promethee.mark` ni `crypto.mark` garde les logos d'origine.
 
 Les données viennent des singletons `Promethee`, `Crypto`, `Clock` et `Music`, et des services d'ii.
 

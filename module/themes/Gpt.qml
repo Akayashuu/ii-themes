@@ -795,6 +795,57 @@ Theme {
     }
 
     Override {
+        slot: "promethee.mark"
+
+        BarMark {
+            antialiasing: true
+            smooth: true
+            onDrawn: context => {
+                context.fillStyle = lit ? "#19c37d" : "#5b6460";
+                context.beginPath();
+                context.roundedRect(3, 3, 38, 26, 12, 12);
+                context.fill();
+                context.beginPath();
+                context.moveTo(10, 24);
+                context.lineTo(8, 35);
+                context.lineTo(21, 27);
+                context.fill();
+                for (let index = 0; index < 3; index++) {
+                    const lift = lit ? Math.max(0, Math.sin(time * 0.55 - index * 0.9)) * 4 : 0;
+                    context.fillStyle = "#ffffff";
+                    context.beginPath();
+                    context.arc(13 + index * 9, 17 - lift, 3, 0, Math.PI * 2);
+                    context.fill();
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "crypto.mark"
+
+        BarMark {
+            antialiasing: true
+            smooth: true
+            onDrawn: context => {
+                context.lineWidth = 3;
+                for (let index = 0; index < 6; index++) {
+                    const angle = index * Math.PI / 3 + time * 0.03;
+                    context.fillStyle = index % 2 ? "#19c37d" : "#12a267";
+                    context.beginPath();
+                    context.arc(22 + 8 * Math.cos(angle), 18 + 8 * Math.sin(angle), 9, 0, Math.PI * 2);
+                    context.fill();
+                }
+                context.fillStyle = "#0f8a58";
+                context.beginPath();
+                context.arc(22, 18, 12, 0, Math.PI * 2);
+                context.fill();
+                engrave(context, "#ffffff");
+            }
+        }
+    }
+
+    Override {
         slot: "bar.world"
 
         BarWorld {

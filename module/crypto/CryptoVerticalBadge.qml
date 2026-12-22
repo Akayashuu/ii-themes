@@ -7,6 +7,8 @@ Item {
     id: root
     property color accent: Crypto.stale ? Style.barDim : Crypto.color(Crypto.trend)
 
+    readonly property bool engraved: Style.dressed && emblem.overridden && !Crypto.stale && !Crypto.loading
+
     implicitWidth: Appearance.sizes.verticalBarWidth
     implicitHeight: column.implicitHeight
 
@@ -36,8 +38,17 @@ Item {
         anchors.centerIn: parent
         spacing: Style.dressed ? 2 : 1
 
+        Slot {
+            id: emblem
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: root.engraved
+            name: "crypto.mark"
+            given: ({ symbol: Crypto.symbol, tone: root.accent, alarmed: Crypto.alerting })
+        }
+
         CryptoMark {
             anchors.horizontalCenter: parent.horizontalCenter
+            visible: !root.engraved
             size: Style.dressed ? 24 : Appearance.font.pixelSize.large
             color: root.accent
         }

@@ -838,6 +838,24 @@ Theme {
     }
 
     Override {
+        slot: "crypto.mark"
+
+        BarMark {
+            onDrawn: context => {
+                const breath = time % 20 < 10 ? 0 : 1;
+                paintBlock(context, centre - 1, middle - 8 - breath, 3, 17 + breath * 2, "#d97757");
+                paintBlock(context, centre - 8 - breath, middle - 1, 17 + breath * 2, 3, "#d97757");
+                for (const [across, down] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+                    for (let step = 4; step <= 6; step++)
+                        paintBlock(context, centre + across * step - 1, middle + down * step - 1, 3, 3, "#d97757");
+                }
+                disc(context, 6, () => "#d97757");
+                engrave(context, "#fff5ea");
+            }
+        }
+    }
+
+    Override {
         slot: "bar.world"
 
         BarWorld {

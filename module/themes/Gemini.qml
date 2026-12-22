@@ -934,6 +934,57 @@ Theme {
     }
 
     Override {
+        slot: "promethee.mark"
+
+        BarMark {
+            antialiasing: true
+            smooth: true
+            onDrawn: context => {
+                const beat = lit ? 1 + 0.1 * Math.sin(time * 0.22) : 0.82;
+                const star = (x, y, reach, ink) => {
+                    const waist = reach * 0.16;
+                    context.fillStyle = ink;
+                    context.beginPath();
+                    context.moveTo(x, y - reach);
+                    context.quadraticCurveTo(x + waist, y - waist, x + reach, y);
+                    context.quadraticCurveTo(x + waist, y + waist, x, y + reach);
+                    context.quadraticCurveTo(x - waist, y + waist, x - reach, y);
+                    context.quadraticCurveTo(x - waist, y - waist, x, y - reach);
+                    context.fill();
+                };
+                const sheen = context.createLinearGradient(6, 34, 38, 2);
+                theme.dawn.forEach((ink, index) => sheen.addColorStop(index / 4, ink));
+                star(20, 19, 16 * beat, sheen);
+                star(37, 7, 5 + (lit ? 2 * Math.sin(time * 0.3) : 0), theme.dawn[3]);
+                star(37, 31, 3.5 + (lit ? 1.5 * Math.sin(time * 0.3 + 2) : 0), theme.dawn[0]);
+            }
+        }
+    }
+
+    Override {
+        slot: "crypto.mark"
+
+        BarMark {
+            antialiasing: true
+            smooth: true
+            onDrawn: context => {
+                const sheen = context.createLinearGradient(8, 32, 36, 4);
+                theme.spectrum.forEach((ink, index) => sheen.addColorStop(index / 4, ink));
+                context.fillStyle = sheen;
+                context.beginPath();
+                context.arc(22, 18, 17, 0, Math.PI * 2);
+                context.fill();
+                context.strokeStyle = Qt.alpha("#ffffff", 0.75);
+                context.lineWidth = 2;
+                context.beginPath();
+                context.arc(22, 18, 14, time * 0.09, time * 0.09 + 1.6);
+                context.stroke();
+                engrave(context, "#ffffff");
+            }
+        }
+    }
+
+    Override {
         slot: "bar.world"
 
         BarWorld {

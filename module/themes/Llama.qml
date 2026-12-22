@@ -374,6 +374,43 @@ Theme {
     }
 
     Override {
+        slot: "promethee.mark"
+
+        BarMark {
+            onDrawn: context => {
+                disc(context, 9, (distance, angle) => {
+                    const ray = Math.cos(angle * 8 + (lit ? time * 0.06 : 0));
+                    return distance > 6.4 && ray > 0.2 && distance < 7.4 + ray * 1.8 ? (lit ? "#ff9a3c" : "#a07a55") : null;
+                });
+                disc(context, 6, distance => distance > 5.4 ? "#c98a1e" : lit ? "#ffd75e" : "#c9ae72");
+                const wink = lit && time % 34 > 2;
+                for (const x of [8, 13])
+                    paintBlock(context, x, wink ? 7 : 8, 2, wink ? 2 : 1, "#5a3414");
+                paintBlock(context, 11, 9, 1, 2, "#c98a1e");
+                paintBlock(context, 9, 12, 5, 1, "#5a3414");
+            }
+        }
+    }
+
+    Override {
+        slot: "crypto.mark"
+
+        BarMark {
+            onDrawn: context => {
+                const steps = [4, 4, 4, 7, 7, 7, 9, 9, 9, 9, 9, 7, 7, 7, 4, 4, 4];
+                steps.forEach((half, line) => {
+                    for (let x = -half; x <= half; x++) {
+                        const rim = Math.abs(x) === half || line === 0 || line === 16 || Math.abs(x) > (steps[line - 1] ?? 0) || Math.abs(x) > (steps[line + 1] ?? 0);
+                        const gleam = wrap(x + line - time * 0.8, 60) < 3;
+                        paintPixels(context, centre + x, 1 + line, 1, rim ? "#b9722a" : gleam ? "#fff3c0" : "#ffcf5a");
+                    }
+                });
+                engrave(context, "#7a2f1a");
+            }
+        }
+    }
+
+    Override {
         slot: "bar.world"
 
         BarWorld {

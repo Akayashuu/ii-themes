@@ -24,9 +24,18 @@ Item {
             }
         }
 
+        Slot {
+            id: emblem
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: Style.dressed && overridden
+            name: "promethee.mark"
+            given: ({ lit: Promethee.running, halted: Promethee.paused, progress: Promethee.elapsed % 60 / 60 })
+        }
+
         PrometheeGlyph {
             id: glyph
             anchors.horizontalCenter: parent.horizontalCenter
+            visible: !Style.dressed || !emblem.overridden
             size: Style.dressed ? 32 : Appearance.font.pixelSize.large + 8
         }
 

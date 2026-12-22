@@ -619,6 +619,61 @@ Theme {
     }
 
     Override {
+        slot: "promethee.mark"
+
+        BarMark {
+            onDrawn: context => {
+                const shake = lit && time % 4 < 2 ? 1 : 0;
+                stamp(context, [
+                    "....r....",
+                    "...rrr...",
+                    "...###...",
+                    "..#####..",
+                    "..#bbb#..",
+                    "..#bbb#..",
+                    "..#####..",
+                    "..#####..",
+                    ".r#####r.",
+                    "rr#####rr",
+                    "r..###..r"
+                ], 7, lit ? shake : 5, { "#": "#e6ecff", "r": "#ff5f6d", "b": lit ? "#6fe3ff" : "#4a5a7a" });
+                if (lit) {
+                    const burn = 4 + time % 3;
+                    for (let line = 0; line < burn; line++) {
+                        const half = line < 2 ? 1 : 0;
+                        paintBlock(context, 11 - half, 11 + shake + line, half * 2 + 1, 1, line < 2 ? "#fff3b0" : line < 4 ? "#ffb347" : "#ff5f3c");
+                    }
+                    for (let index = 0; index < 6; index++)
+                        paintBlock(context, scatter(index) * 22, wrap(time * (0.7 + scatter(index + 4)) + index * 7, 20), 1, 2, over("#ffffff", 0.5));
+                } else {
+                    paintBlock(context, 4, 16, 15, 1, "#7b84a8");
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "crypto.mark"
+
+        BarMark {
+            onDrawn: context => {
+                const ring = front => {
+                    for (let step = 0; step < 80; step++) {
+                        const angle = step / 80 * Math.PI * 2;
+                        const gleam = wrap(angle - time * 0.12, Math.PI * 2) < 0.8;
+                        if (Math.sin(angle) >= 0 === front)
+                            paintPixels(context, centre + Math.round(10.4 * Math.cos(angle)), middle + 1 + Math.round(4.6 * Math.sin(angle) - Math.cos(angle) * 2), 1, gleam ? "#ffffff" : "#c4b5ff");
+                    }
+                };
+                ring(false);
+                disc(context, 7, (distance, angle, x, y) => x + y > 5 + dither(x + 8, y + 8) * 3 ? "#7a3f2a" : wrap(y + Math.round(Math.sin(x * 0.4 + time * 0.05)), 5) < 2 ? "#ffb87a" : "#f2935a", centre, middle - 1);
+                ring(true);
+                engrave(context, "#2a1030", centre, middle - 1);
+            }
+        }
+    }
+
+    Override {
         slot: "bar.world"
 
         BarWorld {
