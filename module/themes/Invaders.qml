@@ -392,6 +392,49 @@ Theme {
         }
     }
 
+    Override {
+        slot: "bar.world"
+
+        BarWorld {
+            readonly property var hordes: ["#ff7ad9", "#ffe27a", "#6dff8a", "#5ee7ff", "#b28cff"]
+            readonly property int ranks: Math.max(2, Math.min(7, Math.floor((upper.height - 8) / 9)))
+            readonly property int muzzle: lower.bottom - 7
+
+            onSettled: context => sprinkle(context, 60, 9, over("#ffffff", 0.4), "#ffffff")
+            onDrawn: context => {
+                const beat = Math.floor(time / 5);
+                const march = Math.round(bounce(beat, 4));
+                const cannon = 4 + Math.round(bounce(time * 0.4, 18));
+                for (let rank = 0; rank < ranks; rank++) {
+                    const ink = hordes[rank % hordes.length];
+                    for (let lane = 0; lane < 3; lane++) {
+                        const wave = Math.floor((time + rank * 7 + lane * 23) / 90);
+                        const struck = wrap(time + rank * 7 + lane * 23, 90);
+                        const x = march + lane * 9 + 1;
+                        const y = upper.top + 4 + rank * 9;
+                        if (scatter(wave * 5 + rank * 3 + lane) > 0.85 && struck < 45) {
+                            if (struck < 8)
+                                paintSprite(context, ["#..#..#", ".#...#.", "...#...", ".#...#.", "#..#..#"], x, y, { "#": "#ffffff" }, "#ffffff");
+                            continue;
+                        }
+                        paintSprite(context, invaderFrames[(beat + rank) % 2], x, y, { "#": ink, "e": Style.card }, ink);
+                    }
+                }
+                for (let shot = 0; shot < 4; shot++) {
+                    const flight = wrap(time * 3 + shot * 60, Math.max(60, muzzle - upper.bottom));
+                    paintBlock(context, 7 + Math.floor(scatter(shot + Math.floor(time / 40)) * 20), muzzle - flight, 1, 4, "#ffffff");
+                    const bomb = wrap(time * 1.4 + shot * 47, Math.max(60, muzzle - upper.bottom));
+                    paintBlock(context, 4 + shot * 7 + (Math.floor(time / 3) % 2), upper.bottom + bomb, 1, 3, "#ff5f6d");
+                }
+                for (const x of [3, 19]) {
+                    paintSprite(context, ["..######..", ".########.", "##########", "##########", "###....###", "##......##"], x, muzzle - 13, { "#": "#6dff8a" }, "#6dff8a");
+                }
+                paintSprite(context, cannonFrames[0], cannon, muzzle, { "#": "#6dff8a" }, "#d9ffe2");
+                paintPixels(context, 0, lower.bottom - 1, columns, "#6dff8a");
+            }
+        }
+    }
+
     scene: PixelScene {
         property real marched: 0
         readonly property int fleet: 16

@@ -134,7 +134,7 @@ Panorama {
                     required property var modelData
                     readonly property bool live: modelData.app === (Promethee.window?.app ?? "")
                     readonly property string iconSource: Quickshell.iconPath(AppSearch.guessIcon(modelData.app ?? ""), true)
-                    width: parent.width
+                    width: parent?.width ?? 0
                     height: 22
 
                     IconImage {

@@ -80,8 +80,9 @@ Theme {
                     frames: Promethee.running ? critterFrames.slice(0, 2) : critterFrames.slice(2)
                 }
                 KitLabel {
-                    font.pixelSize: 12
-                    color: Style.accent
+                    font.pixelSize: Style.dressed ? 15 : 12
+                    font.weight: Style.dressed ? Font.Bold : Font.Normal
+                    color: Style.dressed ? Style.skin.ink : Style.accent
                     text: Style.vertical ? Promethee.formatCompact(Promethee.session ? Promethee.elapsed : Promethee.todaySeconds) : Promethee.summary
                 }
             }
@@ -832,6 +833,40 @@ Theme {
                 width: parent.width - 36
                 hint: "Molette : suivante"
                 action: "Clic droit : graphique →"
+            }
+        }
+    }
+
+    Override {
+        slot: "bar.world"
+
+        BarWorld {
+            readonly property var shell: ({ "#": "#d97757", "e": "#1f1e1b" })
+
+            onDrawn: context => {
+                const petals = 8;
+                const pulse = 8 + 4 * Math.sin(time * 0.09);
+                for (let petal = 0; petal < petals; petal++) {
+                    const angle = petal * Math.PI * 2 / petals + time * 0.015;
+                    const reach = Math.round(pulse + (petal % 2 ? 2 : -1));
+                    for (let step = 2; step <= reach; step++)
+                        paintBlock(context, centre + Math.cos(angle) * step, upper.middle + Math.sin(angle) * step, step < reach - 2 ? 2 : 1, step < reach - 2 ? 2 : 1, "#d97757");
+                }
+                paintBlock(context, centre - 2, upper.middle - 2, 5, 5, "#e89a7e");
+                for (let index = 0; index < 12; index++) {
+                    const thought = drop(index, 0.5);
+                    paintBlock(context, thought.x, rows - thought.y, 1, 1, over("#d97757", 0.75));
+                }
+                const crowd = Math.max(1, Math.min(3, Math.floor(lower.height / 24)));
+                for (let index = 0; index < crowd; index++) {
+                    const visit = patrol(14, 0.22 + index * 0.08, index * 31);
+                    const critter = critterFrames[Math.floor(time / 3 + index) % critterFrames.length];
+                    const floor = lower.bottom - 2 - index * 22;
+                    const hop = Math.round(6 * Math.max(0, Math.sin(time * 0.16 + index * 2)));
+                    for (let x = 0; x < columns; x += 2)
+                        paintPixels(context, x, floor, 1, over("#d97757", 0.5));
+                    paintSprite(context, critter, visit.x, floor - critter.length - hop, shell, "#e89a7e");
+                }
             }
         }
     }

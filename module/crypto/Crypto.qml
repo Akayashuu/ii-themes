@@ -124,6 +124,8 @@ Singleton {
     }
 
     function color(trend) {
+        if (Style.dressed)
+            return trend === "up" ? Style.skin.rise : trend === "down" ? Style.skin.alarm : Style.barDim;
         return trend === "up" ? Appearance.m3colors.m3primary : trend === "down" ? Appearance.colors.colError : Appearance.colors.colOnSurfaceVariant;
     }
 

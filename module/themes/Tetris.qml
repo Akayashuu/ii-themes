@@ -344,6 +344,54 @@ Theme {
         }
     }
 
+    Override {
+        slot: "bar.world"
+
+        BarWorld {
+            readonly property int cell: 4
+            readonly property int floor: Math.floor(lower.bottom / cell)
+            readonly property int heap: Math.max(3, Math.round(level * (lower.height / cell - 5)))
+
+            function brick(context, column, line, ink) {
+                paintBlock(context, column * cell, line * cell, cell, cell, Qt.darker(ink, 1.9));
+                paintBlock(context, column * cell, line * cell, cell - 1, cell - 1, ink);
+                paintBlock(context, column * cell, line * cell, cell - 1, 1, Qt.lighter(ink, 1.35));
+            }
+
+            onSettled: context => {
+                for (const view of views) {
+                    for (let y = Math.ceil(view.top / cell); y < view.bottom / cell; y++) {
+                        for (let x = 0; x < 8; x++)
+                            paintBlock(context, x * cell + 3, y * cell + 3, 1, 1, over("#8f88c0", 0.35));
+                    }
+                }
+                for (let line = 0; line < heap; line++) {
+                    const hole = Math.floor(scatter(line + 3) * 8);
+                    for (let column = 0; column < 8; column++) {
+                        const crest = line >= heap - 2 && scatter(column * 5 + line) > 0.55;
+                        if (column !== hole && !crest)
+                            brick(context, column, floor - 1 - line, inks[Math.floor(scatter(Math.floor(column / 2) * 3 + Math.floor(line / 2) * 11) * 7)]);
+                    }
+                }
+            }
+            onDrawn: context => {
+                const start = Math.floor(upper.top / cell) - 3;
+                const landing = floor - heap - 1;
+                const course = landing - start;
+                for (let slot = 0; slot < 3; slot++) {
+                    const moment = Math.floor(drift * 0.35) + Math.round(slot * course / 3);
+                    const turn = Math.floor(moment / course);
+                    const kind = Math.floor(scatter(turn * 3 + slot) * 7);
+                    const lane = Math.floor(scatter(turn * 7 + slot * 5) * 5);
+                    const line = start + moment % course;
+                    const wobble = Math.min(5, Math.max(0, lane + Math.round(Math.sin(moment * 0.25))));
+                    for (const [x, y] of pieces[kind])
+                        brick(context, Math.min(7, wobble + x), line + y - 1, inks[kind]);
+                }
+            }
+        }
+    }
+
     scene: PixelScene {
         property real fallen: 0
         readonly property int across: Math.floor(columns / 3)

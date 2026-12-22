@@ -35,6 +35,19 @@ Theme {
         ]
     ]
 
+    readonly property var submarine: [
+        "...........###........",
+        "...........#..........",
+        ".........#####........",
+        "#........##o##........",
+        "##..################..",
+        ".####################.",
+        "####oo###oo###oo####ww",
+        ".####################.",
+        "##..################..",
+        "#....................."
+    ]
+
     skin: Skin {
         plate: Qt.alpha("#0a1536", 0.88)
         edge: "#7f97ff"
@@ -285,18 +298,6 @@ Theme {
                     ["....#....", "..#####..", "#########", "...###...", "..#...#.."],
                     ["..####..", ".#e##e#.", ".######.", "#.#..#.#", "#..##..#"]
                 ]
-                readonly property var submarine: [
-                    "...........###........",
-                    "...........#..........",
-                    ".........#####........",
-                    "#........##o##........",
-                    "##..################..",
-                    ".####################.",
-                    "####oo###oo###oo####ww",
-                    ".####################.",
-                    "##..################..",
-                    "#....................."
-                ]
                 readonly property var berths: {
                     const order = readings.map((reading, index) => ({ index, y: shore + 18 + reading.ratio * (bed - shore - 66) })).sort((a, b) => a.y - b.y);
                     const tall = entry => entry.index === 0 ? 64 : 41;
@@ -379,7 +380,7 @@ Theme {
                             interval: 540
                             color: diver.hue
                             inks: ({ "w": "#dfe6ff", "e": "#050a1c", "o": "#fff3c4" })
-                            frames: diver.leading ? [dive.submarine] : [dive.fauna[(diver.index - 1) % dive.fauna.length]]
+                            frames: diver.leading ? [theme.submarine] : [dive.fauna[(diver.index - 1) % dive.fauna.length]]
                         }
                         Column {
                             anchors.right: parent.right
@@ -400,6 +401,44 @@ Theme {
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "bar.world"
+
+        BarWorld {
+            onSettled: context => {
+                const shades = [0.5, 0.4, 0.3, 0.22, 0.14, 0.07].map(strength => over("#4d6bfe", strength));
+                for (let y = 0; y < rows; y++) {
+                    for (let x = 0; x < columns; x++)
+                        paintPixels(context, x, y, 1, shades[Math.max(0, Math.min(5, Math.floor(y / rows * 6 - 0.5 + dither(x, y))))]);
+                }
+                for (let x = 0; x < columns; x++) {
+                    const reef = 4 + Math.round(3 * Math.abs(Math.sin(x * 0.31)) + scatter(x) * 2);
+                    paintBlock(context, x, lower.bottom - reef, 1, reef, x % 4 ? "#1a2a66" : "#263b8c");
+                }
+                for (const [x, ink] of [[4, "#ff7ad9"], [16, "#5ee7ff"], [25, "#ffb347"]]) {
+                    for (let step = 0; step < 9; step++)
+                        paintBlock(context, x + (step % 3) - 1, lower.bottom - 5 - step, step < 6 ? 3 : 1, 1, ink);
+                }
+            }
+            onDrawn: context => {
+                const visit = patrol(27, 0.32);
+                const whale = whaleFrames[Math.floor(time / 5) % whaleFrames.length];
+                paintSprite(context, visit.back ? mirrored(whale) : whale, visit.x, upper.middle - 5 + Math.round(4 * Math.sin(time * 0.06)), { "#": stormy ? "#d94a58" : "#6f88ff", "w": "#eef2ff", "e": "#050a1c" }, "#b4c3ff");
+                const dive = patrol(22, 0.28, 40);
+                paintSprite(context, dive.back ? mirrored(theme.submarine) : theme.submarine, dive.x, lower.top + 6 + Math.round(2 * Math.sin(time * 0.08)), { "#": "#ffc93c", "o": "#fff3c4", "w": "#a8ecff" }, "#ffe27a");
+                for (let index = 0; index < 7; index++) {
+                    const x = Math.floor(wrap(-time * (0.18 + index * 0.03) + index * 11, columns + 8)) - 6;
+                    paintSprite(context, [".##..#", "######", ".##..#"], x, lower.top + 24 + index * 4, { "#": index % 2 ? "#ff7ad9" : "#5ee7ff" }, "#ffffff");
+                }
+                for (let index = 0; index < 18; index++) {
+                    const bubble = drop(index, 0.8);
+                    const size = bubble.grain > 0.7 ? 2 : 1;
+                    paintBlock(context, bubble.x, rows - bubble.y, size, size, over("#dfe6ff", 0.75));
                 }
             }
         }

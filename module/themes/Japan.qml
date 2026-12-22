@@ -466,6 +466,48 @@ Theme {
         }
     }
 
+    Override {
+        slot: "bar.world"
+
+        BarWorld {
+            onSettled: context => {
+                const radius = Math.min(12, Math.floor(upper.height / 3));
+                paintDisc(context, centre, upper.middle - 2, radius, vermilion);
+                const foot = lower.bottom - 12;
+                const peak = Math.max(lower.top + 6, foot - 34);
+                for (let y = peak; y < foot + 14; y++) {
+                    const half = Math.round(3 + Math.pow((y - peak) / (foot - peak), 1.3) * 15);
+                    const snowline = peak + 10;
+                    for (let x = centre - half; x < centre + half; x++) {
+                        const snowy = y < snowline + 3 * Math.sin(x * 1.3);
+                        paintPixels(context, x, y, 1, snowy ? "#ffffff" : blend("#4b5a8f", "#8d9dc6", dither(x, y) * (y - peak) / 40));
+                    }
+                }
+            }
+            onDrawn: context => {
+                const visit = patrol(18, 0.34);
+                const crane = craneFrames[Math.floor(time / 5) % craneFrames.length];
+                paintSprite(context, visit.back ? mirrored(crane) : crane, visit.x, upper.middle - 8 + Math.round(5 * Math.sin(time * 0.05)), { "w": "#ffffff", "l": "#8d9dc6", "k": sumi, "r": vermilion, "b": "#c9973f" });
+                for (let row = 0; row < 4; row++) {
+                    const y = lower.bottom - 11 + row * 4;
+                    const shift = Math.floor(time * (0.08 + row * 0.04) * (row % 2 ? 1 : -1));
+                    for (let x = 0; x < columns; x++) {
+                        const place = wrap(x + shift + row * 4, 8);
+                        const crest = [2, 1, 0, 0, 0, 0, 1, 2][place];
+                        paintBlock(context, x, y + crest, 1, 6, row % 2 ? "#3a5fa8" : "#2b4a8a");
+                        paintPixels(context, x, y + crest, 1, "#f5f8ff");
+                    }
+                }
+                for (let index = 0; index < 26; index++) {
+                    const petal = drop(index, 0.55);
+                    const x = Math.round(wrap(petal.x + 6 * Math.sin(time * 0.05 + index), columns));
+                    const flat = Math.floor(time / 5 + index) % 2;
+                    paintBlock(context, x, petal.y, flat ? 2 : 1, flat ? 1 : 2, index % 3 ? "#ff86a8" : "#e2557f");
+                }
+            }
+        }
+    }
+
     scene: PixelScene {
         property real fallen: 0
         readonly property int ground: rows - 3

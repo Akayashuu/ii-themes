@@ -17,7 +17,7 @@ GridLayout {
     layoutDirection: vertical ? Qt.LeftToRight : Qt.RightToLeft
     columns: vertical ? 1 : -1
     columnSpacing: 9
-    rowSpacing: 12
+    rowSpacing: Style.dressed ? 6 : 12
 
     Repeater {
         model: Settings.values.bar.filter(name => root.registry[name])
@@ -26,7 +26,7 @@ GridLayout {
             required property string modelData
             readonly property Component widget: root.registry[modelData]
             Layout.fillWidth: root.vertical
-            sourceComponent: root.vertical ? stacked : grouped
+            sourceComponent: Style.dressed ? panelled : root.vertical ? stacked : grouped
 
             Component {
                 id: grouped
@@ -34,6 +34,21 @@ GridLayout {
                     Loader {
                         Layout.alignment: Qt.AlignVCenter
                         sourceComponent: entry.widget
+                    }
+                }
+            }
+
+            Component {
+                id: panelled
+                Item {
+                    implicitHeight: panel.implicitHeight
+
+                    BarPanel {
+                        id: panel
+                        Loader {
+                            width: parent.width
+                            sourceComponent: entry.widget
+                        }
                     }
                 }
             }

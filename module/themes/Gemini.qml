@@ -933,6 +933,48 @@ Theme {
         }
     }
 
+    Override {
+        slot: "bar.world"
+
+        BarWorld {
+            antialiasing: true
+            smooth: true
+            interval: 90
+
+            function sparkle(context, x, y, radius, strength, turn) {
+                const paint = context.createLinearGradient(x - radius, y + radius, x + radius, y - radius);
+                spectrum.forEach((ink, index) => paint.addColorStop(index / (spectrum.length - 1), Qt.alpha(ink, strength)));
+                context.save();
+                context.fillStyle = paint;
+                context.translate(x, y);
+                context.rotate(turn);
+                context.beginPath();
+                context.moveTo(0, -radius);
+                for (let point = 1; point <= 4; point++) {
+                    const angle = point * Math.PI / 2 - Math.PI / 2;
+                    context.quadraticCurveTo(0, 0, Math.cos(angle) * radius, Math.sin(angle) * radius);
+                }
+                context.fill();
+                context.restore();
+            }
+
+            onDrawn: context => {
+                for (let index = 0; index < 16; index++) {
+                    const mote = drop(index, 0.4);
+                    const pulse = 0.5 + 0.5 * Math.sin(time * 0.09 + index * 1.7);
+                    sparkle(context, mote.x * 2, height - mote.y * 2, 3 + mote.grain * 5 * pulse, 0.35 + pulse * 0.5, 0);
+                }
+                [upper, lower].forEach((view, index) => {
+                    const breath = Math.sin(time * 0.05 + index * 2.4);
+                    const y = view.middle * 2;
+                    sparkle(context, 32, y, 25 + 4 * breath, 1, index * 0.2 + breath * 0.12);
+                    sparkle(context, 51, y - 34, 8 - 3 * breath, 0.9, 0);
+                    sparkle(context, 13, y + 36, 6 + 3 * breath, 0.9, 0);
+                });
+            }
+        }
+    }
+
     scene: PixelScene {
         property real pulsed: 0
         readonly property var spectrum: theme.spectrum

@@ -429,6 +429,38 @@ Theme {
         }
     }
 
+    Override {
+        slot: "bar.world"
+
+        BarWorld {
+            readonly property int perch: upper.middle - 4
+
+            onSettled: context => sprinkle(context, 40, 5, over("#ffffff", 0.45), "#ffffff")
+            onDrawn: context => {
+                for (let index = 0; index < 16; index++) {
+                    const star = drop(index, 1.6);
+                    const bright = Math.floor(time / 3 + index) % 3;
+                    paintPixels(context, star.x, star.y, 1, "#ffffff");
+                    if (bright === 0) {
+                        paintPixels(context, star.x - 2, star.y, 5, "#ffffff");
+                        paintBlock(context, star.x, star.y - 2, 1, 5, "#ffffff");
+                    }
+                }
+                const sway = Math.round(3 * Math.sin(time * 0.07));
+                for (let y = perch + 5; y < rows; y += 4) {
+                    const shift = Math.round(3 * Math.sin(time * 0.07 - (y - perch) * 0.03)) + (Math.floor(y / 4 + time / 3) % 2);
+                    bands.forEach((ink, index) => paintBlock(context, centre - 9 + index * 3 + shift, y, 3, 4, ink));
+                }
+                const stride = Math.floor(time / 3) % 2;
+                const fur = { g: "#a9adc4", c: "#f2c48d", p: "#ff8ad1", r: "#e23c93", e: "#1b1f33", w: "#ffffff", o: "#ff9fbd" };
+                for (const x of [centre - 8, centre + 4])
+                    paintBlock(context, x + sway, perch + 9 + (x > centre ? stride : 1 - stride), 4, 5, "#a9adc4");
+                paintSprite(context, pastryFrames[0], centre - 9 + sway, perch - 1, fur);
+                paintSprite(context, faceFrames[time % 40 < 3 ? 1 : 0], centre - 7 + sway, perch - 8 + stride, fur);
+            }
+        }
+    }
+
     scene: PixelScene {
         property real flown: 0
         readonly property int nose: 34 + Math.round(level * 30)

@@ -463,6 +463,40 @@ Theme {
         }
     }
 
+    Override {
+        slot: "bar.world"
+
+        BarWorld {
+            onSettled: context => {
+                for (let y = 0; y < rows; y += 2)
+                    paintPixels(context, 0, y, columns, over("#000000", 0.28));
+            }
+            onDrawn: context => {
+                const speed = 0.38;
+                const right = columns - 26;
+                const floor = upper.height - 14;
+                const x = Math.round(bounce(drift * speed * 0.7, right));
+                const y = upper.top + 2 + Math.round(bounce(drift * speed, floor));
+                const hits = Math.floor(drift * speed * 0.7 / right) + Math.floor(drift * speed / floor);
+                const ink = neons[hits % neons.length];
+                discFrames[0].forEach((row, line) => {
+                    for (let column = 0; column < row.length; column++) {
+                        if (row[column] === "#")
+                            paintBlock(context, x + column * 2, y + line * 2, 2, 2, ink);
+                    }
+                });
+                paintBlock(context, x + 4, y + 11, 18, 1, ink);
+                paintBlock(context, x, y + 12, 26, 1, ink);
+                for (let bar = 0; bar < 8; bar++) {
+                    const beat = Math.abs(Math.sin(time * (0.12 + bar * 0.021) + bar * 1.7));
+                    const tall = Math.round((0.25 + 0.75 * beat) * (lower.height - 6) / 4);
+                    for (let step = 0; step < tall; step++)
+                        paintBlock(context, bar * 4 + 1, lower.bottom - 3 - step * 4, 3, 3, step === tall - 1 ? "#ffffff" : neons[Math.min(5, Math.floor(step * 4 / lower.height * 7) + 2) % 6]);
+                }
+            }
+        }
+    }
+
     scene: PixelScene {
         property real drifted: 14
         readonly property int players: asleep ? 1 : 1 + Math.round(level * 3)

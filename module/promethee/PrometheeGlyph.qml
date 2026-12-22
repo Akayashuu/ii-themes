@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 import qs.modules.common
+import qs.modules.kit.core
 
 Item {
     id: root
@@ -9,10 +10,10 @@ Item {
 
     property color accent: {
         if (!Promethee.available)
-            return Appearance.colors.colOnSurfaceVariant;
+            return Style.barDim;
         if (Promethee.paused)
-            return Appearance.m3colors.m3tertiary;
-        return Promethee.running ? Appearance.m3colors.m3primary : Appearance.colors.colOnLayer1;
+            return Style.dressed ? Style.skin.dim : Appearance.m3colors.m3tertiary;
+        return Promethee.running ? Style.barGlow : Style.barInk;
     }
 
     readonly property string glyph: {

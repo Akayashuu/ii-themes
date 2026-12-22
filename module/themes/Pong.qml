@@ -254,6 +254,45 @@ Theme {
         }
     }
 
+    Override {
+        slot: "bar.world"
+
+        BarWorld {
+            readonly property int north: upper.top + 4
+            readonly property int south: lower.bottom - 6
+
+            onSettled: context => {
+                for (let y = upper.top; y < lower.bottom; y += 6)
+                    paintBlock(context, centre - 1, y, 2, 3, over("#ffffff", 0.3));
+            }
+            onDrawn: context => {
+                const pace = 1.6;
+                const field = south - north - 4;
+                const ballAt = moment => ({ x: Math.round(bounce(moment * 0.93, columns - 4)), y: north + 3 + Math.round(bounce(moment * pace, field)) });
+                const ball = ballAt(drift);
+                for (let step = 1; step < 7; step++) {
+                    const trail = ballAt(drift - step);
+                    paintBlock(context, trail.x, trail.y, 3, 3, over("#ffffff", 0.5 - step * 0.07));
+                }
+                paintBlock(context, ball.x, ball.y, 3, 3, "#ffffff");
+                const rising = Math.floor(drift * pace / field) % 2 === 1;
+                const guard = (chasing, phase) => Math.max(0, Math.min(columns - 12, chasing ? ball.x - 5 : 10 + Math.round(8 * Math.sin(time * 0.06 + phase))));
+                paintBlock(context, guard(rising, 0), north, 12, 3, "#ffffff");
+                paintBlock(context, guard(!rising, 2), south, 12, 3, "#ffffff");
+                const rally = Math.floor(drift * pace / field);
+                const scores = [[Math.floor(rally / 5) % 10, upper.bottom - 14], [Math.floor(rally / 7) % 10, lower.top + 5]];
+                for (const [score, y] of scores) {
+                    PixelArt.digits[String(score)].forEach((row, line) => {
+                        for (let column = 0; column < 3; column++) {
+                            if (row[column] === "#")
+                                paintBlock(context, 2 + column * 2, y + line * 2, 2, 2, over("#ffffff", 0.55));
+                        }
+                    });
+                }
+            }
+        }
+    }
+
     scene: PixelScene {
         property real played: 20
         readonly property int paddle: 7

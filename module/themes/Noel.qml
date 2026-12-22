@@ -544,6 +544,61 @@ Theme {
         }
     }
 
+    Override {
+        slot: "bar.world"
+
+        BarWorld {
+            readonly property int snowline: lower.bottom - 6
+
+            onSettled: context => {
+                sprinkle(context, 30, 5, over(Style.text, 0.4), Style.text);
+                const tall = Math.min(48, lower.height - 14);
+                for (let line = 0; line < tall; line++) {
+                    const tier = line % 12;
+                    const half = Math.round(1 + line / tall * 9 + tier * 0.35);
+                    paintPixels(context, centre - half, snowline - tall + line - 2, half * 2, tier > 9 ? "#1d6b45" : "#2f9a5f");
+                    if (tier < 2 && line > 6)
+                        paintPixels(context, centre - half, snowline - tall + line - 2, half, "#e6f4f4");
+                }
+                paintBlock(context, centre - 2, snowline - 2, 4, 4, "#6b4629");
+                for (let x = 0; x < columns; x++)
+                    paintBlock(context, x, snowline - Math.round(1.5 * Math.sin(x * 0.25)), 1, 14, "#e6f0f4");
+                paintBlock(context, 2, snowline - 5, 7, 7, "#e0293d");
+                paintBlock(context, 5, snowline - 5, 1, 7, "#ffd75e");
+                paintBlock(context, 24, snowline - 4, 6, 6, "#5ab8ff");
+                paintBlock(context, 26, snowline - 4, 2, 6, "#ffffff");
+            }
+            onDrawn: context => {
+                const tall = Math.min(48, lower.height - 14);
+                for (let index = 0; index < 16; index++) {
+                    const line = 6 + Math.floor(scatter(index) * (tall - 8));
+                    const half = line / tall * 8;
+                    const lit = Math.floor(time / 6 + index) % 4;
+                    paintBlock(context, centre + (scatter(index + 30) - 0.5) * half * 2 - 1, snowline - tall + line - 2, 2, 2, lit ? bulbs[index % 4] : "#ffffff");
+                }
+                paintSprite(context, ["...#...", "...#...", "#######", ".#####.", "..###..", ".##.##."], centre - 4, snowline - tall - 8, { "#": "#ffd75e" }, time % 12 < 6 ? "#ffffff" : "#ffd75e");
+                for (const view of [upper, lower]) {
+                    for (let x = 0; x < columns; x++) {
+                        const sag = Math.round(3 * Math.sin(wrap(x, 16) / 16 * Math.PI));
+                        paintPixels(context, x, view.top + sag, 1, "#2f9a5f");
+                        if (x % 5 === 2)
+                            paintBlock(context, x, view.top + sag + 1, 2, 3, Math.floor(time / 7 + x) % 3 ? bulbs[Math.floor(x / 5) % 4] : over(bulbs[Math.floor(x / 5) % 4], 0.35));
+                    }
+                }
+                const span = columns + 44;
+                const lead = Math.floor(wrap(time * 0.55, span)) - 12;
+                const y = upper.middle - 6 + Math.round(3 * Math.sin(time * 0.08));
+                const reindeer = reindeerFrames[Math.floor(time / 3) % reindeerFrames.length];
+                stamp(context, reindeer, lead, y + 1, { "a": "#e8c99a", "b": "#a8713f", "w": "#f4e6d2", "n": "#ff4040" });
+                stamp(context, sleighFrames[0], lead - 18, y, { "r": "#e0293d", "w": "#ffffff", "s": "#f2c19c", "g": "#4f9f6b", "y": "#ffd75e", "m": "#a81f33" });
+                for (let index = 0; index < 44; index++) {
+                    const flake = drop(index, 0.6);
+                    paintBlock(context, Math.round(wrap(flake.x + 3 * Math.sin(time * 0.05 + index), columns)), flake.y, flake.grain > 0.8 ? 2 : 1, flake.grain > 0.8 ? 2 : 1, "#ffffff");
+                }
+            }
+        }
+    }
+
     scene: PixelScene {
         property real fallen: 0
         readonly property int ground: rows - 2 - Math.round(level * 5)

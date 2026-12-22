@@ -1,6 +1,7 @@
 import QtQuick
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.modules.kit.core
 
 Item {
     id: root
@@ -13,7 +14,7 @@ Item {
     Column {
         id: column
         anchors.centerIn: parent
-        spacing: 1
+        spacing: Style.dressed ? 4 : 1
         scale: root.pressed && Promethee.session ? 0.82 : 1
 
         Behavior on scale {
@@ -26,15 +27,16 @@ Item {
         PrometheeGlyph {
             id: glyph
             anchors.horizontalCenter: parent.horizontalCenter
-            size: Appearance.font.pixelSize.large + 8
+            size: Style.dressed ? 32 : Appearance.font.pixelSize.large + 8
         }
 
         StyledText {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: Promethee.available
             textFormat: Text.PlainText
-            font.pixelSize: Appearance.font.pixelSize.smaller
-            color: glyph.accent
+            font.pixelSize: Style.dressed ? 15 : Appearance.font.pixelSize.smaller
+            font.weight: Style.dressed ? Font.Bold : Font.Normal
+            color: Style.dressed ? Style.skin.ink : glyph.accent
             text: Promethee.formatCompact(Promethee.session ? Promethee.elapsed : Promethee.todaySeconds)
         }
     }

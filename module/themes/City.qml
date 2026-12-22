@@ -331,6 +331,59 @@ Theme {
         }
     }
 
+    Override {
+        slot: "bar.world"
+
+        BarWorld {
+            readonly property var towers: [{ x: 0, breadth: 10, share: 0.62, ink: 0 }, { x: 11, breadth: 11, share: 0.9, ink: 1 }, { x: 23, breadth: 9, share: 0.46, ink: 4 }]
+
+            function roofOf(tower) {
+                return lower.bottom - Math.round(lower.height * tower.share);
+            }
+
+            onSettled: context => {
+                sprinkle(context, 40, 5, over(Style.text, 0.4), Style.text);
+                const middle = upper.middle;
+                const radius = Math.min(14, Math.floor(upper.height / 2) - 2);
+                for (let y = -radius; y <= radius; y++) {
+                    const half = Math.floor(Math.sqrt(radius * radius - y * y));
+                    const share = (y + radius) / (radius * 2);
+                    if (share > 0.45 && (y + radius) % 5 < 1 + Math.floor((share - 0.45) * 5))
+                        continue;
+                    paintPixels(context, centre - half, middle + y, half * 2 + 1, blend("#ffd75e", "#ff3f8f", share));
+                }
+                for (const tower of towers) {
+                    const roof = roofOf(tower);
+                    paintBlock(context, tower.x, roof, tower.breadth, lower.bottom + 8 - roof, over("#2b1d4d", 0.9));
+                    paintBlock(context, tower.x, roof, tower.breadth, 1, neon[tower.ink]);
+                    paintBlock(context, tower.x, roof, 1, lower.bottom + 8 - roof, neon[tower.ink]);
+                    paintBlock(context, tower.x + Math.floor(tower.breadth / 2), roof - 5, 1, 5, neon[tower.ink]);
+                }
+            }
+            onDrawn: context => {
+                towers.forEach((tower, index) => {
+                    const roof = roofOf(tower);
+                    if (time % 16 < 8)
+                        paintBlock(context, tower.x + Math.floor(tower.breadth / 2), roof - 6, 1, 1, "#ff4658");
+                    for (let y = roof + 3; y < lower.bottom; y += 4) {
+                        for (let x = 2; x < tower.breadth - 2; x += 3) {
+                            const mood = scatter(x * 7 + y * 13 + index + Math.floor((time + y * 5) / 70));
+                            if (mood < 0.35 + agitation * 0.6)
+                                paintBlock(context, tower.x + x, y, 2, 2, mood < 0.1 ? "#ffffff" : mood < 0.24 ? "#ffe08a" : neon[tower.ink]);
+                        }
+                    }
+                });
+                for (const [height, speed, phase, ink] of [[4, 0.6, 0, "#e2476f"], [upper.height - 9, 0.42, 55, "#3fa9f5"]]) {
+                    const flight = patrol(14, speed, phase);
+                    const car = carFrames[Math.floor(time / 2) % carFrames.length].slice(0, 4);
+                    paintSprite(context, flight.back ? mirrored(car) : car, flight.x, upper.top + height, { "#": ink, "w": "#9fe8ff", "o": "#5ee7ff" }, "#ffd0e0");
+                    for (let step = 0; step < 6; step++)
+                        paintPixels(context, flight.back ? flight.x + 15 + step * 2 : flight.x - 2 - step * 2, upper.top + height + 2, 1, Qt.alpha("#5ee7ff", 0.9 - step * 0.14));
+                }
+            }
+        }
+    }
+
     scene: PixelScene {
         property real driven: 10
         readonly property int street: rows - 4

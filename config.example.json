@@ -4,6 +4,9 @@
   "accent": "#df633a",
   "animations": true,
   "bar": ["promethee", "crypto"],
+  "barLook": "theme",
+  "barWidth": 64,
+  "launcher": false,
   "modules": {
     "promethee": { "socket": "", "binary": "" },
     "crypto": { "binary": "" }

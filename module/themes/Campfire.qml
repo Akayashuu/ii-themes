@@ -534,6 +534,50 @@ Theme {
         }
     }
 
+    Override {
+        slot: "bar.world"
+
+        BarWorld {
+            readonly property int hearth: lower.bottom - 5
+            readonly property int blaze: Math.min(38, lower.height - 14)
+
+            onSettled: context => {
+                sprinkle(context, 60, 7, over(Style.text, 0.4), Style.text);
+                paintDisc(context, 22, upper.top + 12, 6, "#f7e3b4");
+                paintDisc(context, 25, upper.top + 10, 5, ground);
+                paintBlock(context, 0, hearth, columns, 8, "#2c2118");
+                for (let x = 0; x < columns; x += 3)
+                    paintBlock(context, x, hearth - 1 - (x % 2), 1, 2, "#3f4a28");
+                paintBlock(context, 5, hearth - 3, 22, 3, "#553722");
+                paintBlock(context, 8, hearth - 5, 16, 2, "#6b4629");
+                paintBlock(context, 5, hearth - 3, 2, 3, "#a8713f");
+                paintBlock(context, 25, hearth - 3, 2, 3, "#a8713f");
+            }
+            onDrawn: context => {
+                const layers = [["#e2412c", 1, 11], ["#ff7a2c", 0.76, 9], ["#ffb347", 0.52, 6], ["#fff1b8", 0.28, 3]];
+                for (const [ink, height, half] of layers) {
+                    for (let x = -half; x <= half; x++) {
+                        const taper = Math.pow(1 - Math.abs(x) / (half + 1), 0.8);
+                        const flicker = 0.72 + 0.28 * Math.sin(time * 0.55 + x * 0.9) * Math.sin(time * 0.31 + x * 1.7);
+                        const tall = Math.round(blaze * height * taper * flicker * (0.75 + agitation * 0.4));
+                        paintBlock(context, centre + x, hearth - 4 - tall, 1, tall, ink);
+                    }
+                }
+                for (let index = 0; index < 22; index++) {
+                    const ember = drop(index, 1.1);
+                    const y = hearth - ember.y;
+                    if (y > 0)
+                        paintPixels(context, centre + Math.round((ember.x - centre) * (0.4 + ember.y / rows) + 3 * Math.sin(time * 0.09 + index)), y, 1, ember.grain > 0.5 ? "#ffb347" : "#ff6a2c");
+                }
+                const visit = patrol(18, 0.32);
+                const fox = foxFrames[Math.floor(time / 4) % foxFrames.length];
+                const floor = upper.bottom - 3;
+                paintBlock(context, 0, floor, columns, 6, "#2c2118");
+                paintSprite(context, visit.back ? mirrored(fox) : fox, visit.x, floor - fox.length, { "o": "#e8702a", "w": "#ffe8d0", "k": "#2b1a16", "e": "#1a1014" });
+            }
+        }
+    }
+
     scene: Blaze {
         function paintNight(context) {
             for (let index = 0; index < 9; index++) {

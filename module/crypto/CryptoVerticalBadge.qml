@@ -1,10 +1,11 @@
 import QtQuick
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.modules.kit.core
 
 Item {
     id: root
-    property color accent: Crypto.stale ? Appearance.colors.colOnSurfaceVariant : Crypto.color(Crypto.trend)
+    property color accent: Crypto.stale ? Style.barDim : Crypto.color(Crypto.trend)
 
     implicitWidth: Appearance.sizes.verticalBarWidth
     implicitHeight: column.implicitHeight
@@ -33,11 +34,11 @@ Item {
     Column {
         id: column
         anchors.centerIn: parent
-        spacing: 1
+        spacing: Style.dressed ? 2 : 1
 
         CryptoMark {
             anchors.horizontalCenter: parent.horizontalCenter
-            size: Appearance.font.pixelSize.large
+            size: Style.dressed ? 24 : Appearance.font.pixelSize.large
             color: root.accent
         }
 
@@ -46,8 +47,9 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
             textFormat: Text.PlainText
-            font.pixelSize: Appearance.font.pixelSize.smallest
-            color: Appearance.colors.colOnLayer1
+            font.pixelSize: Style.dressed ? 13 : Appearance.font.pixelSize.smallest
+            font.weight: Style.dressed ? Font.Bold : Font.Normal
+            color: Style.barInk
             opacity: Crypto.stale ? 0.6 : 1
             text: Crypto.price
         }
@@ -55,7 +57,8 @@ Item {
         StyledText {
             anchors.horizontalCenter: parent.horizontalCenter
             textFormat: Text.PlainText
-            font.pixelSize: Appearance.font.pixelSize.smallest
+            font.pixelSize: Style.dressed ? 13 : Appearance.font.pixelSize.smallest
+            font.weight: Style.dressed ? Font.Bold : Font.Normal
             color: root.accent
             text: Crypto.percent
         }

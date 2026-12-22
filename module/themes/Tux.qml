@@ -545,6 +545,48 @@ Theme {
         }
     }
 
+    Override {
+        slot: "bar.world"
+
+        BarWorld {
+            readonly property int ice: lower.bottom - 8
+
+            onSettled: context => {
+                sprinkle(context, 56, 5, over(Style.text, 0.45), Style.text);
+                for (const [seed, half, tall] of [[24, 9, 0.55], [6, 7, 0.36]]) {
+                    const height = Math.round(lower.height * tall);
+                    for (let line = 0; line < height; line++) {
+                        const span = Math.round(half * Math.pow(line / height, 0.8) + (line % 7 > 4 ? 1 : 0));
+                        paintPixels(context, seed - span, ice - height + line, span, "#cfeaf5");
+                        paintPixels(context, seed, ice - height + line, span, "#7fb4cf");
+                    }
+                }
+                paintBlock(context, 0, ice, columns, 4, "#eaf6fb");
+                paintBlock(context, 0, ice + 4, columns, 10, "#2d6a86");
+            }
+            onDrawn: context => {
+                for (let x = 0; x < columns; x++) {
+                    const wave = upper.top + 4 + Math.round(5 * Math.sin(x * 0.16 + time * 0.045) + 3 * Math.sin(x * 0.31 - time * 0.03));
+                    const curtain = Math.round((0.45 + 0.25 * Math.sin(x * 0.5 + time * 0.08)) * upper.height);
+                    for (let line = 0; line < curtain; line += 2) {
+                        const fade = 1 - line / curtain;
+                        if (fade > dither(x, line >> 1) * 0.9)
+                            paintBlock(context, x, wave + line, 1, 2, blend(ground, line < curtain * 0.35 ? "#5fe0c0" : line < curtain * 0.65 ? "#4fa8ff" : "#a06bff", 0.35 + fade * 0.55));
+                    }
+                }
+                for (let bird = 0; bird < 2; bird++) {
+                    const visit = patrol(10, 0.16 + bird * 0.09, bird * 47);
+                    const penguin = penguinFrames[Math.floor(time / 4 + bird) % penguinFrames.length];
+                    paintSprite(context, visit.back ? mirrored(penguin) : penguin, visit.x, ice + 1 + bird * 2 - penguin.length, { "#": "#1a212b", "w": "#f4f8fb", "e": "#ffffff", "o": "#ffb02e" }, "#6f86a0");
+                }
+                for (let index = 0; index < 26; index++) {
+                    const flake = drop(index, 0.6);
+                    paintPixels(context, Math.round(wrap(flake.x + 3 * Math.sin(time * 0.05 + index), columns)), flake.y, 1, "#ffffff");
+                }
+            }
+        }
+    }
+
     scene: PixelScene {
         property real walked: 20
         readonly property int ice: rows - 4

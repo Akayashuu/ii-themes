@@ -301,7 +301,7 @@ Theme {
                 id: nap
                 anchors.centerIn: parent
                 columns: Style.vertical ? 1 : 2
-                spacing: Style.vertical ? 1 : 7
+                spacing: Style.dressed ? 4 : Style.vertical ? 1 : 7
                 horizontalItemAlignment: Grid.AlignHCenter
                 verticalItemAlignment: Grid.AlignVCenter
 
@@ -315,10 +315,65 @@ Theme {
                         : [[...ears, "##############", "##...####...##", ...chin]]
                 }
                 KitLabel {
-                    font.pixelSize: 12
+                    font.pixelSize: Style.dressed ? 15 : 12
                     font.weight: Font.Bold
-                    color: coats.orange
+                    color: Style.dressed ? Style.skin.ink : coats.orange
                     text: Style.vertical ? Promethee.formatCompact(Promethee.session ? Promethee.elapsed : Promethee.todaySeconds) : Promethee.summary
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "bar.world"
+
+        BarWorld {
+            id: roof
+            pixelSize: 2
+            onSettled: context => {
+                const inks = theme.dusk ? ["#0d1440", "#1d2766", "#3a3f8f", "#6d5bab"] : ["#69b8fb", "#9bd2ff", "#cfe9ff", "#fff0d8"];
+                for (const view of views) {
+                    for (let y = view.top; y < view.bottom; y++) {
+                        const share = (y - view.top) / view.height * 4;
+                        for (let x = 0; x < columns; x++)
+                            paintPixels(context, x, y, 1, inks[Math.max(0, Math.min(3, Math.floor(share - 0.5 + dither(x, y & 3))))]);
+                    }
+                    for (let index = 0; index < 14; index++)
+                        paintPixels(context, Math.floor(scatter(index + view.top) * columns), view.top + Math.floor(scatter(index + 50) * view.height * 0.7), 1, theme.dusk ? "#ffffff" : "#e8f6ff");
+                    for (let x = 0; x < columns; x++) {
+                        const blade = 4 + Math.floor(scatter(x + view.top) * 4);
+                        paintBlock(context, x, view.bottom - blade, 1, blade, theme.dusk ? (x % 3 ? "#1f6b52" : "#2c8a68") : (x % 3 ? "#5cc26a" : "#86dc7c"));
+                    }
+                }
+            }
+
+            Repeater {
+                model: [
+                    { view: 0, x: 16, lift: 3, breadth: 27, coat: "orange", mood: "happy" },
+                    { view: 1, x: 17, lift: 40, breadth: 18, coat: "blue", mood: "curious", wear: "beret" },
+                    { view: 1, x: 15, lift: 22, breadth: 23, coat: "pink", mood: "happy", wear: "shades" },
+                    { view: 1, x: 16, lift: 3, breadth: 28, coat: "purple", mood: "happy" }
+                ]
+                delegate: Canvas {
+                    id: chatto
+                    required property var modelData
+                    required property int index
+                    readonly property var view: roof.views[modelData.view]
+                    readonly property real hop: Math.max(0, Math.sin(roof.time * 0.13 + index * 1.4))
+                    readonly property bool blinking: (roof.time + index * 13) % 46 < 3
+                    visible: modelData.lift + modelData.breadth < view.height + 8
+                    width: 72
+                    height: 76
+                    x: modelData.x * 2 - 36
+                    y: (view.bottom - modelData.lift) * 2 - 64 - Math.round(hop * 3) * 2
+                    antialiasing: false
+                    smooth: false
+                    onBlinkingChanged: requestPaint()
+                    onPaint: {
+                        const context = getContext("2d");
+                        context.reset();
+                        Chatto.paint(context, 2, { x: 18, base: 32, breadth: modelData.breadth, coat: modelData.coat, wear: modelData.wear, mood: blinking ? "asleep" : modelData.mood, twitch: 0 });
+                    }
                 }
             }
         }

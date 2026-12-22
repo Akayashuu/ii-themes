@@ -359,6 +359,67 @@ Theme {
         }
     }
 
+    Override {
+        slot: "bar.world"
+
+        BarWorld {
+            readonly property int shore: lower.bottom - 9
+            readonly property int lantern: shore - Math.min(46, lower.height - 16)
+
+            onSettled: context => {
+                sprinkle(context, 46, 3, over(Style.text, 0.35), Style.text);
+                const tall = shore - lantern;
+                for (let line = 5; line < tall; line++) {
+                    const half = 3 + Math.round(line / tall * 3);
+                    paintBlock(context, centre - half, lantern + line, half * 2, 1, Math.floor(line / 6) % 2 ? "#d8404b" : "#f2f4f4");
+                    paintBlock(context, centre + half - 2, lantern + line, 2, 1, Math.floor(line / 6) % 2 ? "#a32c37" : "#b9c4c6");
+                }
+                paintBlock(context, centre - 5, lantern + 4, 10, 1, "#26333a");
+                paintBlock(context, centre - 3, lantern, 6, 4, "#ffd98a");
+                paintBlock(context, centre - 4, lantern - 1, 8, 1, "#d8404b");
+                paintBlock(context, centre - 2, lantern - 3, 4, 2, "#d8404b");
+                for (let x = 4; x < columns - 3; x++)
+                    paintBlock(context, x, shore - 2 - Math.round(2 * Math.sin((x - 4) / 25 * Math.PI)), 1, 9, x % 5 ? "#39464b" : "#4b5a60");
+            }
+            onDrawn: context => {
+                const turn = Math.cos(time * 0.07);
+                const side = turn > 0 ? 1 : -1;
+                const reach = Math.round(Math.abs(turn) * 13);
+                for (let step = 0; step < reach; step++) {
+                    const x = centre + (side > 0 ? 4 + step : -5 - step);
+                    paintBlock(context, x, lantern + 1 - Math.floor(step / 3), 1, 2 + Math.floor(step / 3) * 2, Qt.alpha("#ffe9ae", 0.75 - step * 0.035));
+                }
+                for (let x = 0; x < columns; x++) {
+                    const crest = shore + 1 + Math.round(1.6 * Math.sin(x * 0.3 + time * 0.14) + agitation * 2 * Math.sin(x * 0.7 - time * 0.3));
+                    paintBlock(context, x, crest, 1, lower.bottom + 6 - crest, "#23555f");
+                    paintBlock(context, x, crest, 1, 1, "#cfeeee");
+                    if ((x + Math.floor(time / 5)) % 9 < 4)
+                        paintPixels(context, x, crest + 4, 1, "#3f8791");
+                }
+                const mast = upper.top + 3;
+                paintBlock(context, 3, mast, 1, Math.min(44, upper.height - 6), "#a9b3b6");
+                for (let x = 0; x < 24; x++) {
+                    const wave = Math.round((x / 24) * 2 * Math.sin(x * 0.35 - time * 0.3));
+                    for (let line = 0; line < 9; line++) {
+                        const canton = x < 10 && line < 5;
+                        paintBlock(context, 4 + x, mast + 1 + line * 2 + wave, 1, 2, canton ? "#f2f4f4" : line % 2 ? "#f2f4f4" : "#14181a");
+                    }
+                    if (x < 10) {
+                        for (const [column, line] of [[1, 1], [5, 1], [3, 4], [7, 4], [1, 7], [5, 7]]) {
+                            if (x === column || x === column + 1)
+                                paintBlock(context, 4 + x, mast + 1 + line + wave, 1, 2, "#14181a");
+                        }
+                    }
+                }
+                for (let gull = 0; gull < 2; gull++) {
+                    const x = Math.floor(wrap(time * (0.25 + gull * 0.12) + gull * 19, columns + 12)) - 8;
+                    const flapping = Math.floor(time / 4 + gull) % 2;
+                    paintSprite(context, flapping ? ["##...##", "..###.."] : ["..###..", "##...##"], x, mast + 28 + gull * 9, { "#": "#f2f4f4" }, "#f2f4f4");
+                }
+            }
+        }
+    }
+
     scene: PixelScene {
         property real turned: 0
         readonly property int tower: 66

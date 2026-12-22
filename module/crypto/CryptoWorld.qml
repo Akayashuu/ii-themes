@@ -128,7 +128,7 @@ Panorama {
                     id: row
                     required property var modelData
                     readonly property int weight: modelData.active ? Font.Bold : Font.Normal
-                    width: parent.width
+                    width: parent?.width ?? 0
                     height: 20
 
                     CryptoCoinIcon {

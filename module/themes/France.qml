@@ -394,6 +394,72 @@ Theme {
         }
     }
 
+    Override {
+        slot: "bar.world"
+
+        BarWorld {
+            readonly property int tall: Math.min(76, lower.height - 8)
+            readonly property int summit: lower.bottom - 2 - tall
+
+            function girth(ascent) {
+                return Math.max(1, Math.round(1 + 13 * Math.pow(1 - ascent, 2.4)));
+            }
+
+            onSettled: context => {
+                sprinkle(context, 50, 5, over(Style.text, 0.4), Style.text);
+                for (let line = 0; line < tall; line++) {
+                    const ascent = 1 - line / tall;
+                    const half = girth(ascent);
+                    const y = summit + line;
+                    if (ascent < 0.2) {
+                        const leg = 5;
+                        const inner = Math.max(0, half - leg);
+                        paintPixels(context, centre - half, y, leg, "#c9913f");
+                        paintPixels(context, centre + inner, y, leg, "#a87430");
+                        continue;
+                    }
+                    for (let x = -half; x < half; x++)
+                        paintPixels(context, centre + x, y, 1, (x + line) % 3 && (x - line) % 3 && half > 2 ? "#6e4b22" : x > 0 ? "#b98238" : "#dba64c");
+                }
+                for (const ascent of [0.2, 0.42, 0.72])
+                    paintBlock(context, centre - girth(ascent) - 1, summit + Math.round(tall * (1 - ascent)), girth(ascent) * 2 + 2, 2, "#f0c069");
+                paintBlock(context, 0, lower.bottom - 2, columns, 6, "#1f2b57");
+            }
+            onDrawn: context => {
+                for (let index = 0; index < 26; index++) {
+                    const ascent = scatter(index);
+                    const half = girth(ascent);
+                    if (scatter(index * 3 + Math.floor(time / 3)) > 0.62)
+                        paintPixels(context, centre + Math.round((scatter(index + 40) - 0.5) * half * 2), summit + Math.round(tall * (1 - ascent)), 1, "#fff6c8");
+                }
+                for (let line = 0; line < 3; line++) {
+                    for (let x = 0; x < 7; x++)
+                        paintPixels(context, centre + 1 + x, summit - 5 + line + Math.round(0.7 * Math.sin(x - time * 0.35)), 1, x < 2 ? "#2f55e8" : x < 5 ? "#f3f4fa" : "#ef4135");
+                }
+                paintBlock(context, centre, summit - 6, 1, 7, "#f0c069");
+                for (let rocket = 0; rocket < 3; rocket++) {
+                    const age = wrap(time + rocket * 17, 51);
+                    const round = Math.floor((time + rocket * 17) / 51);
+                    const x = 7 + Math.floor(scatter(round * 3 + rocket) * 18);
+                    const y = upper.top + 10 + Math.floor(scatter(round * 5 + rocket) * Math.max(4, upper.height - 26));
+                    const ink = tricolour[(round + rocket) % 3];
+                    if (age < 14) {
+                        paintBlock(context, x, upper.bottom - Math.round((upper.bottom - y) * age / 14), 1, 3, "#ffe9ae");
+                        continue;
+                    }
+                    const bloom = Math.min(11, (age - 14) * 0.9);
+                    if (age > 40)
+                        continue;
+                    for (let spark = 0; spark < 16; spark++) {
+                        const angle = spark * Math.PI / 8;
+                        for (const part of [1, 0.62])
+                            paintPixels(context, Math.round(x + Math.cos(angle) * bloom * part), Math.round(y + Math.sin(angle) * bloom * part + (age - 14) * 0.12), 1, Qt.alpha(part === 1 ? ink : "#ffffff", age > 32 ? 0.4 : 1));
+                    }
+                }
+            }
+        }
+    }
+
     scene: PixelScene {
         readonly property int ground: rows - 2
         readonly property int towerHeight: 23

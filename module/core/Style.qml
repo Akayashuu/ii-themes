@@ -23,6 +23,12 @@ Singleton {
     readonly property bool panoramic: theme.panoramic
     readonly property Skin skin: theme.skin
     readonly property bool vertical: Config.options.bar.vertical
+    readonly property bool dressed: vertical && Settings.values.barLook !== "ii"
+    readonly property color barGround: Qt.tint(card, skin.plate)
+    readonly property color barInk: dressed ? skin.ink : Appearance.colors.colOnLayer1
+    readonly property color barGlow: dressed ? skin.glow : Appearance.m3colors.m3primary
+    readonly property color barDim: dressed ? skin.dim : Appearance.colors.colOnSurfaceVariant
+    readonly property color barSoft: dressed ? Qt.tint(barGround, Qt.alpha(skin.ink, 0.74)) : Appearance.colors.colOnSurfaceVariant
     readonly property bool animated: Settings.values.animations !== false
     readonly property real radius: pixelated ? 0 : Appearance.rounding.small
     readonly property color card: theme.card
@@ -124,6 +130,13 @@ Singleton {
         openPopups--;
         if (random && openPopups === 0)
             nextSurprise.restart();
+    }
+
+    Binding {
+        when: root.dressed
+        target: Appearance.sizes
+        property: "baseVerticalBarWidth"
+        value: Math.max(56, Math.min(96, Settings.values.barWidth))
     }
 
     Theme {

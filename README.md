@@ -31,6 +31,9 @@ Un kit de modules et de thèmes pour illogical-impulse (Quickshell) : machines (
 | `animations` | `false` fige le pixel art |
 | `accent` | couleur principale, vide pour celle du thème |
 | `bar` | modules affichés dans la barre, dans l'ordre : `promethee`, `crypto` |
+| `barLook` | barre verticale : `theme` (barre du kit, aux couleurs du thème) ou `ii` (barre d'origine) |
+| `barWidth` | largeur de la barre du kit, de 56 à 96 pixels, 64 par défaut |
+| `launcher` | `true` remet le bouton du panneau de gauche d'ii (IA), masqué par défaut |
 | `modules` | options par module, lues au démarrage du shell : `promethee.socket`, `promethee.binary`, `crypto.binary`, vides par défaut |
 | `layout` | `columns` (machines côte à côte) ou `rows` (empilées) |
 | `refreshSeconds` | intervalle de rafraîchissement |
@@ -94,6 +97,25 @@ Une machine hors ligne s'endort sous un voile, les autres restent éveillées. Q
 Promethee et crypto ont leur version de chaque thème, et le cours des dernières 24 h devient le relief : vagues, toits, montagnes, serpent ou pile de tetris.
 
 ![Promethee et crypto dans six thèmes](docs/modules.webp)
+
+### Barre verticale
+
+![La barre verticale dans les thèmes animés](docs/bars.webp)
+
+Toute la barre est un décor en pixel art animé, propre à chaque thème : la mer et son orque, le phare, le feu de camp, la ville néon. Le décor est net dans les deux espaces libres et voilé derrière les informations, qui restent lisibles. Il réagit à la machine : sa vitesse suit le processeur, et certains thèmes montrent la mémoire (le niveau de la mer, la longueur du serpent). `"animations": false` le fige.
+
+De haut en bas :
+
+| Bloc | Usage |
+|---|---|
+| Bureaux | numéro et application de chaque bureau occupé, clic pour y aller, `+` ouvre le premier libre, clic droit pour la vue d'ensemble |
+| Musique | pochette (clics habituels), pause et titre suivant |
+| Horloge, Promethee, crypto | survol pour le popup |
+| Ressources | RAM, swap et processeur en pourcentage, en rouge au-delà du seuil d'ii |
+| Zone de notification | icônes des applications, la flèche déplie les icônes masquées |
+| État | volume (clic pour couper), micro (clic pour couper), réseau, Bluetooth et notifications (clic pour le panneau de droite) |
+
+La molette règle la luminosité dans l'espace libre du haut et le volume dans celui du bas. La barre horizontale garde le rendu d'ii.
 
 ### Date et musique
 
@@ -175,7 +197,7 @@ Theme {
 | `PixelScene.still`, `PixelScene.cue` | décor fixe, redessiné seulement quand `cue` change : à utiliser pour tout ce qui ne bouge pas |
 | `PixelSprite`, `PixelText` | personnage animé, texte en pixels |
 
-`skin: Skin { ... }` règle les panneaux posés sur le paysage : `plate`, `edge`, `ink`, `dim`, `glow`, `sky`, `skyDim`, `skyShade`, `dusk` (voile d'une machine hors ligne), `border`, `radius`, `gap`, `padding`, `clearing` (hauteur de ciel libre) et `words`, qui renomme les titres `promethee`, `level`, `apps`, `crypto`, `coins`, `portfolio`, `clock`, `day`, `calendar`, `tasks` et `music`.
+`skin: Skin { ... }` règle les panneaux posés sur le paysage : `plate`, `edge`, `ink`, `dim`, `glow`, `alarm` et `rise` (rouge et vert de la barre), `sky`, `skyDim`, `skyShade`, `dusk` (voile d'une machine hors ligne), `border`, `radius`, `gap`, `padding`, `clearing` (hauteur de ciel libre) et `words`, qui renomme les titres `promethee`, `level`, `apps`, `crypto`, `coins`, `portfolio`, `clock`, `day`, `calendar`, `tasks` et `music`.
 
 ### Redessiner un module
 
@@ -216,8 +238,13 @@ Theme {
 | `music.scene` | animation du popup de la musique, rendu standard | `vitals` |
 | `bar.music` | musique dans la barre, clics déjà gérés | aucune |
 | `bar.clock` | horloge de la barre, horizontale ou verticale | aucune |
+| `bar.world` | décor de la barre verticale, braises par défaut | `vitals`, `windows` |
 
-`vitals` contient `awake`, `asleep`, `level`, `agitation` et `stormy`. `Style.vertical` indique le sens de la barre. Les données viennent des singletons `Promethee`, `Crypto`, `Clock` et `Music`, et des services d'ii.
+`vitals` contient `awake`, `asleep`, `level`, `agitation` et `stormy`. `Style.vertical` indique le sens de la barre et `Style.dressed` si c'est celle du kit. `windows` donne la position et la hauteur des deux espaces libres de la barre.
+
+`BarWorld` est la base d'un `bar.world` : `onSettled` peint le décor fixe une seule fois, `onDrawn` peint ce qui bouge, `upper` et `lower` sont les deux espaces libres en cases, et `patrol`, `drop`, `stamp` et `sprinkle` font traverser, tomber, dessiner et scintiller. Pour un mouvement continu, utilise `drift` : il avance plus vite quand le processeur travaille.
+
+Les données viennent des singletons `Promethee`, `Crypto`, `Clock` et `Music`, et des services d'ii.
 
 Exemples : `Matrix.qml` remplace l'horloge, `Claude.qml` remplace le badge Promethee, `Ascii.qml` montre un panorama complet, `Gpt.qml` des popups entièrement redessinés.
 

@@ -373,6 +373,48 @@ Theme {
         }
     }
 
+    Override {
+        slot: "bar.world"
+
+        BarWorld {
+            readonly property int meadow: lower.bottom - 6
+
+            function ridgeAt(x, seed, peak) {
+                const slope = Math.abs(x - seed);
+                return peak + Math.round(slope * 1.9 + 2 * Math.sin(x * 0.9 + seed));
+            }
+
+            onSettled: context => {
+                sprinkle(context, 50, 5, over(Style.text, 0.45), Style.text);
+                paintDisc(context, 9, upper.top + 13, 6, "#fdeec2");
+                const peaks = [[25, lower.top + 6, "#33415f", "#c8d5ee"], [10, lower.top + Math.round(lower.height * 0.3), "#46587f", "#ffffff"]];
+                for (const [seed, peak, rock, snow] of peaks) {
+                    for (let x = 0; x < columns; x++) {
+                        const top = ridgeAt(x, seed, peak);
+                        paintBlock(context, x, top, 1, Math.max(0, meadow + 8 - top), x > seed ? blend(rock, "#000000", 0.25) : rock);
+                        const cap = Math.max(0, 14 - Math.abs(x - seed)) + (x % 3);
+                        if (Math.abs(x - seed) < 9)
+                            paintBlock(context, x, top, 1, cap, x > seed ? blend(snow, "#46587f", 0.35) : snow);
+                    }
+                }
+                paintBlock(context, 0, meadow, columns, 10, "#3f7a4a");
+                paintPixels(context, 0, meadow, columns, "#6fbf6a");
+            }
+            onDrawn: context => {
+                const flight = patrol(11, 0.3);
+                const condor = condorFrames[Math.floor(time / 6) % condorFrames.length];
+                paintSprite(context, flight.back ? mirrored(condor) : condor, flight.x, upper.middle + Math.round(6 * Math.sin(time * 0.05)), { "#": "#d9deea", "w": "#ffffff" }, "#ffffff");
+                for (const [index, blanket] of ["#e2476f", "#3fa9c9"].entries()) {
+                    const stroll = patrol(13, 0.17 + index * 0.07, index * 60);
+                    const llama = llamaFrames[Math.floor(time / 4 + index) % llamaFrames.length];
+                    paintSprite(context, stroll.back ? mirrored(llama) : llama, stroll.x, meadow + 1 + index * 2 - llama.length, { "#": index ? "#c99a6b" : "#f1e4cf", "e": "#1b1410", "b": blanket, "o": "#ffd75e" }, index ? "#e0b688" : "#fff8ec");
+                }
+                for (let x = 1; x < columns; x += 4)
+                    paintBlock(context, x + Math.round(0.6 * Math.sin(time * 0.1 + x)), meadow - 1, 1, 2, "#6fbf6a");
+            }
+        }
+    }
+
     scene: PixelScene {
         property real walked: 0
 

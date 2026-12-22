@@ -6,6 +6,8 @@ QtObject {
     property color ink: Style.text
     property color dim: Style.neutral
     property color glow: Style.accent
+    property color alarm: Style.alert
+    property color rise: Style.positive
     property color sky: Style.text
     property color skyDim: Style.neutral
     property color skyShade: Qt.alpha("#000000", 0.5)

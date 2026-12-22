@@ -298,6 +298,46 @@ Theme {
         }
     }
 
+    Override {
+        slot: "bar.world"
+
+        BarWorld {
+            readonly property int hole: Math.min(9, Math.floor(lower.height / 5))
+
+            onSettled: context => sprinkle(context, 90, 11, over("#ffffff", 0.45), "#ffffff")
+            onDrawn: context => {
+                for (let index = 0; index < 10; index++) {
+                    const star = Math.floor(scatter(index + 31) * columns);
+                    if (scatter(index + Math.floor(time / 7)) > 0.6)
+                        paintPixels(context, star, Math.floor(scatter(index + 91) * rows), 1, "#ffffff");
+                }
+                const middle = lower.middle;
+                for (let y = -hole * 2 - 4; y <= hole * 2 + 4; y++) {
+                    for (let x = -centre; x < centre; x++) {
+                        const distance = Math.sqrt(x * x + y * y);
+                        const halo = distance > hole && distance < hole + 7 ? 1 - (distance - hole) / 7 : 0;
+                        const tilt = y - x * 0.18;
+                        const radius = Math.sqrt(x * x + tilt * tilt * 14);
+                        const front = tilt >= 0 || distance > hole;
+                        const swirl = 0.62 + 0.38 * Math.sin(Math.atan2(tilt * 3.7, x) * 3 - drift * 0.16 + radius * 0.5);
+                        const disk = front && radius > hole + 1 && radius < 18 ? (1 - Math.abs(radius - hole - 4) / 12) * swirl : 0;
+                        const light = Math.max(halo * 0.8, disk);
+                        if (light > dither(x + 64, y + 64) * 0.9 + 0.08)
+                            paintPixels(context, centre + x, middle + y, 1, light > 0.72 ? "#ffffff" : light > 0.4 ? "#c8c8c8" : "#7d7d7d");
+                    }
+                }
+                const astronaut = astronautFrames[Math.floor(time / 9) % astronautFrames.length];
+                const x = Math.round(centre - 5 + 8 * Math.sin(time * 0.03));
+                const y = Math.round(upper.middle - 5 + Math.min(16, upper.height / 4) * Math.sin(time * 0.021));
+                for (let step = 0; step <= 20; step++) {
+                    const share = step / 20;
+                    paintPixels(context, Math.round(centre + (x + 5 - centre) * share + 4 * Math.sin(share * 6 + time * 0.05) * (1 - share)), Math.round(upper.top + (y + 4 - upper.top) * share), 1, "#6f6f6f");
+                }
+                paintSprite(context, astronaut, x, y, { "#": "#8a8a8a", "w": "#f5f5f5", "k": "#1c1c1c", "g": "#ffffff" });
+            }
+        }
+    }
+
     scene: PixelScene {
         property real turned: 0
         readonly property int horizon: 7

@@ -794,6 +794,43 @@ Theme {
         }
     }
 
+    Override {
+        slot: "bar.world"
+
+        BarWorld {
+            antialiasing: true
+            smooth: true
+
+            function pill(context, x, y, breadth, height, radius) {
+                context.beginPath();
+                context.roundedRect(x, y, breadth, height, radius, radius);
+                context.fill();
+            }
+
+            onDrawn: context => {
+                const travelled = drift * 0.7;
+                const gap = 46;
+                const count = Math.ceil(height / gap) + 1;
+                for (let slot = 0; slot < count; slot++) {
+                    const place = slot * gap - travelled % gap;
+                    const message = slot + Math.floor(travelled / gap);
+                    const asked = message % 2 === 0;
+                    const breadth = 26 + scatter(message) * 16;
+                    const lines = scatter(message + 9) > 0.5 ? 3 : 2;
+                    const x = asked ? 60 - breadth : 4;
+                    context.fillStyle = asked ? "#3d3d3d" : Qt.alpha("#19c37d", 0.9);
+                    pill(context, x, place, breadth, 8 + lines * 7, 7);
+                    context.fillStyle = asked ? "#a8a8a8" : "#eafff5";
+                    for (let line = 0; line < lines; line++) {
+                        const written = asked ? 1 : Math.max(0, Math.min(1, (height - place) / 260 * lines - line));
+                        if (written > 0)
+                            pill(context, x + 6, place + 6 + line * 7, (breadth - 12) * (line === lines - 1 ? 0.6 : 1) * written, 3, 1.5);
+                    }
+                }
+            }
+        }
+    }
+
     scene: PixelScene {
         property real typed: 60
         property real turned: 0

@@ -258,6 +258,61 @@ Theme {
         }
     }
 
+    Override {
+        slot: "bar.world"
+
+        BarWorld {
+            readonly property int shore: upper.top + Math.round(upper.height * (0.62 - level * 0.4))
+            readonly property var hull: ({ "#": "#1b2430", "w": "#f4f8fb", "s": "#6b7b8d" })
+
+            function swellAt(x) {
+                return Math.round(shore + (0.8 + agitation * 2) * (Math.sin(x * 0.2 + time * 0.16) + 0.5 * Math.sin(x * 0.45 - time * 0.23)));
+            }
+
+            onSettled: context => {
+                sprinkle(context, 40, 3, over(Style.text, 0.4), Style.text);
+                const shades = [0.62, 0.5, 0.4, 0.31, 0.23, 0.16].map(strength => over(tint, strength));
+                for (let y = shore; y < rows; y++) {
+                    const depth = (y - shore) / (rows - shore) * shades.length;
+                    for (let x = 0; x < columns; x++)
+                        paintPixels(context, x, y, 1, shades[Math.max(0, Math.min(shades.length - 1, Math.floor(depth - 0.5 + dither(x, y))))]);
+                }
+                for (let x = 0; x < columns; x++) {
+                    const dune = 4 + Math.round(2 * Math.sin(x * 0.2));
+                    paintBlock(context, x, lower.bottom - dune, 1, dune, over("#d9b77a", 0.55));
+                    paintPixels(context, x, lower.bottom - dune, 1, over("#d9b77a", 0.85));
+                }
+            }
+            onDrawn: context => {
+                for (let x = 0; x < columns; x++) {
+                    const crest = swellAt(x);
+                    paintBlock(context, x, crest - 1, 1, 1, "#bfeaff");
+                    paintBlock(context, x, crest, 1, shore + 5 - crest, over(tint, 0.85));
+                }
+                const visit = patrol(26, 0.34);
+                const above = visit.lap % 2 === 0;
+                const arc = Math.sin(Math.max(0, Math.min(1, (visit.x + 20) / 40)) * Math.PI);
+                const y = above ? shore + 6 - Math.round(arc * 15) : lower.middle - 8 + Math.round(3 * Math.sin(time * 0.1));
+                const frame = orcaFrames[Math.floor(time / 3) % 2];
+                stamp(context, visit.back ? mirrored(frame) : frame, visit.x, y, hull);
+                for (let index = 0; index < 16; index++) {
+                    const bubble = drop(index, 0.7);
+                    const rise = rows - bubble.y;
+                    if (rise > shore + 6)
+                        paintBlock(context, bubble.x + Math.round(Math.sin(time * 0.1 + index)), rise, bubble.grain > 0.7 ? 2 : 1, bubble.grain > 0.7 ? 2 : 1, over("#d8f3ff", 0.7));
+                }
+                for (const [root, tall] of [[3, 24], [7, 15], [27, 20]]) {
+                    for (let step = 0; step < tall; step++)
+                        paintBlock(context, root + Math.round(1.4 * Math.sin(step * 0.35 + time * 0.07 + root)), lower.bottom - 4 - step, 2, 1, over("#4fc48a", step % 4 ? 0.7 : 1));
+                }
+                for (let index = 0; index < 5; index++) {
+                    const fish = Math.floor(wrap(time * (0.2 + index * 0.05) + index * 13, columns + 10)) - 5;
+                    paintSprite(context, ["#..##.", "######", "#..##."], fish, lower.top + 8 + index * 5, { "#": index % 2 ? "#ffb347" : "#ff7a66" }, "#ffd98a");
+                }
+            }
+        }
+    }
+
     scene: PixelScene {
         property real swum: 6
         readonly property int leapEvery: 3

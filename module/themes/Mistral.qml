@@ -358,6 +358,46 @@ Theme {
         }
     }
 
+    Override {
+        slot: "bar.world"
+
+        BarWorld {
+            onSettled: context => {
+                const inks = ["#ffd800", "#ffaf00", "#ff8205", "#fa500f", "#e10500"];
+                for (let y = lower.top - 4; y < lower.bottom + 4; y++) {
+                    const share = (y - lower.top) / lower.height * 5;
+                    for (let x = 0; x < columns; x++)
+                        paintPixels(context, x, y, 1, inks[Math.max(0, Math.min(4, Math.floor(share - 0.5 + dither(x, y))))]);
+                }
+                paintDisc(context, 9, lower.top + Math.round(lower.height * 0.35), 5, "#fff6c8");
+                for (let x = 0; x < columns; x++) {
+                    const hill = 7 + Math.round(3 * Math.sin(x * 0.17 + 1));
+                    paintBlock(context, x, lower.bottom - hill, 1, hill + 4, "#33170b");
+                }
+            }
+            onDrawn: context => {
+                const size = 4;
+                const left = centre - 10;
+                const top = upper.middle - 10;
+                monogram.forEach((row, line) => {
+                    for (let column = 0; column < 5; column++) {
+                        if (row[column] === ".")
+                            continue;
+                        const wave = Math.round(1.6 * Math.sin(column * 0.9 - time * 0.14));
+                        paintBlock(context, left + column * size, top + line * size + wave, size, size, dyes[row[column]]);
+                    }
+                });
+                const mill = millFrames[Math.floor(time / (stormy ? 1 : 3)) % millFrames.length];
+                paintSprite(context, mill, 15, lower.bottom - 24, { "d": "#33170b", "w": "#ffd800" });
+                for (let index = 0; index < 14; index++) {
+                    const gust = drop(index, 0);
+                    const x = Math.floor(wrap(gust.x + drift * (0.5 + gust.grain), columns + 12)) - 12;
+                    paintPixels(context, x, gust.y + Math.round(Math.sin(x * 0.3)), 4 + Math.floor(gust.grain * 7), over("#ffd800", 0.5));
+                }
+            }
+        }
+    }
+
     scene: PixelScene {
         property real blown: 0
         readonly property var stripes: ["#ffd800", "#ffaf00", "#ff8205", "#fa500f", "#e10500"]

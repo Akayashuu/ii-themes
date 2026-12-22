@@ -20,6 +20,8 @@ Theme {
         ink: theme.pen
         dim: theme.pencil
         glow: theme.pen
+        alarm: "#9c1f1a"
+        rise: "#1f6b2e"
         sky: theme.pen
         skyDim: theme.pencil
         skyShade: "transparent"
@@ -568,6 +570,63 @@ Theme {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    Override {
+        slot: "bar.world"
+
+        BarWorld {
+            readonly property int cell: 3
+            readonly property var trail: {
+                const spots = [];
+                const across = Math.floor(columns / cell);
+                let left = true;
+                for (let line = 1; line < Math.floor(rows / cell); line++) {
+                    const y = line * cell;
+                    const open = views.some(view => y > view.top + 1 && y < view.bottom - cell - 1);
+                    const near = views.some(view => y > view.top - 12 && y < view.bottom + 8);
+                    if (!near)
+                        continue;
+                    const edge = left ? 0 : across - 1;
+                    spots.push([edge, line]);
+                    if (open && line % 3 === 0) {
+                        for (let step = 1; step < across; step++)
+                            spots.push([left ? step : across - 1 - step, line]);
+                        left = !left;
+                    }
+                }
+                return spots;
+            }
+
+            onSettled: context => {
+                for (const view of views) {
+                    for (let y = view.top; y < view.bottom; y += cell) {
+                        for (let x = 0; x < columns; x += cell)
+                            paintBlock(context, x + 1, y + 1, 1, 1, over(pen, 0.14));
+                    }
+                }
+            }
+            onDrawn: context => {
+                const length = 26 + Math.round(level * 34);
+                const head = 70 + Math.floor(drift * 0.6);
+                const ink = stormy ? "#7d1712" : pen;
+                const meal = (Math.floor(head / 60) * 60 + 59) % trail.length;
+                const [appleX, appleY] = trail[meal];
+                if (time % 8 < 6) {
+                    paintSprite(context, [".#.", "###", ".#."], appleX * cell, appleY * cell, { "#": "#9c1f1a" }, "#9c1f1a");
+                }
+                for (let step = 0; step < length; step++) {
+                    const [x, y] = trail[wrap(head - step, trail.length)];
+                    const [nextX, nextY] = trail[wrap(head - step - 1, trail.length)];
+                    paintBlock(context, x * cell, y * cell, 2, 2, ink);
+                    if (step < length - 1 && Math.abs(nextX - x) + Math.abs(nextY - y) === 1)
+                        paintBlock(context, Math.min(x, nextX) * cell + (nextX === x ? 0 : 2), Math.min(y, nextY) * cell + (nextY === y ? 0 : 2), nextX === x ? 2 : 1, nextY === y ? 2 : 1, ink);
+                }
+                const [x, y] = trail[wrap(head, trail.length)];
+                paintBlock(context, x * cell - 1, y * cell - 1, 4, 4, ink);
+                paintBlock(context, x * cell + 1, y * cell, 1, 1, ground);
             }
         }
     }

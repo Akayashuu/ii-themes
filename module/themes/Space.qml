@@ -618,6 +618,43 @@ Theme {
         }
     }
 
+    Override {
+        slot: "bar.world"
+
+        BarWorld {
+            onSettled: context => {
+                const planet = lower.middle;
+                const radius = Math.min(10, Math.floor(lower.height / 5));
+                for (let y = -radius; y <= radius; y++) {
+                    const half = Math.floor(Math.sqrt(radius * radius + radius * 0.6 - y * y));
+                    paintPixels(context, centre - half, planet + y, half * 2 + 1, ["#e8a15a", "#f5c77e", "#d98a4e", "#f0b46a"][Math.floor((y + radius) / 3) % 4]);
+                    paintPixels(context, centre + Math.floor(half * 0.4), planet + y, Math.ceil(half * 0.6) + 1, Qt.alpha("#3a1f4a", 0.4));
+                }
+                for (let x = -15; x <= 15; x++) {
+                    const tilt = Math.round(x * -0.25);
+                    if (Math.abs(x) > radius - 1 || tilt)
+                        paintBlock(context, centre + x, planet + tilt + (Math.abs(x) < 10 ? 2 : Math.abs(x) < 14 ? 1 : 0), 1, 2, x % 5 ? "#d9ccff" : "#9b8cff");
+                }
+            }
+            onDrawn: context => {
+                for (let index = 0; index < 46; index++) {
+                    const star = drop(index, 0.6 + (index % 3) * 0.7);
+                    paintBlock(context, star.x, star.y, 1, index % 3 === 2 ? 3 : 1, index % 3 ? "#ffffff" : "#9b8cff");
+                }
+                const rocket = upright(rocketFrames[Math.floor(time / 2) % rocketFrames.length]);
+                const x = centre - 4 + Math.round(5 * Math.sin(time * 0.04));
+                const y = upper.middle - 10 + Math.round(4 * Math.sin(time * 0.07));
+                paintSprite(context, rocket, x, y, { "#": "#d5dcea", "e": "#49c6ff", "r": "#ff5d6c" }, "#ffffff");
+                for (let step = 0; step < 12; step++) {
+                    const half = Math.max(0, Math.round(2.4 - step * 0.22 + Math.sin(time * 0.9 + step)));
+                    paintPixels(context, x + 4 - half, y + rocket.length + step, half * 2, step < 3 ? "#fff1b8" : step < 7 ? "#ffb347" : "#ff5d6c");
+                }
+                const floating = astronautFrames[0];
+                paintSprite(context, floating, Math.round(4 + 3 * Math.sin(time * 0.03)), lower.top + 5 + Math.round(3 * Math.sin(time * 0.045)), { "w": "#ffffff", "s": "#b8b2dc", "v": "#ffb347", "c": "#fff1b8", "a": "#857eae", "t": "#6b62a0", "o": "#ff5d6c", "g": "#4a4670" });
+            }
+        }
+    }
+
     scene: PixelScene {
         property real travelled: 0
         readonly property int starCount: 34

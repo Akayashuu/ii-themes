@@ -89,6 +89,7 @@ restore_upstream() {
         mkdir -p "$upstream_dir/modules/ii/bar"
         mv -n "$former_popup" "$upstream_dir/modules/ii/bar/ResourcesPopup.qml"
     fi
+    python3 "$source_dir/tools/wire.py" remove "$target" || return 1
     while IFS= read -r file; do
         if is_ours "$target/$file"; then
             cp "$upstream_dir/$file" "$target/$file"
@@ -98,7 +99,6 @@ restore_upstream() {
         fi
         rm -f "$target/$(dirname "$file")/Upstream$(basename "$file")"
     done < <(overlays)
-    python3 "$source_dir/tools/wire.py" remove "$target" || return 1
     for file in "$module" "${former_files[@]}"; do
         rm -rf "${target:?}/$file"
     done
@@ -120,11 +120,11 @@ install_kit() {
     restore_upstream "$target" || return 1
     cp -r "$source_dir/module" "$target/$module" || return 1
     find "$user_themes" -maxdepth 1 -name '[A-Z]*.qml' -exec cp {} "$target/$module/themes/" \; 2>/dev/null || true
+    python3 "$source_dir/tools/wire.py" add "$target" || return 1
     while IFS= read -r file; do
         cp "$target/$file" "$target/$(dirname "$file")/Upstream$(basename "$file")" || return 1
         cp "$source_dir/overlay/$file" "$target/$file" || return 1
     done < <(overlays)
-    python3 "$source_dir/tools/wire.py" add "$target" || return 1
     install_assets "$target"
 }
 

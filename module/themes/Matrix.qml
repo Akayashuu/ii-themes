@@ -152,7 +152,7 @@ Theme {
                     delegate: PixelSprite {
                         required property string modelData
                         required property int index
-                        pixelSize: 3
+                        pixelSize: Style.dressed ? 5 : 3
                         frames: [PixelArt.compose(modelData.padStart(2, "0"))]
                         color: index === 0 ? Style.accent : Style.text
                     }
@@ -593,6 +593,42 @@ Theme {
                     label: "Molette : suivante"
                     value: "Clic droit : graphique →"
                     ink: Style.accent
+                }
+            }
+        }
+    }
+
+    Override {
+        slot: "bar.world"
+
+        BarWorld {
+            readonly property var alphabet: [["###", "..#", ".#."], ["#.#", ".##", "#.."], ["###", "#.#", "..#"], [".#.", "###", ".#."], ["##.", ".#.", "###"], ["#..", "##.", "#.#"], ["###", ".#.", "#.#"]]
+
+            onDrawn: context => {
+                const lines = Math.ceil(rows / 4);
+                for (let lane = 0; lane < 8; lane++) {
+                    for (let stream = 0; stream < 2; stream++) {
+                        const tail = 10 + Math.floor(scatter(lane + stream * 40) * 14);
+                        const head = Math.floor(wrap(drift * (0.25 + scatter(lane + stream * 9 + 3) * 0.5) + scatter(lane * 7 + stream * 31) * lines, lines + tail));
+                        for (let step = 0; step < tail; step++) {
+                            const line = head - step;
+                            if (line < 0 || line >= lines)
+                                continue;
+                            const glyph = alphabet[Math.floor(scatter(lane * 17 + line * 3 + (step < 3 ? time : Math.floor(time / 23 + line))) * alphabet.length)];
+                            const ink = step === 0 ? "#eafff0" : over(stormy && lane % 3 === 0 ? Style.alert : "#3ddc6a", 1 - step / tail * 0.9);
+                            glyph.forEach((row, y) => {
+                                for (let x = 0; x < 3; x++) {
+                                    if (row[x] === "#")
+                                        paintPixels(context, lane * 4 + x, line * 4 + y, 1, ink);
+                                }
+                            });
+                        }
+                    }
+                }
+                const visit = patrol(14, 0.55, 20);
+                if (visit.lap % 3 === 0) {
+                    const rabbit = rabbitFrames[Math.floor(time / 3) % rabbitFrames.length];
+                    paintSprite(context, visit.back ? mirrored(rabbit) : rabbit, visit.x, lower.bottom - 10 - Math.round(5 * Math.abs(Math.sin(time * 0.25))), { "#": "#ffffff", "e": Style.card }, "#ffffff");
                 }
             }
         }
