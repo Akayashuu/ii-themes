@@ -23,7 +23,8 @@ Affiche la RAM, le swap, le disque et le CPU de plusieurs machines dans le popup
 
 | Clé | Valeurs |
 |---|---|
-| `theme` | `promethee` (carte sombre, DM Sans) ou `shell` (couleurs et police d'ii) |
+| `theme` | `promethee` (carte sombre, DM Sans), `ascii` (terminal et pixel art animé) ou `shell` (couleurs et police d'ii) |
+| `animations` | `false` fige le pixel art du thème `ascii` |
 | `accent` | couleur de la barre principale, vide pour celle du thème |
 | `layout` | `columns` (machines côte à côte) ou `rows` (empilées) |
 | `refreshSeconds` | intervalle de rafraîchissement |
@@ -33,6 +34,12 @@ Affiche la RAM, le swap, le disque et le CPU de plusieurs machines dans le popup
 | `machines` | `name`, `icon`, `host` (alias SSH, absent pour la machine locale), `disks` (`"auto"` ou liste de points de montage), `battery` |
 
 `metrics` et `fields` peuvent aussi être définis par machine.
+
+### Thème `ascii`
+
+![Thème ascii](docs/ascii.gif)
+
+La mer représente la machine : son niveau suit la RAM, la houle et la vitesse de l'orque suivent le CPU. Elle devient rouge au seuil d'alerte de la RAM, et l'orque dort quand la machine est hors ligne.
 
 ## Extensions
 

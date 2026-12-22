@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.modules.common.widgets
 
 ColumnLayout {
     id: root
@@ -12,11 +11,10 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 7
 
-        MaterialSymbol {
+        MachineIcon {
             iconSize: 14
-            fill: 1
             color: root.reading.warning ? MachineSettings.alert : MachineSettings.muted
-            text: root.reading.warning ? "warning" : root.reading.icon
+            name: root.reading.warning ? "warning" : root.reading.icon
         }
         MachineLabel {
             Layout.fillWidth: true

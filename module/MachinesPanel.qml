@@ -11,7 +11,7 @@ Rectangle {
 
     implicitWidth: content.implicitWidth + gutter * 2
     implicitHeight: content.implicitHeight + gutter * 2
-    radius: Appearance.rounding.small
+    radius: MachineSettings.ascii ? 0 : Appearance.rounding.small
     color: MachineSettings.card
     border.width: 1
     border.color: MachineSettings.line

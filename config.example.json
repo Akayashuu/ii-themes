@@ -1,6 +1,7 @@
 {
   "theme": "promethee",
   "accent": "#df633a",
+  "animations": true,
   "layout": "columns",
   "refreshSeconds": 3,
   "metrics": ["ram", "swap", "cpu", "disk"],

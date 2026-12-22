@@ -9,7 +9,16 @@ ColumnLayout {
     RowLayout {
         spacing: 6
 
+        PixelSprite {
+            visible: MachineSettings.ascii
+            Layout.topMargin: 2
+            Layout.bottomMargin: 5
+            pixelSize: 5
+            frames: [PixelArt.compose(root.reading.headline.value)]
+            color: root.reading.warning ? MachineSettings.alert : MachineSettings.text
+        }
         MachineLabel {
+            visible: !MachineSettings.ascii
             font.pixelSize: 38
             font.weight: Font.DemiBold
             font.letterSpacing: -0.8
@@ -17,7 +26,7 @@ ColumnLayout {
         }
         MachineLabel {
             Layout.alignment: Qt.AlignBottom
-            Layout.bottomMargin: 7
+            Layout.bottomMargin: MachineSettings.ascii ? 1 : 7
             font.pixelSize: 16
             font.weight: Font.Medium
             color: MachineSettings.muted

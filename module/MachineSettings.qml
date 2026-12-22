@@ -13,6 +13,7 @@ Singleton {
     readonly property var defaults: ({
         theme: "promethee",
         accent: "",
+        animations: true,
         layout: "columns",
         refreshSeconds: 3,
         metrics: ["ram", "swap", "cpu", "disk"],
@@ -21,17 +22,61 @@ Singleton {
         machines: [{ name: "Local", icon: "desktop_windows" }]
     })
 
-    readonly property bool followsShell: values.theme === "shell"
-    readonly property color card: followsShell ? Appearance.m3colors.m3surfaceContainer : "#262626"
-    readonly property color inset: followsShell ? Appearance.m3colors.m3surfaceContainerHighest : "#303030"
-    readonly property color track: followsShell ? Appearance.colors.colOutlineVariant : "#3d3d3d"
-    readonly property color line: followsShell ? Appearance.colors.colOutlineVariant : Qt.rgba(1, 1, 1, 0.07)
-    readonly property color text: followsShell ? Appearance.m3colors.m3onSurface : "#f2f2f2"
-    readonly property color muted: followsShell ? Appearance.m3colors.m3onSurfaceVariant : "#9a9a9a"
-    readonly property color neutral: followsShell ? Appearance.m3colors.m3secondary : "#a8a8a8"
-    readonly property color alert: followsShell ? Appearance.m3colors.m3error : "#ff6470"
-    readonly property color accent: values.accent || (followsShell ? Appearance.m3colors.m3primary : "#df633a")
-    readonly property string family: !followsShell && dmSans.status === FontLoader.Ready ? dmSans.name : Appearance.font.family.main
+    readonly property var palettes: ({
+        promethee: {
+            card: "#262626",
+            inset: "#303030",
+            track: "#3d3d3d",
+            line: Qt.rgba(1, 1, 1, 0.07),
+            text: "#f2f2f2",
+            muted: "#9a9a9a",
+            neutral: "#a8a8a8",
+            alert: "#ff6470",
+            accent: "#df633a"
+        },
+        ascii: {
+            card: "#0a0e14",
+            inset: "#0a0e14",
+            track: "#2c3846",
+            line: "#2c3846",
+            text: "#dbe5ef",
+            muted: "#8494a6",
+            neutral: "#9fb3c8",
+            alert: "#ff6470",
+            accent: "#55c2f0"
+        },
+        shell: {
+            card: Appearance.m3colors.m3surfaceContainer,
+            inset: Appearance.m3colors.m3surfaceContainerHighest,
+            track: Appearance.colors.colOutlineVariant,
+            line: Appearance.colors.colOutlineVariant,
+            text: Appearance.m3colors.m3onSurface,
+            muted: Appearance.m3colors.m3onSurfaceVariant,
+            neutral: Appearance.m3colors.m3secondary,
+            alert: Appearance.m3colors.m3error,
+            accent: Appearance.m3colors.m3primary
+        }
+    })
+
+    readonly property var palette: palettes[values.theme] ?? palettes.promethee
+    readonly property bool ascii: values.theme === "ascii"
+    readonly property bool animated: values.animations !== false
+    readonly property color card: palette.card
+    readonly property color inset: palette.inset
+    readonly property color track: palette.track
+    readonly property color line: palette.line
+    readonly property color text: palette.text
+    readonly property color muted: palette.muted
+    readonly property color neutral: palette.neutral
+    readonly property color alert: palette.alert
+    readonly property color accent: values.accent || palette.accent
+    readonly property string family: {
+        if (ascii)
+            return Appearance.font.family.monospace;
+        if (values.theme === "shell" || dmSans.status !== FontLoader.Ready)
+            return Appearance.font.family.main;
+        return dmSans.name;
+    }
 
     function parse(text) {
         try {

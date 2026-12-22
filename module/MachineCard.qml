@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.modules.common.widgets
 
 ColumnLayout {
     id: root
@@ -91,7 +90,9 @@ ColumnLayout {
         Rectangle {
             implicitWidth: identity.implicitWidth + 20
             implicitHeight: identity.implicitHeight + 10
-            radius: height / 2
+            radius: MachineSettings.ascii ? 0 : height / 2
+            border.width: MachineSettings.ascii ? 1 : 0
+            border.color: MachineSettings.line
             color: MachineSettings.inset
 
             RowLayout {
@@ -99,11 +100,10 @@ ColumnLayout {
                 anchors.centerIn: parent
                 spacing: 7
 
-                MaterialSymbol {
+                MachineIcon {
                     iconSize: 15
-                    fill: 1
                     color: machineMonitor.online ? MachineSettings.accent : MachineSettings.muted
-                    text: root.machine.icon ?? "dns"
+                    name: root.machine.icon ?? "dns"
                 }
                 MachineLabel {
                     font.weight: Font.Medium
@@ -115,12 +115,11 @@ ColumnLayout {
         Item {
             Layout.fillWidth: true
         }
-        MaterialSymbol {
+        MachineIcon {
             visible: root.batteryVisible || machineMonitor.unreachable
             iconSize: 15
-            fill: 1
             color: MachineSettings.muted
-            text: machineMonitor.unreachable ? "cloud_off" : machineMonitor.battery?.charging ? "battery_charging_full" : "battery_full"
+            name: machineMonitor.unreachable ? "cloud_off" : machineMonitor.battery?.charging ? "battery_charging_full" : "battery_full"
         }
         MachineLabel {
             visible: text !== ""
@@ -133,6 +132,20 @@ ColumnLayout {
                     return "Connexion…";
                 return root.batteryVisible ? `${machineMonitor.battery.percentage} %` : "";
             }
+        }
+    }
+
+    Loader {
+        active: MachineSettings.ascii
+        visible: active
+        Layout.fillWidth: true
+        Layout.preferredHeight: 78
+        sourceComponent: SeaScene {
+            awake: machineMonitor.online
+            asleep: machineMonitor.unreachable
+            level: machineMonitor.ram?.total > 0 ? machineMonitor.ram.used / machineMonitor.ram.total : 0.4
+            agitation: Math.max(0, machineMonitor.cpuUsage)
+            stormy: root.read("ram").warning
         }
     }
 
@@ -155,7 +168,9 @@ ColumnLayout {
         visible: root.metrics.includes("disk") && machineMonitor.mounts.length > 0
         Layout.fillWidth: true
         implicitHeight: disks.implicitHeight + 22
-        radius: 10
+        radius: MachineSettings.ascii ? 0 : 10
+        border.width: MachineSettings.ascii ? 1 : 0
+        border.color: MachineSettings.line
         color: MachineSettings.inset
 
         ColumnLayout {
