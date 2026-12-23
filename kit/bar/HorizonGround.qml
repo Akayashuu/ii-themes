@@ -15,14 +15,16 @@ Item {
         anchors.fill: parent
         fragmentShader: Qt.resolvedUrl("../shaders/melt.frag.qsb")
     }
-    Slot {
+    Loader {
         anchors.fill: parent
-        name: "bar.horizon"
-        given: ({ vitals: Climate.vitals, clusters: root.clusters })
-        fallback: Component {
+        sourceComponent: Style.vertical ? meadow : ribbon
+
+        Component {
+            id: meadow
             BarScenery {
                 id: scenery
                 property var vitals
+                clusters: root.clusters
                 aisle: root.aisle
                 layer.enabled: true
                 layer.effect: ShaderEffect {
@@ -36,6 +38,14 @@ Item {
                     }
                     fragmentShader: Qt.resolvedUrl("../shaders/clearing.frag.qsb")
                 }
+            }
+        }
+        Component {
+            id: ribbon
+            Slot {
+                name: "bar.horizon"
+                given: ({ vitals: Climate.vitals, clusters: root.clusters })
+                fallback: meadow
             }
         }
     }

@@ -18,7 +18,7 @@
       ]
     },
     "bar.horizon": {
-      "purpose": "scenery of the bar melted into the screen, bar.world by default",
+      "purpose": "scenery of the horizontal bar melted into the screen, kit.strand by default",
       "receives": [
         "vitals",
         "clusters"

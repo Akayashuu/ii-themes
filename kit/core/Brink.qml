@@ -13,9 +13,9 @@ ShaderEffect {
     readonly property real grain: 2
     readonly property real heat: vitals.level
     readonly property real middle: (heart.from + heart.to) / 2
-    readonly property real reach: (heart.to - heart.from) / 2 + (Style.vertical ? 32 : 34)
-    readonly property real rise: (Style.vertical ? width : height) - 4
-    readonly property real bend: Style.vertical ? 4.4 : 2.6
+    readonly property real reach: (heart.to - heart.from) / 2 + 40
+    readonly property real rise: height - 4
+    readonly property real bend: 3.4
 
     fragmentShader: Qt.resolvedUrl("../shaders/brink.frag.qsb")
 

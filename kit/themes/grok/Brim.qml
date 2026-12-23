@@ -19,17 +19,13 @@ Item {
 
     PixelSprite {
         id: stray
-        readonly property int length: Style.vertical ? implicitHeight : implicitWidth
-        readonly property int breadth: Style.vertical ? implicitWidth : implicitHeight
         readonly property real shore: root.clusters[0].to
         readonly property real room: hole.middle - hole.reach - shore
-        readonly property real along: shore + (room - length) * (0.5 + 0.22 * Math.sin(hole.swirl * 0.31))
-        readonly property real across: ((Style.vertical ? root.width : root.height) - breadth) * (0.5 + 0.3 * Math.sin(hole.swirl * 0.47 + 1))
-        visible: room > length * 2
+        visible: room > implicitWidth * 2
         interval: 700
         frames: root.frames
         inks: root.crew
-        x: Math.round(Style.vertical ? across : along)
-        y: Math.round(Style.vertical ? along : across)
+        x: Math.round(shore + (room - implicitWidth) * (0.5 + 0.22 * Math.sin(hole.swirl * 0.31)))
+        y: Math.round((root.height - implicitHeight) * (0.5 + 0.3 * Math.sin(hole.swirl * 0.47 + 1)))
     }
 }
