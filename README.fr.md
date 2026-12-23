@@ -83,6 +83,10 @@ Tu hésites ? `ii-themes theme random` en tire un à chaque ouverture d'un popup
 
 ![Les quatre formes des panneaux](docs/panel-forms.webp)
 
+**Les scènes.** Le dock, le lecteur, le menu de session, le clavier, la capture, les widgets flottants et l'écran de verrouillage la prennent aussi.
+
+![Menu de session, lecteur et clavier dans les quatre formes](docs/scene-forms.webp)
+
 **Les popups.** La même date et le même morceau, racontés par six thèmes.
 
 ![Les popups date et musique dans six thèmes](docs/popups.webp)
