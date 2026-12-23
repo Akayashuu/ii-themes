@@ -5,41 +5,48 @@ import qs.modules.kit.core
 Column {
     id: root
     property int grain: 16
+    property bool leaning: false
+    property color color: Style.skin.sky
+    property color shade: Style.skin.skyShade
+    readonly property int digits: DateTime.time.length
     readonly property date now: DateTime.clock.date
     readonly property string today: `${Lang.date(now, "dddd")} ${Lang.date(now, "MMMM d")}`
-    readonly property var skin: Style.skin
     spacing: grain
 
+    function place(item) {
+        return leaning ? 0 : Math.round((width - item.width) / 2);
+    }
+
     PixelText {
-        anchors.horizontalCenter: parent.horizontalCenter
+        x: root.place(this)
         visible: Style.pixelated
         pixelSize: root.grain
         text: DateTime.time
-        color: root.skin.sky
-        shade: root.skin.skyShade
+        color: root.color
+        shade: root.shade
     }
     KitLabel {
-        anchors.horizontalCenter: parent.horizontalCenter
+        x: root.place(this)
         visible: !Style.pixelated
         font.pixelSize: root.grain * 9
         font.weight: Font.DemiBold
-        color: root.skin.sky
+        color: root.color
         text: DateTime.time
     }
 
     PixelText {
-        anchors.horizontalCenter: parent.horizontalCenter
+        x: root.place(this)
         visible: Style.pixelated && PixelFont.covers(root.today)
         pixelSize: Math.max(2, Math.round(root.grain / 5))
         text: root.today
-        color: root.skin.sky
-        shade: root.skin.skyShade
+        color: root.color
+        shade: root.shade
     }
     KitLabel {
-        anchors.horizontalCenter: parent.horizontalCenter
+        x: root.place(this)
         visible: !Style.pixelated || !PixelFont.covers(root.today)
         font.pixelSize: root.grain + 6
-        color: root.skin.sky
+        color: root.color
         text: root.today
     }
 }
