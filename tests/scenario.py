@@ -4,6 +4,7 @@ import shutil
 from sandbox import FAKE, ROOT, ShellTest
 
 SCENARIOS = ROOT / "tests" / "shell"
+LONELY_BUS = ROOT / "tests" / "fakes" / "session-bus.conf"
 OUTCOME = re.compile(r"scenario-(holds|breaks) (.+)")
 
 
@@ -24,7 +25,7 @@ class ScenarioTest(ShellTest):
         entry = self.sandbox.shell / f"{name}Shell.qml"
         shutil.copy(SCENARIOS / "Player.qml", self.sandbox.shell)
         shutil.copy(SCENARIOS / f"{name}.qml", entry)
-        played = self.sandbox.run("dbus-run-session", "--", "qs", "-p", str(entry), "--no-color")
+        played = self.sandbox.run("dbus-run-session", f"--config-file={LONELY_BUS}", "--", "qs", "-p", str(entry), "--no-color")
         outcomes = OUTCOME.findall(re.sub(r"\x1b\[[\d;]*m", "", played.stdout + played.stderr))
         self.assertTrue(outcomes, played.stdout[-2000:])
         for outcome, behaviour in outcomes:

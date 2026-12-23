@@ -39,6 +39,7 @@ class Sandbox:
             "XDG_DATA_HOME": str(self.home / "data"),
             "XDG_STATE_HOME": str(self.home / "state"),
             "XDG_CACHE_HOME": str(self.home / "cache"),
+            "DBUS_SESSION_BUS_ADDRESS": f"unix:path={self.home / 'no-bus'}",
             "FAKE_LOG": str(self.calls),
             "II_THEMES_TERMINALS": str(self.terminals),
         }
