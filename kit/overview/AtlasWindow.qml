@@ -6,7 +6,6 @@ import Quickshell.Widgets
 import qs
 import qs.services
 import qs.modules.common
-import qs.modules.common.widgets
 import qs.modules.kit.controls
 import qs.modules.kit.core
 
@@ -184,7 +183,7 @@ Item {
             Hyprland.dispatch(`hl.dsp.focus({window = "address:${root.facts.address}"})`);
         }
 
-        StyledToolTip {
+        KitHint {
             extraVisibleCondition: false
             alternativeVisibleCondition: touch.containsMouse && !root.Drag.active
             text: `${root.facts?.title}\n[${root.facts?.class}] ${root.facts?.xwayland ? "[XWayland] " : ""}`

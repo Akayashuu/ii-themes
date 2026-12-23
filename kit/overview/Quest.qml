@@ -323,9 +323,8 @@ Realm {
         x: Math.round((flown * (root.width + 400) - 200) / 4) * 4
         y: Math.round((root.height * 0.52 + Math.sin(flown * 9) * 30) / 4) * 4
 
-        Timer {
-            running: bird.visible && Style.animated
-            repeat: true
+        Beat {
+            running: bird.visible
             interval: 60
             onTriggered: bird.flown = (bird.flown + 0.0016) % 1
         }

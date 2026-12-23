@@ -46,10 +46,9 @@ Item {
         text: root.text
     }
 
-    Timer {
-        running: root.visible && root.scrolling && Style.animated
+    Beat {
+        running: root.visible && root.scrolling
         interval: 45
-        repeat: true
         onTriggered: root.shift = root.shift >= root.loop + root.pixelSize * 15 ? root.pixelSize * 16 : root.shift + root.pixelSize
     }
 }

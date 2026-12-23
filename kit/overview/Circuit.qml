@@ -182,11 +182,10 @@ Realm {
         }
     }
 
-    Timer {
+    Beat {
         id: tide
         property int beat: 0
-        running: root.visible && Style.animated
-        repeat: true
+        running: root.visible
         interval: 40
         onTriggered: beat++
     }

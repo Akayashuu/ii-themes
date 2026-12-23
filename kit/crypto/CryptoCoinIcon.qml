@@ -18,6 +18,7 @@ Item {
 
         StyledText {
             anchors.centerIn: parent
+            textFormat: Text.PlainText
             font.pixelSize: Math.round(root.size * 0.62)
             font.weight: Font.Bold
             color: root.coin?.foreground ?? Appearance.colors.colOnLayer1

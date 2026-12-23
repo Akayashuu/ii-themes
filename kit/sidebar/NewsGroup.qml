@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import qs.services
-import qs.modules.common.functions
 import qs.modules.kit.controls
 import qs.modules.kit.core
 import qs.modules.kit.notices
@@ -87,7 +86,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 font.pixelSize: 11
                 color: root.skin.dim
-                text: NotificationUtils.getFriendlyNotifTimeString(root.group?.time ?? 0)
+                text: Notices.momentOf(root.group)
             }
             KitButton {
                 id: unfold

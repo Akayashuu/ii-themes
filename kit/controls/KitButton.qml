@@ -1,5 +1,4 @@
 import QtQuick
-import qs.modules.common.widgets
 import qs.modules.kit.core
 
 MouseArea {
@@ -52,7 +51,7 @@ MouseArea {
         }
     }
 
-    StyledToolTip {
+    KitHint {
         extraVisibleCondition: root.hint !== ""
         text: root.hint
     }

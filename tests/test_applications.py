@@ -90,6 +90,25 @@ class ApplicationsTest(SandboxedTest):
         self.assertEqual(self.contents(), self.files)
         self.assertEqual(self.calls(), "")
 
+    def test_a_file_that_is_not_plain_utf8_survives(self):
+        bytes_kept = b"[colors]\r\nbackground=131313dd\n# caf\xe9\n"
+        self.fuzzel.write_bytes(bytes_kept)
+        self.paint()
+        self.assertIn(b"background=050505dd", self.fuzzel.read_bytes())
+        self.restore()
+        self.assertEqual(self.fuzzel.read_bytes(), bytes_kept)
+
+    def test_a_linked_file_stays_a_link_with_its_mode(self):
+        real = self.sandbox.home / "dotfiles.ini"
+        self.fuzzel.rename(real)
+        real.chmod(0o640)
+        self.fuzzel.symlink_to(real)
+        self.paint()
+        self.assertTrue(self.fuzzel.is_symlink())
+        self.assertEqual(real.stat().st_mode & 0o777, 0o640)
+        self.assertIn("background=050505dd", real.read_text())
+        self.assertEqual([path.name for path in real.parent.glob(".dotfiles*")], [])
+
     def test_a_file_changed_by_someone_else_is_left_alone(self):
         self.paint()
         self.fuzzel.write_text("[colors]\nbackground=abcdefff\n")

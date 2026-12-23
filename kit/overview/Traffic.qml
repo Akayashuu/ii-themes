@@ -31,11 +31,10 @@ Item {
         }
     }
 
-    Timer {
+    Beat {
         id: clock
         property real lap: 0
-        running: root.visible && Style.animated
-        repeat: true
+        running: root.visible
         interval: 50
         onTriggered: lap += 0.0035
     }

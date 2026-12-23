@@ -16,9 +16,8 @@ ShaderEffect {
     layer.enabled: true
     layer.smooth: false
 
-    Timer {
-        running: root.visible && root.running && Style.animated
-        repeat: true
+    Beat {
+        running: root.visible && root.running
         interval: root.interval
         onTriggered: root.beat++
     }

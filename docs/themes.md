@@ -158,6 +158,7 @@ Theme {
 | `World.travel`, `World.crossing(distance, width)` | distance covered at the pace of the processor, and position of a character crossing the panorama |
 | `PixelScene.still`, `PixelScene.cue` | fixed scenery, painted again only when `cue` changes. Use it for all that does not move |
 | `PixelSprite`, `PixelText` | animated character, text in pixels |
+| `Beat` | rhythm of an animation, in place of a repeating `Timer`: `interval`, `running` and `onTriggered`. All beats share one metronome and stop with the animations |
 | `BlackHole`, `Accretion` | chunky pixel shaders, set by `centre`, `girth`, `lean`, `heat` and `grain` |
 
 `vitals` holds `awake`, `asleep`, `level`, `agitation` and `stormy`.

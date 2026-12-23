@@ -23,7 +23,7 @@ MouseArea {
     readonly property bool chosen: containsMouse || focus
     readonly property color ink: chosen ? skin.facing(skin.glow) : skin.ink
     readonly property color dim: chosen ? ink : skin.dim
-    readonly property var links: (name.match(/https?:\/\/[^\s<>"{}|\\^`[\]]+/gi) ?? []).filter(link => !link.includes("…"))
+    readonly property var sites: Foreign.sites(name)
     signal completed(string text)
 
     visible: entry?.shown ?? true
@@ -117,7 +117,7 @@ MouseArea {
                     color: root.ink
                 }
                 Repeater {
-                    model: root.query === root.name ? [] : root.links
+                    model: root.query === root.name ? [] : root.sites
                     delegate: Favicon {
                         required property string modelData
                         size: 16

@@ -57,7 +57,7 @@ Singleton {
     readonly property var corners: ["unsharpen", "unsharpenmore", "verysmall", "small", "normal", "large", "verylarge", "full", "windowRounding"]
 
     onWornChanged: dress()
-    onPaletteChanged: dress()
+    onPaletteChanged: Qt.callLater(dress)
 
     function shade(strength) {
         return Tones.blend(base, skin.ink, strength);

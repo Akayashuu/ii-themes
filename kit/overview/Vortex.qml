@@ -25,9 +25,8 @@ Item {
         pallor: root.pallor
     }
 
-    Timer {
-        running: root.visible && Style.animated
-        repeat: true
+    Beat {
+        running: root.visible
         interval: 90
         onTriggered: root.beat++
     }

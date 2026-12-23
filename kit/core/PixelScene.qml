@@ -78,13 +78,26 @@ Canvas {
         }
     }
 
+    function inkOf(sprite, line, column, inks, outline) {
+        const mark = sprite[line][column];
+        if (mark === ".")
+            return null;
+        const edge = mark === "#" && (sprite[line - 1]?.[column] ?? ".") === ".";
+        return edge ? outline : inks[mark] ?? null;
+    }
+
     function paintSprite(context, sprite, x, y, inks, outline = blend(Style.card, Style.text, 0.45)) {
         sprite.forEach((row, line) => {
-            for (let column = 0; column < row.length; column++) {
-                if (row[column] === ".")
+            let begun = 0;
+            let held = null;
+            for (let column = 0; column <= row.length; column++) {
+                const ink = column < row.length ? inkOf(sprite, line, column, inks, outline) : null;
+                if (ink === held)
                     continue;
-                const edge = row[column] === "#" && (sprite[line - 1]?.[column] ?? ".") === ".";
-                paintPixels(context, x + column, y + line, 1, edge ? outline : inks[row[column]]);
+                if (held !== null)
+                    paintPixels(context, x + begun, y + line, column - begun, held);
+                begun = column;
+                held = ink;
             }
         });
     }
@@ -100,15 +113,15 @@ Canvas {
         drawn(context);
     }
     onVitalsChanged: {
-        if (!still)
+        if (!still && !pace.listening)
             requestPaint();
     }
     onGistChanged: requestPaint()
     onTintChanged: requestPaint()
 
-    Timer {
-        running: root.visible && !root.still && Style.animated
-        repeat: true
+    Beat {
+        id: pace
+        running: root.visible && !root.still
         interval: root.interval
         onTriggered: {
             root.time++;

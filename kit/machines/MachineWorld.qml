@@ -42,9 +42,8 @@ Rectangle {
         return span - Math.abs(wrap(value, span * 2) - span);
     }
 
-    Timer {
-        running: root.visible && Style.animated
-        repeat: true
+    Beat {
+        running: root.visible
         interval: 90
         onTriggered: {
             root.beat++;

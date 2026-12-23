@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import qs
 import qs.services
-import qs.modules.common.functions
 import qs.modules.common.widgets
 import qs.modules.kit.controls
 import qs.modules.kit.core
@@ -13,7 +12,7 @@ Item {
     required property bool expanded
     required property bool alone
     readonly property var skin: Style.skin
-    readonly property string body: NotificationUtils.processNotificationBody(notice?.body ?? "", (notice?.appName || notice?.summary) ?? "").replace(/\n/g, "<br/>")
+    readonly property string body: Notices.bodyOf(root.notice)
     readonly property string picture: alone ? "" : notice?.image ?? ""
 
     implicitHeight: expanded ? sheet.implicitHeight + 16 : 17
@@ -108,7 +107,7 @@ Item {
                 linkColor: root.skin.glow
                 text: `<style>img{max-width:${Math.floor(width)}px;}</style>${root.body}`
                 onLinkActivated: link => {
-                    Qt.openUrlExternally(link);
+                    Foreign.open(link);
                     GlobalStates.sidebarRightOpen = false;
                 }
 

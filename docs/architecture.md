@@ -28,6 +28,24 @@
 
 Extensions follow the same path, one by one.
 
+## Animation
+
+Every animation shares one metronome, `Pulse`, so that things that move together are drawn in the same frame. A component asks for its rhythm with `Beat { interval: 90; onTriggered: … }` instead of a repeating `Timer`. A `Beat` falls silent by itself when animations are turned off, and the metronome stops when nothing listens.
+
+A window that holds a layer (`layer.enabled`, `ClippingRectangle`, live `ShaderEffectSource`) is drawn twice per change. `BarBody` therefore uses one only for rounded corners.
+
+## Foreign content
+
+Titles, notifications, the clipboard and web pages are written by others. The kit never trusts them:
+
+| Content | Rule |
+|---|---|
+| labels and hints | `KitLabel` and `KitHint` show plain text, markup included |
+| formatted notifications | `Foreign.markup()` keeps emphasis, lists, web links and local pictures, and drops everything else |
+| links | `Foreign.open()` opens web and mail addresses only |
+| pictures of notifications | `Foreign.picture()` accepts local files and icons only |
+| icons of copied links | `Foreign.sites()` hands over the plain host, since the shell places it in a command line |
+
 ## API version
 
 `api` in a manifest is the version of the contract: names of the slots and properties they receive, public properties of `kit/core`, keys of the manifests. It goes up when a change breaks an existing package, and the kit then refuses the packages that ask for more than it offers.
@@ -38,7 +56,7 @@ Extensions follow the same path, one by one.
 |---|---|
 | `tools/lint.py` | translations, slots declared and drawn, reference up to date, manifests, writing rules |
 | `tests/run quick` | manifests, packaging, command line, colours of the applications, in a few seconds |
-| `tests/run` | the same, plus a real installation, an update of the shell, an uninstallation, and the Settings window driven in English and in French |
+| `tests/run` | the same, plus a real installation, an update of the shell, an uninstallation, the Settings window driven in English and in French, the keyboard, the player and the notifications driven by a pointer, and the refusal of trapped content |
 | `tools/reference.py` | rewrites the tables of [slots.md](slots.md) and [settings.md](settings.md) from the manifests |
 
 The complete run copies the installed shell to a temporary folder and starts it on an invisible screen. It touches neither your settings nor your session. It needs `sway`.

@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Widgets
 import qs
 import qs.modules.common
 import qs.modules.common.widgets
@@ -9,9 +8,8 @@ import qs.modules.ii.verticalBar
 import qs.modules.kit.core
 import qs.services
 
-ClippingRectangle {
+BarBody {
     id: root
-    readonly property bool floating: Config.options.bar.cornerStyle === 1
     readonly property int margin: 6
     readonly property int breath: 4
     readonly property var vitals: ({
@@ -25,11 +23,6 @@ ClippingRectangle {
         { y: top.y + top.height + margin, height: middle.y - top.y - top.height - margin * 2 },
         { y: middle.y + middle.height + margin, height: bottom.y - middle.y - middle.height - margin * 2 }
     ]
-
-    anchors.fill: parent
-    anchors.margins: floating ? Appearance.sizes.hyprlandGapsOut : 0
-    radius: floating ? Appearance.rounding.windowRounding : 0
-    color: Config.options.bar.showBackground ? Style.barGround : "transparent"
 
     Slot {
         anchors.fill: parent

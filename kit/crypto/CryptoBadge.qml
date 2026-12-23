@@ -46,6 +46,7 @@ Item {
         }
 
         StyledText {
+            textFormat: Text.PlainText
             font.pixelSize: Appearance.font.pixelSize.smaller
             font.weight: Font.DemiBold
             color: root.accent

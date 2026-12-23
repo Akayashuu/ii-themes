@@ -14,9 +14,8 @@ Item {
     readonly property real mouthY: dish.y + grain * 2
     property int beat: 0
 
-    Timer {
-        running: root.visible && root.sending && Style.animated
-        repeat: true
+    Beat {
+        running: root.visible && root.sending
         interval: 90
         onTriggered: root.beat++
     }

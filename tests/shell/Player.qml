@@ -1,4 +1,5 @@
 import QtQuick
+import QtTest
 import Quickshell.Io
 import qs.modules.kit.core
 
@@ -8,6 +9,7 @@ Item {
     required property var steps
     property int step: 0
     property string output: ""
+    readonly property bool settled: !shell.running && Object.keys(Settings.pending).length === 0
 
     function expect(behaviour, holds) {
         console.log(holds ? "scenario-holds" : "scenario-breaks", behaviour);
@@ -27,6 +29,14 @@ Item {
             button.clicked(null);
         else
             expect(`the button "${text}" exists`, false);
+    }
+
+    function touch(item, across = 0.5) {
+        pointer.mouseClick(item, item.width * across, item.height / 2, Qt.LeftButton, Qt.NoModifier, -1);
+    }
+
+    function hover(item) {
+        pointer.mouseMove(item, item.width / 2, item.height / 2, -1, Qt.NoButton, Qt.NoModifier);
     }
 
     function run(command) {
@@ -51,6 +61,10 @@ Item {
         }
     }
 
+    TestEvent {
+        id: pointer
+    }
+
     Process {
         id: shell
         stdout: StdioCollector {
@@ -60,7 +74,7 @@ Item {
 
     Timer {
         interval: 550
-        running: true
+        running: root.settled
         repeat: true
         onTriggered: {
             if (root.step < root.steps.length) {

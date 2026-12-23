@@ -1,4 +1,25 @@
+import os
+import shutil
+import tempfile
 from pathlib import Path
+
+
+def read_text(path):
+    return Path(path).read_bytes().decode("utf-8", "surrogateescape")
+
+
+def write_text(path, content):
+    target = Path(path).resolve()
+    descriptor, draft = tempfile.mkstemp(dir=target.parent, prefix=f".{target.name}.")
+    try:
+        with open(descriptor, "wb") as file:
+            file.write(content.encode("utf-8", "surrogateescape"))
+        if target.exists():
+            shutil.copymode(target, draft)
+        os.replace(draft, target)
+    except BaseException:
+        os.unlink(draft)
+        raise
 
 
 class Vault:
@@ -9,11 +30,11 @@ class Vault:
         return self._path(name).exists()
 
     def read(self, name):
-        return self._path(name).read_text() if self.holds(name) else None
+        return read_text(self._path(name)) if self.holds(name) else None
 
     def keep(self, name, content):
         self.folder.mkdir(parents=True, exist_ok=True)
-        self._path(name).write_text(content)
+        write_text(self._path(name), content)
 
     def forget(self, name):
         self._path(name).unlink(missing_ok=True)
@@ -33,7 +54,7 @@ class PaintedFile:
     def paint(self, palette):
         if not self.path.is_file():
             return False
-        current = self.path.read_text()
+        current = read_text(self.path)
         if current != self.vault.read(self.painted):
             self.vault.keep(self.original, current)
         rendered = self.render(self.vault.read(self.original), palette)
@@ -44,7 +65,7 @@ class PaintedFile:
         painted = self.vault.read(self.painted)
         if painted is None:
             return False
-        current = self.path.read_text() if self.path.is_file() else None
+        current = read_text(self.path) if self.path.is_file() else None
         ours = current == painted
         changed = ours and self._write(current, self.vault.read(self.original))
         self.vault.forget(self.painted)
@@ -53,5 +74,5 @@ class PaintedFile:
 
     def _write(self, current, content):
         if current != content:
-            self.path.write_text(content)
+            write_text(self.path, content)
         return current != content

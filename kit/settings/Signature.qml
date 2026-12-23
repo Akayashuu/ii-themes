@@ -12,9 +12,8 @@ Item {
     implicitWidth: letters.implicitWidth
     implicitHeight: letters.implicitHeight + swell * 2
 
-    Timer {
-        running: root.visible && Style.animated
-        repeat: true
+    Beat {
+        running: root.visible
         interval: 110
         onTriggered: root.beat++
     }

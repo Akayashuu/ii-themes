@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Widgets
 import qs
 import qs.modules.common
 import qs.modules.common.widgets
@@ -9,17 +8,11 @@ import qs.modules.kit.core
 import qs.modules.kit.wallpaper
 import qs.services
 
-ClippingRectangle {
+BarBody {
     id: root
-    readonly property bool floating: Config.options.bar.cornerStyle === 1
     readonly property int margin: floating ? 10 : Math.max(10, Appearance.rounding.screenRounding / 2)
     readonly property int breath: 12
     readonly property bool cramped: width < Appearance.sizes.barShortenScreenWidthThreshold
-
-    anchors.fill: parent
-    anchors.margins: floating ? Appearance.sizes.hyprlandGapsOut : 0
-    radius: floating ? Appearance.rounding.windowRounding : 0
-    color: Config.options.bar.showBackground ? Style.barGround : "transparent"
 
     Strand {
         anchors.fill: parent

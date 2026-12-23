@@ -52,9 +52,8 @@ Item {
         return horizon + (0.5 - levelAt(x)) * swing;
     }
 
-    Timer {
-        running: root.visible && Style.animated
-        repeat: true
+    Beat {
+        running: root.visible
         interval: 90
         onTriggered: {
             root.beat++;

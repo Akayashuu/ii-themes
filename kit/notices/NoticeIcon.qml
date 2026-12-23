@@ -9,7 +9,7 @@ Item {
     property string picture: ""
     property string icon: ""
     property string summary: ""
-    readonly property string source: picture || (icon ? Quickshell.iconPath(icon, true) : "")
+    readonly property string source: Foreign.picture(picture) || (icon ? Quickshell.iconPath(icon, true) : "")
     readonly property bool drawn: image.status === Image.Ready
 
     implicitWidth: 24

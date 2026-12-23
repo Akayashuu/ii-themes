@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
 import qs.services
-import qs.modules.common.widgets
 import qs.modules.kit.controls
 import qs.modules.kit.core
 
@@ -115,7 +114,7 @@ Item {
         }
         onWheel: event => root.node.audio.volume = Math.max(0, Math.min(1, root.volume + Math.sign(event.angleDelta.y) * 0.05))
 
-        StyledToolTip {
+        KitHint {
             extraVisibleCondition: root.media !== ""
             text: root.media
         }

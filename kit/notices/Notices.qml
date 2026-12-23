@@ -3,6 +3,8 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Services.Notifications
+import qs.modules.common.functions
+import qs.modules.kit.core
 import qs.services
 
 Singleton {
@@ -10,6 +12,15 @@ Singleton {
 
     function isCritical(notice) {
         return notice.urgency === NotificationUrgency.Critical.toString();
+    }
+
+    function bodyOf(notice) {
+        const harmless = Foreign.markup(notice?.body ?? "");
+        return NotificationUtils.processNotificationBody(harmless, (notice?.appName || notice?.summary) ?? "").trim().replace(/\n/g, "<br/>");
+    }
+
+    function momentOf(group) {
+        return Lang.tr(NotificationUtils.getFriendlyNotifTimeString(group?.time ?? 0));
     }
 
     function groupOf(application) {

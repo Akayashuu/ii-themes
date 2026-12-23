@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import qs.services
-import qs.modules.common.functions
 import qs.modules.common.widgets
 import qs.modules.kit.controls
 import qs.modules.kit.core
@@ -17,7 +16,7 @@ Item {
     readonly property bool critical: notices.some(Notices.isCritical)
     readonly property bool hovered: hovering.hovered
     readonly property var skin: Style.skin
-    readonly property string body: NotificationUtils.processNotificationBody(latest?.body ?? "", (latest?.appName || latest?.summary) ?? "").replace(/\n/g, "<br/>")
+    readonly property string body: Notices.bodyOf(root.latest)
     readonly property var actions: (latest?.actions ?? []).filter(action => action.text !== "").slice(0, 3)
     readonly property var vitals: ({
         awake: true,
@@ -104,7 +103,7 @@ Item {
                         id: moment
                         anchors.right: parent.right
                         color: root.skin.dim
-                        text: root.notices.length > 1 ? `×${root.notices.length}` : NotificationUtils.getFriendlyNotifTimeString(root.group?.time ?? 0)
+                        text: root.notices.length > 1 ? `×${root.notices.length}` : Notices.momentOf(root.group)
                     }
                 }
                 KitLabel {

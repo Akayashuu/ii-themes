@@ -145,9 +145,8 @@ Item {
         return ((value % span) + span) % span;
     }
 
-    Timer {
-        running: root.visible && Style.animated
-        repeat: true
+    Beat {
+        running: root.visible
         interval: 90
         onTriggered: root.time++
     }

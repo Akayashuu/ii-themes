@@ -37,9 +37,8 @@ Singleton {
         return hours.map((amount, hour) => 0.25 + 0.12 * Math.sin(hour * 1.7) + 0.6 * amount / busiest);
     }
 
-    Timer {
-        running: root.open && root.themed && Style.animated
-        repeat: true
+    Beat {
+        running: root.open && root.themed
         interval: 90
         onTriggered: root.beat++
     }

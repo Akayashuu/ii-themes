@@ -113,11 +113,10 @@ Realm {
         }
     }
 
-    Timer {
+    Beat {
         id: drift
         property real lap: 0
-        running: root.visible && Style.animated
-        repeat: true
+        running: root.visible
         interval: 60
         onTriggered: lap += 0.006
     }

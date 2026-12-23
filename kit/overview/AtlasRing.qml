@@ -7,9 +7,8 @@ Item {
     property int beat: 0
     readonly property int breath: Style.animated && beat % 10 < 5 ? 3 : 0
 
-    Timer {
-        running: root.visible && Style.animated
-        repeat: true
+    Beat {
+        running: root.visible
         interval: 90
         onTriggered: root.beat++
     }

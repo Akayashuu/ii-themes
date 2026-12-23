@@ -9,9 +9,8 @@ Item {
     readonly property int grain: 3
     property int beat: 0
 
-    Timer {
-        running: root.visible && root.speaking && Style.animated
-        repeat: true
+    Beat {
+        running: root.visible && root.speaking
         interval: 260
         onTriggered: root.beat++
     }

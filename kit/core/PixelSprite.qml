@@ -39,9 +39,8 @@ Canvas {
         });
     }
 
-    Timer {
-        running: root.visible && root.frames.length > 1 && Style.animated
-        repeat: true
+    Beat {
+        running: root.visible && root.frames.length > 1
         interval: root.interval
         onTriggered: root.step++
     }

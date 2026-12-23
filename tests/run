@@ -4,6 +4,8 @@ set -euo pipefail
 quick=(test_sources test_packages test_commands test_applications)
 slow=(
     test_install
+    test_kit.KitTest
+    test_kit.TouchTest
     test_personal_packages
     test_settings_window.EnglishSettingsWindowTest
     test_settings_window.FrenchSettingsWindowTest
