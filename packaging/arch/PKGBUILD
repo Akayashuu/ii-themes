@@ -1,6 +1,6 @@
 # Maintainer: Akayashuu <https://github.com/Akayashuu>
 pkgname=ii-themes
-pkgver=2.2.2
+pkgver=2.2.3
 pkgrel=1
 pkgdesc="Animated themes for illogical-impulse, the Quickshell desktop of end-4"
 arch=('any')
