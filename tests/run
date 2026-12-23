@@ -11,6 +11,7 @@ slow=(
     test_kit.KitTest
     test_kit.LaunchTest
     test_kit.TouchTest
+    test_live_update
     test_personal_packages
     test_settings_window.EnglishSettingsWindowTest
     test_settings_window.FrenchSettingsWindowTest

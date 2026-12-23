@@ -8,4 +8,5 @@ UpstreamIllogicalImpulseFamily {
     Wardrobe {}
     GalleryKeeper {}
     Services {}
+    Renewal {}
 }

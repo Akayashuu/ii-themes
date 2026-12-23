@@ -52,6 +52,9 @@ install() {
 uninstall() {
     remove_units
     is_ours "$shell_dir/$kit/bar/BarModules.qml" || return 0
-    restore_upstream "$shell_dir"
+    take_the_lock
+    open_staging
+    restore_upstream "$staging"
+    publish
     python3 -B "$source_dir/kit/applications/paint.py" restore
 }

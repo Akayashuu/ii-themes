@@ -27,7 +27,8 @@
 2. The shell is copied aside. The original files are restored in the copy, then the kit, your packages and the overlays are added.
 3. `tools/packages.py` reads the manifests, refuses the invalid packages and writes `modules.json`, `themes.json` and one `qmldir` per folder.
 4. The copy is compiled. A theme or a personal module that fails is removed, a Settings window that fails gives way to the one of the shell.
-5. Only the files that passed are published. The running shell never sees a half installed kit.
+5. `tools/publish.py` writes the files that passed next to the old ones, then swaps them all at once. The running shell never sees a half installed kit.
+6. The running shell is asked to reload, and its log tells whether it did. Qt cannot reload a file that gained an inline `component`: the shell then restarts, once the session is unlocked.
 
 Extensions follow the same path, one by one. Those of `extensions/` are left out while the command they need is missing. Those of a git address are cloned into `~/.local/share/ii-themes/extensions`, those of a folder are read in place.
 
@@ -73,7 +74,7 @@ Titles, notifications, the clipboard and web pages are written by others. The ki
 |---|---|
 | `tools/lint.py` | translations, slots, outlets and surfaces declared and used, reference up to date, manifests, writing rules. Given a folder, it checks an extension |
 | `tests/run quick` | manifests, packaging, command line, colours of the applications, in a few seconds |
-| `tests/run` | the same, plus a real installation, an update of the shell, an uninstallation, the Settings window driven in English and in French, the keyboard, the player and the notifications driven by a pointer, the refusal of trapped content, and the Arch package |
+| `tests/run` | the same, plus a real installation, an update of the shell, an update of the kit under a running shell, an uninstallation, the Settings window driven in English and in French, the keyboard, the player and the notifications driven by a pointer, the refusal of trapped content, and the Arch package |
 | `tests/cost.py` | share of a processor core used by the shell under each theme, against a budget |
 | `tools/shaders.py` | compiles the shaders of `kit/shaders` |
 | `tools/reference.py` | rewrites the tables of [slots.md](slots.md), [extensions.md](extensions.md) and [settings.md](settings.md) from the manifests |
