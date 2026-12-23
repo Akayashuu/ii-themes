@@ -156,6 +156,10 @@ Item {
         return inks[Math.floor(exact) + (exact % 1 > Chatto.dither(x, y) ? 1 : 0)];
     }
 
+    function alongColumns(valueAt) {
+        return Array.from({ length: columns + 1 }, (unused, x) => valueAt(x));
+    }
+
     function paintGraded(fill, columns, from, to, inkAt) {
         Chatto.stamp(fill, 0, from, columns, to - from, (u, v, x, y) => inkAt(x, y));
     }
@@ -165,8 +169,9 @@ Item {
         const inks = ramp.cloud;
         Chatto.stamp(fill, x - size * 1.6, y - size * 1.2, size * 3.2, size * 1.55, (u, v, px, py) => {
             let light = -1;
-            for (const [cx, cy, radius] of puffs) {
-                const across = (px + 0.5 - cx) / radius, down = (py + 0.5 - cy) / radius;
+            for (let index = 0; index < puffs.length; index++) {
+                const puff = puffs[index];
+                const across = (px + 0.5 - puff[0]) / puff[2], down = (py + 0.5 - puff[1]) / puff[2];
                 const reach = across * across + down * down;
                 if (reach < 1)
                     light = Math.max(light, Math.sqrt(1 - reach) * 0.45 - down * 0.5 - across * 0.18 + 0.32);
@@ -215,18 +220,19 @@ Item {
             const summit = root.world ? 40 : 74;
             const k = root.unit;
             const { sky, far, turf } = root.ramp;
-            root.paintGraded(fill, columns, 0, 122 * k, (x, y) => root.grade(sky, Math.pow(y / (112 * k), 1.15), x, y));
+            const heights = Array.from({ length: Math.ceil(122 * k) + 1 }, (unused, y) => Math.pow(y / (112 * k), 1.15));
+            const hills = root.alongColumns(x => (shore - 7 * Math.sin(x / k * 0.045 + 1) - 3 * Math.sin(x / k * 0.12)) * k);
+            const crests = root.alongColumns(x => root.ridge(x));
+            const fringes = root.alongColumns(x => crests[x] - Chatto.scatter(x) * 1.6);
+            root.paintGraded(fill, columns, 0, 122 * k, (x, y) => root.grade(sky, heights[y], x, y));
             if (root.night)
                 for (let index = 0; index < 60; index++)
                     fill(Chatto.scatter(index) * columns, Chatto.scatter(index + 90) * 80 * k, 1, 1, index % 4 ? "#aeb4ee" : "#ffffff");
-            root.paintGraded(fill, columns, (shore - 20) * k, (shore + 20) * k, (x, y) => {
-                const crest = (shore - 7 * Math.sin(x / k * 0.045 + 1) - 3 * Math.sin(x / k * 0.12)) * k;
-                return y < crest ? null : root.grade(far, (y - crest) / (22 * k), x, y);
-            });
+            root.paintGraded(fill, columns, (shore - 20) * k, (shore + 20) * k, (x, y) => y < hills[x] ? null : root.grade(far, (y - hills[x]) / (22 * k), x, y));
             root.paintGraded(fill, columns, summit * k, rows, (x, y) => {
-                const crest = root.ridge(x);
-                if (y < crest - Chatto.scatter(x) * 1.6)
+                if (y < fringes[x])
                     return null;
+                const crest = crests[x];
                 const depth = (y - crest) / (rows - crest);
                 const blade = (Chatto.scatter(x * 3.1 + Math.floor(y / (1 + depth * 3)) * 41) - 0.5) * 0.3;
                 const roll = 0.1 * Math.sin((x / k * 0.05) + (y / k * 0.11));
@@ -252,29 +258,29 @@ Item {
             { offset: 0.14, height: 34, size: 25, seed: 4 },
             { offset: 0.7, height: 22, size: 18, seed: 9 }
         ]
-        delegate: Item {
-            id: drift
+        delegate: Canvas {
             required property var modelData
             readonly property int size: Math.ceil(modelData.size * root.unit)
             readonly property real lap: 160 * root.unit
-
-            Repeater {
-                model: Math.ceil(root.columns / drift.lap) + 2
-                delegate: Canvas {
-                    required property int index
-                    readonly property var look: [root.ramp, drift.size, root.pixelSize]
-                    antialiasing: false
-                    smooth: false
-                    width: Math.ceil(drift.size * 3.2) * root.pixelSize
-                    height: Math.ceil(drift.size * 1.6) * root.pixelSize
-                    x: Math.round((root.wrap(drift.modelData.offset + root.beat / 12, 1) + index - 1) * drift.lap - drift.size * 1.6) * root.pixelSize
-                    y: Math.round(drift.modelData.height * root.unit - drift.size * 1.2) * root.pixelSize
-                    onLookChanged: requestPaint()
-                    onPaint: {
-                        const context = getContext("2d");
-                        context.reset();
-                        root.paintCloud(Chatto.brush(context, root.pixelSize), drift.size * 1.6, drift.size * 1.2, drift.size, drift.modelData.seed);
-                    }
+            readonly property int copies: Math.ceil(root.columns / lap) + 2
+            readonly property var look: [root.ramp, size, copies, root.pixelSize]
+            antialiasing: false
+            smooth: false
+            width: Math.ceil((copies - 1) * lap + size * 3.2) * root.pixelSize
+            height: Math.ceil(size * 1.6) * root.pixelSize
+            x: Math.round((root.wrap(modelData.offset + root.beat / 12, 1) - 1) * lap - size * 1.6) * root.pixelSize
+            y: Math.round(modelData.height * root.unit - size * 1.2) * root.pixelSize
+            onLookChanged: requestPaint()
+            onPaint: {
+                const context = getContext("2d");
+                context.reset();
+                const fill = Chatto.brush(context, root.pixelSize);
+                const strokes = [];
+                root.paintCloud((...stroke) => strokes.push(stroke), size * 1.6, size * 1.2, size, modelData.seed);
+                for (let copy = 0; copy < copies; copy++) {
+                    const shift = Math.round(copy * lap);
+                    for (const [x, y, breadth, height, ink] of strokes)
+                        fill(x + shift, y, breadth, height, ink);
                 }
             }
         }

@@ -12,6 +12,7 @@ const coats = {
 const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const night = "#1c1210";
 const groomed = {};
+const CHIN = 0.52;
 
 function scatter(seed) {
     const wave = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
@@ -48,6 +49,8 @@ function furTone(u, v, column, row, twitch, earsOnly) {
         const depth = Math.sqrt(Math.max(0, 1 - reach));
         return 0.33 + depth * 0.3 - lift * 0.3 - spread * 0.13 + (strand - 0.5) * 0.2;
     }
+    if (v > CHIN)
+        return -1;
     const bend = u < 0 ? twitch : 0;
     const gap = triangle(Math.abs(u), v, [0.405, 0.42], [0.315 + bend, 0.09 + bend * 0.6], [0.07, 0.3]);
     if (gap > 0.085 + fuzz * 0.16)
@@ -57,26 +60,61 @@ function furTone(u, v, column, row, twitch, earsOnly) {
     return 0.36 + crease * 0.3 + (u < 0 ? 0.07 : -0.05) - hollow * 0.2 + (strand - 0.5) * 0.2;
 }
 
+function shadesOf(breadth, height, row, twitch, earsOnly) {
+    return Array.from({ length: breadth + 2 }, (unused, index) => {
+        const column = index - 1;
+        const tone = furTone((column + 0.5) / breadth - 0.5, (row + 0.5) / height, column - breadth / 2, row, twitch, earsOnly);
+        return tone < 0 ? -1 : Math.max(0, Math.min(6, Math.floor(tone * 7 + (dither(column + 4, row + 4) - 0.5) * 0.7)));
+    });
+}
+
+function commonest(shades, from, to) {
+    const counts = [0, 0, 0, 0, 0, 0, 0];
+    for (let place = from; place < to; place++)
+        counts[shades[place]]++;
+    return counts.indexOf(Math.max(...counts));
+}
+
+function combRow(shades, row, coat, strands) {
+    for (let from = 0; from < shades.length; from++) {
+        if (shades[from] < 0)
+            continue;
+        let to = from;
+        while (shades[to] >= 0)
+            to++;
+        const ground = commonest(shades, from, to);
+        coat[ground].push(from - 1, row, to - from);
+        for (let place = from; place < to; place++) {
+            const shade = shades[place], start = place;
+            while (place + 1 < to && shades[place + 1] === shade)
+                place++;
+            if (shade !== ground)
+                strands[shade].push(start - 1, row, place + 1 - start);
+        }
+        from = to;
+    }
+}
+
 function groom(breadth, height, twitch, earsOnly) {
     const key = `${breadth}:${height}:${twitch}:${earsOnly}`;
     if (groomed[key])
         return groomed[key];
-    const strokes = [[], [], [], [], [], [], []];
-    for (let row = -1; row <= height; row++) {
-        let start = 0, held = -1;
-        for (let column = -1; column <= breadth + 1; column++) {
-            const tone = column > breadth ? -1 : furTone((column + 0.5) / breadth - 0.5, (row + 0.5) / height, column - breadth / 2, row, twitch, earsOnly);
-            const shade = tone < 0 ? -1 : Math.max(0, Math.min(6, Math.floor(tone * 7 + (dither(column + 4, row + 4) - 0.5) * 0.7)));
-            if (shade === held)
-                continue;
-            if (held >= 0)
-                strokes[held].push([start, row, column - start]);
-            start = column;
-            held = shade;
+    const layers = [0, 1].map(() => [[], [], [], [], [], [], []]);
+    for (let row = -1; row <= height; row++)
+        combRow(shadesOf(breadth, height, row, twitch, earsOnly), row, ...layers);
+    groomed[key] = layers;
+    return layers;
+}
+
+function comb(context, unit, layers, inks, left, top) {
+    for (const layer of layers) {
+        for (let shade = 0; shade < layer.length; shade++) {
+            const strokes = layer[shade];
+            context.fillStyle = inks[shade];
+            for (let place = 0; place < strokes.length; place += 3)
+                context.fillRect((left + strokes[place]) * unit, (top + strokes[place + 1]) * unit, strokes[place + 2] * unit, unit);
         }
     }
-    groomed[key] = strokes;
-    return strokes;
 }
 
 function brush(context, unit) {
@@ -196,12 +234,8 @@ function paint(context, unit, options) {
     const broad = Math.round(breadth);
     const height = Math.round(breadth * 0.94);
     const left = Math.round(x - broad / 2), top = Math.round(base - height);
-    const comb = earsOnly => groom(broad, height, twitch, earsOnly).forEach((strokes, shade) => {
-        context.fillStyle = inks[shade];
-        for (const [column, row, count] of strokes)
-            context.fillRect((left + column) * unit, (top + row) * unit, count * unit, unit);
-    });
-    comb(false);
+    const brushFur = earsOnly => comb(context, unit, groom(broad, height, twitch, earsOnly), inks, left, top);
+    brushFur(false);
     const centre = left + broad / 2;
     if (breadth > 24)
         for (const side of [-1, 1])
@@ -212,7 +246,7 @@ function paint(context, unit, options) {
     if (mood === "worried" && breadth > 14)
         fill(centre - broad * 0.03, top + height * 0.72, Math.max(2, broad * 0.06), Math.max(2, broad * 0.06), night);
     if (wear)
-        dress(fill, wear, centre, top, broad, height, () => comb(true));
+        dress(fill, wear, centre, top, broad, height, () => brushFur(true));
 }
 
 function girthOf(level) {
