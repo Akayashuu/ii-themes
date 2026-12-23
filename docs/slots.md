@@ -69,7 +69,7 @@ The tables come from the `module.json` files. Run `tools/reference.py` after cha
 
 | Slot | Content | Receives |
 |---|---|---|
-| `indicators.scene` | animation of the volume and brightness window, 270 by 78 pixels, whose level is the value | `vitals` |
+| `indicators.scene` | animation of the volume and brightness window, 270 by 78 pixels, whose level is the value, `horizon` form only | `vitals` |
 
 ### Lock screen
 
@@ -99,7 +99,7 @@ The tables come from the `module.json` files. Run `tools/reference.py` after cha
 | Slot | Content | Receives |
 |---|---|---|
 | `notices.scene` | animation beside a notification, 270 by 78 pixels, cropped to its middle | `vitals` |
-| `notices.emblem` | whole picture beside a notification, about 78 pixels high | `vitals`, `picture`, `icon`, `summary` |
+| `notices.emblem` | whole picture beside a notification, about 78 pixels high, `horizon` form only | `vitals`, `picture`, `icon`, `summary` |
 
 ### Overview
 

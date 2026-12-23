@@ -24,6 +24,7 @@
 |---|---|
 | `barLook` | bar, on any edge of the screen: `theme`, `ii`, or one [form](themes.md#bar) for every theme: `strip`, `islands`, `horizon`, `capsule` |
 | `barWidth` | width of the vertical bar, from 56 to 96 pixels, 64 by default |
+| `panelLook` | sidebars, notifications, volume and search: `theme`, or one [form](themes.md#panels) for every theme: `strip`, `islands`, `horizon`, `capsule` |
 | `sidebar` | right sidebar and its Wi-Fi, Bluetooth, sound and night light pages: `theme` or `ii` |
 | `settings` | Settings window: `theme` or `ii` |
 | `overview` | `theme`, `ii`, or one layout for every theme: `orbit`, `quest`, `tubes`, `skyline`, `circuit`, `grid` |

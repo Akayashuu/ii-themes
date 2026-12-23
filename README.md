@@ -79,6 +79,10 @@ Cannot choose? `ii-themes theme random` draws one every time a popup opens, ever
 
 ![The vertical bar in twelve themes](docs/bars.webp)
 
+**The panels.** The sidebars, the notifications, the volume and the search take the form of the bar: a landscape, separate plates, an arcade cabinet or a flat sheet.
+
+![The four forms of the panels](docs/panel-forms.webp)
+
 **The popups.** The same date and the same song, told by six themes.
 
 ![Date and music popups in six themes](docs/popups.webp)
@@ -91,7 +95,7 @@ Cannot choose? `ii-themes theme random` draws one every time a popup opens, ever
 
 ![The terminal in six themes](docs/terminals.webp)
 
-The sidebars, the search, the notifications, the lock screen, the session menu, the on-screen keyboard, the wallpaper picker and the Settings window follow too. So do the window borders, fuzzel and the GTK applications.
+The lock screen, the session menu, the on-screen keyboard, the wallpaper picker and the Settings window follow too. So do the window borders, fuzzel and the GTK applications.
 
 ## Install
 

@@ -261,6 +261,27 @@ Three slots draw the scenery:
 
 ![The emblems of each theme](marks.png)
 
+## Panels
+
+The sidebars, the notifications, the volume and the search take the form of the bar. A theme picks another one with `panels`, and [`panelLook`](settings.md#surfaces) can impose one on every theme:
+
+```qml
+panels: PanelLayout {
+    form: "capsule"
+}
+```
+
+| Form | Sidebars | Notifications | Volume | Search |
+|---|---|---|---|---|
+| `horizon` | the landscape runs behind everything | cards with their scene, top right | card with its scene | field over the landscape |
+| `islands` | separate plates under a header card | pills, top centre | pill | field and modes on two plates |
+| `capsule` | arcade cabinet, the scenery on a framed screen | cartridges, bottom right, growing upwards | large score and cells | scenery on a small screen beside the field |
+| `strip` | flat sheet with a rail of buttons | flat bands against the edge, a bar counts down | flat band that fills up | everything on one line |
+
+`notices.emblem` and `indicators.scene` only show in the `horizon` form.
+
+![The four forms of the panels](panel-forms.webp)
+
 ## Terminal
 
 The landscape and the postcard of the terminal are taken from `kit.backdrop` and the wallpaper, there is nothing to draw. `prompt` shapes the line where commands are typed:

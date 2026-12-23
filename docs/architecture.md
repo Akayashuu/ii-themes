@@ -47,6 +47,8 @@ Every animation shares one metronome, `Pulse`, so that things that move together
 
 A window that holds a layer (`layer.enabled`, `ClippingRectangle`, live `ShaderEffectSource`) is drawn twice per change. `BarBody` therefore uses one only for rounded corners, and the `islands` and `horizon` bars only around their scenery.
 
+The panels read their form from `Style.panelForm`. `WingPlan` turns it into the geometry shared by both sidebars, `Wing` paints the ground and the scenery, `SideStack` puts the sections in order. The other surfaces load one drawing per form: `NoticeFrame` for the notifications, `Indicator` for the volume and the brightness, `SeekerLine` for the search.
+
 ## Foreign content
 
 Titles, notifications, the clipboard and web pages are written by others. The kit never trusts them:

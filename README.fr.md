@@ -79,6 +79,10 @@ Tu hésites ? `ii-themes theme random` en tire un à chaque ouverture d'un popup
 
 ![La barre verticale dans douze thèmes](docs/bars.webp)
 
+**Les panneaux.** Les panneaux latéraux, les notifications, le volume et la recherche prennent la forme de la barre : un paysage, des plaques séparées, une borne d'arcade ou une feuille plate.
+
+![Les quatre formes des panneaux](docs/panel-forms.webp)
+
 **Les popups.** La même date et le même morceau, racontés par six thèmes.
 
 ![Les popups date et musique dans six thèmes](docs/popups.webp)
@@ -91,7 +95,7 @@ Tu hésites ? `ii-themes theme random` en tire un à chaque ouverture d'un popup
 
 ![Le terminal dans six thèmes](docs/terminals.webp)
 
-Les panneaux latéraux, la recherche, les notifications, l'écran de verrouillage, le menu de session, le clavier à l'écran, le choix du fond d'écran et la fenêtre des paramètres suivent aussi. Pareil pour les bordures des fenêtres, fuzzel et les applis GTK.
+L'écran de verrouillage, le menu de session, le clavier à l'écran, le choix du fond d'écran et la fenêtre des paramètres suivent aussi. Pareil pour les bordures des fenêtres, fuzzel et les applis GTK.
 
 ## Installation
 
