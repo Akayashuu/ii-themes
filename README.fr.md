@@ -155,10 +155,12 @@ Un thème ou une extension est un dossier avec un manifeste JSON. Déposé dans 
 
 Les pages détaillées sont en anglais : [thèmes](docs/themes.md), [emplacements](docs/slots.md), [extensions](docs/extensions.md), [modules](docs/modules.md), [traductions](docs/translations.md), [réglages](docs/settings.md) et [architecture](docs/architecture.md).
 
-Avant de proposer une modification, lance `tools/lint.py` et `tests/run`. Les tests démarrent un vrai shell sur un écran invisible et ne touchent jamais à ta session.
+## Contribuer
+
+Thèmes, traductions, corrections et rapports de bug sont les bienvenus, en français aussi : [CONTRIBUTING.md](CONTRIBUTING.md) dit par où commencer et quoi lancer avant de proposer une modification. Les problèmes de sécurité passent par [SECURITY.md](SECURITY.md).
 
 ## Crédits et licence
 
-ii-themes tourne dans [illogical-impulse](https://github.com/end-4/dots-hyprland), de end-4, et est publié sous la même licence, la [GPL-3.0](LICENSE).
+ii-themes tourne dans [illogical-impulse](https://github.com/end-4/dots-hyprland), de end-4, et est publié sous la même licence, la [GPL-3.0](LICENSE). `programs/cryptobar` est un programme à part, sous licence [MIT](programs/cryptobar/LICENSE).
 
 Les thèmes sont des hommages de fan. Les produits, les jeux et les personnages évoqués appartiennent à leurs propriétaires, qui n'ont aucune part dans ce projet.

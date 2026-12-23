@@ -1,0 +1,21 @@
+name: Theme or idea
+description: A theme to draw, an extension, a missing setting
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: For a theme, its world, its colours and what moves in it.
+    validations:
+      required: true
+  - type: dropdown
+    id: help
+    attributes:
+      label: Would you like to make it?
+      options:
+        - "Yes"
+        - With some help
+        - "No"
+    validations:
+      required: true

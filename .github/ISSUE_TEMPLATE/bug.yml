@@ -1,0 +1,45 @@
+name: Bug
+description: Something is broken, badly drawn or slow
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens
+      description: And what you expected instead. A capture helps, check that it shows nothing private.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to see it
+      placeholder: |
+        1. ii-themes theme japan
+        2. Open the right panel
+    validations:
+      required: true
+  - type: input
+    id: theme
+    attributes:
+      label: Theme
+      description: The name given by `ii-themes theme`, or "all of them".
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of ii-themes
+      description: Result of `git -C ~/.local/share/ii-themes describe --tags`, or the version of the package.
+    validations:
+      required: true
+  - type: input
+    id: shell
+    attributes:
+      label: Version of illogical-impulse, and distribution
+      placeholder: Updated on 1 December, Arch Linux
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Result of `ii-themes apply`, then the last lines of `qs -c ii log`. Remove what is private.
+      render: text

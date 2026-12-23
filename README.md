@@ -163,10 +163,12 @@ A theme or an extension is a folder with a JSON manifest. Drop it in `~/.config/
 | [Settings](docs/settings.md) | every key of `config.json`, and what each surface does |
 | [Architecture](docs/architecture.md) | folders, installation, checks and tests |
 
-Before sending a change, run `tools/lint.py` and `tests/run`. The tests start a real shell on an invisible screen and never touch your session.
+## Contribute
+
+Themes, translations, fixes and bug reports are welcome: [CONTRIBUTING.md](CONTRIBUTING.md) tells where to start and what to run before sending a change. Security problems go through [SECURITY.md](SECURITY.md).
 
 ## Credits and licence
 
-ii-themes runs inside [illogical-impulse](https://github.com/end-4/dots-hyprland) by end-4 and is published under the same licence, [GPL-3.0](LICENSE).
+ii-themes runs inside [illogical-impulse](https://github.com/end-4/dots-hyprland) by end-4 and is published under the same licence, [GPL-3.0](LICENSE). `programs/cryptobar` is a separate program, under the [MIT](programs/cryptobar/LICENSE) licence.
 
 The themes are fan art. The products, games and characters they refer to belong to their owners, who have no part in this project.
