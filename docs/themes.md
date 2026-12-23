@@ -165,11 +165,33 @@ Theme {
 | `PixelScene.still`, `PixelScene.cue` | fixed scenery, painted again only when `cue` changes. Use it for all that does not move |
 | `PixelSprite`, `PixelText` | animated character, text in pixels |
 | `Beat` | rhythm of an animation, in place of a repeating `Timer`: `interval`, `running` and `onTriggered`. All beats share one metronome and stop with the animations |
+| `PixelScene.summit` | first row that shows. The rest of the screen is behind a window or the horizon of the bar, so start the loops there |
+| `PixelScene.eachRun(length, valueAt, visit)` | groups equal neighbours, so that a row of one colour is one rectangle |
+| `PixelScene.paintWater(context, crests, beds, layers)` | body of water in layers `{ ink, depth }`, from a crest to a bed per column |
+| `Flipbook` | drawing with a few poses, painted once in `onDrawn: (context, pose)` then flipped by `pose`. Painted again when `look` changes |
+| `Glyphs` | turns every pixel of the scene it holds into a letter of `alphabet` |
+| `Aurora`, `Silk`, `Bands` | northern lights, folded ribbon and stripes that follow the relief of a `World`, coloured by `inks` |
+| `Ribbon` | base of the three above, for a shader of your own that follows the relief |
+| `Strip` | row of colours handed to a shader as a `texture` |
+| `Abyss` | small black hole and its halo, set by `core`, `reach`, `tilt`, `swirl` and `tint` |
 | `BlackHole`, `Accretion` | chunky pixel shaders, set by `centre`, `girth`, `lean`, `heat` and `grain` |
 | `Inferno` | sky of embers over a lake of lava, set by the six colours of `blaze`, from pitch to white, `shore`, `hearth`, `heat` and `grain` |
 | `Idol` | sculpted horned head, set by `blaze`, `centre`, `girth`, `gaze`, `waking`, `fury`, `roar` and `grain`. `possessed` turns it into a bolt |
 
 `vitals` holds `awake`, `asleep`, `level`, `agitation` and `stormy`, and `hue` when the module shown has a colour of its own.
+
+### Keep it light
+
+The landscape is on screen all day, so a theme should stay under 15 % of one core with the horizontal bar. `tests/cost.py aurora` measures it on an invisible screen, `--vertical` with the vertical bar, and `tests/cost.py` alone measures all the themes of the kit.
+
+| When | Do |
+|---|---|
+| something does not move | `PixelScene.still`, with a `cue` that changes only when the drawing does. Add the load to the `cue` when the scene shows it |
+| something moves without changing shape | move the item, do not paint it again |
+| something alternates between a few shapes | `Flipbook` or `PixelSprite` |
+| the whole surface changes at every beat | a shader: `Ribbon`, or a `ShaderEffect` of your own |
+
+The shaders of the kit are in `kit/shaders`. `pixels.glsl` holds the dithering and the noise, `ribbon.glsl` the relief. Run `tools/shaders.py` after a change, it needs the shader tools of Qt 6 (`qt6-shadertools` on Arch).
 
 ## Panels
 
@@ -220,7 +242,7 @@ The wallpaper reuses the panorama, with nothing to write.
 | `definition` | number of pixel rows | `480` |
 | `focalHeight` | height of the main subject, used to frame the search bar | `165` |
 
-`World.vista` is `true` when the landscape is the wallpaper.
+`World.vista` is `true` when the landscape is the wallpaper. `World.concealed` is the height hidden at the top of the landscape: 0 except behind the horizontal bar and the dock, which show only the ground.
 
 ## Overview
 
