@@ -794,5 +794,16 @@
   "%1 already comes with ii-themes": "%1 est déjà fourni avec ii-themes",
   "%1 comes with ii-themes: the Extensions page of the settings chooses where it shows": "%1 est fourni avec ii-themes : la page Extensions des paramètres choisit où l'afficher",
   "comes with ii-themes": "fourni avec ii-themes",
-  "Promethee and Crypto come with ii-themes: their former lines are removed from %1": "Promethee et Crypto sont fournis avec ii-themes : leurs anciennes lignes sont retirées de %1"
+  "Promethee and Crypto come with ii-themes: their former lines are removed from %1": "Promethee et Crypto sont fournis avec ii-themes : leurs anciennes lignes sont retirées de %1",
+  "Center": "Centrer",
+  "Clickable when pinned": "Cliquable une fois épinglé",
+  "Pin": "Épingler",
+  "Floating widgets": "Widgets flottants",
+  "Crosshair": "Viseur",
+  "Floating image": "Image flottante",
+  "Frame limiter": "Limite d'images par seconde",
+  "Notes": "Notes",
+  "Recorder": "Enregistreur",
+  "Resources": "Ressources",
+  "Volume mixer": "Mélangeur de volume"
 }

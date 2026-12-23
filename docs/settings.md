@@ -55,6 +55,7 @@
 | `session` | Session menu |
 | `shell` | Rest of the shell |
 | `terminal` | Terminal |
+| `widgets` | Floating widgets |
 
 <!-- /surfaces -->
 

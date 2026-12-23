@@ -35,6 +35,10 @@ Item {
         pointer.mouseClick(item, item.width * across, item.height / 2, Qt.LeftButton, Qt.NoModifier, -1);
     }
 
+    function type(character) {
+        pointer.keyClickChar(character, Qt.NoModifier, -1);
+    }
+
     function hover(item) {
         pointer.mouseMove(item, item.width / 2, item.height / 2, -1, Qt.NoButton, Qt.NoModifier);
     }
