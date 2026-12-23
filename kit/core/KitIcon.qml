@@ -9,10 +9,9 @@ Item {
     property int grain: 2
     property bool lively: true
     readonly property var frames: Style.pixelated ? PixelArt.icons[name] ?? null : null
-    readonly property Item shown: frames ? sprite : symbol
 
-    implicitWidth: shown.implicitWidth
-    implicitHeight: shown.implicitHeight
+    implicitWidth: frames ? sprite.implicitWidth : iconSize
+    implicitHeight: frames ? sprite.implicitHeight : symbol.implicitHeight
 
     PixelSprite {
         id: sprite
@@ -23,6 +22,8 @@ Item {
     }
     MaterialSymbol {
         id: symbol
+        width: root.iconSize
+        clip: true
         visible: root.frames === null
         iconSize: root.iconSize
         fill: 1
