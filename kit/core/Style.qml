@@ -19,6 +19,7 @@ Singleton {
     readonly property var forms: ["strip", "islands", "horizon", "capsule"]
     readonly property string barForm: forms.includes(Settings.values.barLook) ? Settings.values.barLook : theme.bar.form
     readonly property string panelForm: forms.includes(Settings.values.panelLook) ? Settings.values.panelLook : theme.panels.form
+    readonly property bool reshaped: panelForm !== theme.panels.form
     readonly property color barGround: Qt.tint(card, skin.plate)
     readonly property color barInk: dressed ? skin.ink : Appearance.colors.colOnLayer1
     readonly property color barGlow: dressed ? skin.glow : Appearance.m3colors.m3primary

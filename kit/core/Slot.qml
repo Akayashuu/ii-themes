@@ -5,7 +5,8 @@ Item {
     required property string name
     property Component fallback: null
     property var given: ({})
-    readonly property Component override: Style.component(name)
+    property bool shaped: false
+    readonly property Component override: shaped && Style.reshaped ? null : Style.component(name)
     readonly property bool overridden: override !== null
     property Item shown: null
     property bool ready: false

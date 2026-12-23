@@ -32,7 +32,7 @@ Scope {
 
             implicitWidth: place?.width ?? 0
             implicitHeight: place?.height ?? 0
-            color: Style.card
+            color: "transparent"
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.namespace: "quickshell:session"
             WlrLayershell.layer: WlrLayer.Overlay

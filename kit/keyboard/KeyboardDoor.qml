@@ -20,8 +20,9 @@ Scope {
         sourceComponent: PanelWindow {
             id: shelf
             visible: !GlobalStates.screenLocked
-            exclusiveZone: root.pinned ? implicitHeight - Appearance.sizes.hyprlandGapsOut : 0
-            implicitHeight: stage.implicitHeight + Appearance.sizes.elevationMargin * 2
+            readonly property real berth: stage.moored ? 0 : Appearance.sizes.elevationMargin
+            exclusiveZone: root.pinned ? stage.implicitHeight + (stage.moored ? 0 : berth * 2 - Appearance.sizes.hyprlandGapsOut) : 0
+            implicitHeight: stage.implicitHeight + berth * 2
             color: "transparent"
             WlrLayershell.namespace: "quickshell:osk"
             WlrLayershell.layer: WlrLayer.Overlay
@@ -44,6 +45,7 @@ Scope {
                 width: implicitWidth
                 height: implicitHeight
                 focus: true
+                shore: shelf.width
                 pinned: root.pinned
                 Keys.onEscapePressed: GlobalStates.oskOpen = false
                 onPinToggled: root.pinned = !root.pinned

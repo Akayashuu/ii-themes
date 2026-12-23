@@ -8,6 +8,8 @@ Item {
     required property color shadow
     property bool taken: false
     property bool aimed: false
+    readonly property int margin: Style.panelForm === "strip" ? 0 : 8
+    readonly property size extent: Qt.size(Math.round(region.width), Math.round(region.height))
     readonly property bool framing: region.width > 0 && region.height > 0
 
     Rectangle {
@@ -40,20 +42,36 @@ Item {
         visible: root.framing
         x: Math.round(root.region.x)
         y: Math.round(root.region.y)
-        width: Math.round(root.region.width)
-        height: Math.round(root.region.height)
+        width: root.extent.width
+        height: root.extent.height
+        shaped: true
         name: "capture.frame"
-        given: ({ size: Qt.size(width, height), taken: root.taken })
+        given: ({ size: root.extent, taken: root.taken })
         fallback: Component {
             CaptureFrame {}
         }
     }
 
-    CaptureTag {
-        readonly property real below: root.region.y + root.region.height + 14
-        visible: root.framing && !root.taken
-        x: Math.max(8, Math.min(root.width - width - 8, root.region.x + root.region.width - width))
-        y: below + height > root.height ? root.region.y + root.region.height - height - 14 : below
-        text: `${Math.round(root.region.width)} x ${Math.round(root.region.height)}`
+    Loader {
+        readonly property int gap: Style.panelForm === "strip" ? 3 : 14
+        readonly property real below: root.region.y + root.region.height + gap
+        active: root.framing && !root.taken
+        x: Math.max(root.margin, Math.min(root.width - width - root.margin, root.region.x + root.region.width - width))
+        y: below + height > root.height ? root.region.y + root.region.height - height - gap : below
+        sourceComponent: Style.panelForm === "capsule" ? score : tag
+    }
+
+    Component {
+        id: tag
+        CaptureTag {
+            lit: Style.panelForm === "strip"
+            text: `${root.extent.width} x ${root.extent.height}`
+        }
+    }
+    Component {
+        id: score
+        CaptureScore {
+            size: root.extent
+        }
     }
 }
