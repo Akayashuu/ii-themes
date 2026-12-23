@@ -8,7 +8,7 @@
   },
   "slots": {
     "indicators.scene": {
-      "purpose": "animation of the volume and brightness window, 270 by 78 pixels, whose level is the value",
+      "purpose": "animation of the volume and brightness window, 270 by 78 pixels, whose level is the value, `horizon` form only",
       "receives": [
         "vitals"
       ]

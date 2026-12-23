@@ -7,12 +7,15 @@ import qs.modules.kit.core
 
 Item {
     id: root
+    property bool crowned: false
     readonly property var skin: Style.skin
+    readonly property real clearance: ledger.height + root.skin.gap
 
     StyledListView {
         id: list
         anchors.fill: parent
-        anchors.bottomMargin: footer.height + root.skin.gap
+        anchors.topMargin: root.crowned ? root.clearance : 0
+        anchors.bottomMargin: root.crowned ? 0 : root.clearance
         clip: true
         spacing: root.skin.gap
         popin: false
@@ -23,8 +26,9 @@ Item {
     }
 
     Plate {
-        anchors.centerIn: list
-        visible: Drawer.count === 0
+        anchors.horizontalCenter: list.horizontalCenter
+        y: root.crowned ? list.y : list.y + (list.height - height) / 2
+        visible: Drawer.count === 0 && list.height > height
         width: 210
 
         Item {
@@ -50,8 +54,8 @@ Item {
     }
 
     Item {
-        id: footer
-        anchors.bottom: parent.bottom
+        id: ledger
+        y: root.crowned ? 0 : parent.height - height
         width: parent.width
         height: 30
 

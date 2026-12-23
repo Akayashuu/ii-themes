@@ -17,8 +17,14 @@ Item {
     signal completed
     signal reworded(string text)
 
-    implicitWidth: tools.x + tools.width + 370
-    implicitHeight: 96
+    readonly property string form: Style.panelForm
+    readonly property bool abreast: form === "strip"
+    readonly property real berth: form === "capsule" ? screen.width + 16 : form === "horizon" ? 8 : 0
+    readonly property int lift: form === "horizon" ? 8 : 0
+    readonly property real tray: modes.width + 16 + tools.width
+
+    implicitWidth: ({ islands: 640, capsule: berth + tray + 8, strip: tray + 440 })[form] ?? berth + tray + 370
+    implicitHeight: ({ islands: 98, strip: 44 })[form] ?? 96
 
     function switchTo(kind) {
         const bare = root.kind === "" ? query : query.slice(prefixes[root.kind].length);
@@ -26,12 +32,22 @@ Item {
     }
 
     SeekerVista {
-        anchors.right: parent.right
-        width: 450
+        id: screen
+        x: root.form === "capsule" ? 0 : parent.width - width
+        visible: root.form === "horizon" || root.form === "capsule"
+        width: root.form === "capsule" ? 150 : 450
         height: parent.height
+    }
+    Rectangle {
+        anchors.fill: screen
+        visible: root.form === "capsule"
+        color: "transparent"
+        border.width: Math.max(1, Style.skin.border)
+        border.color: Style.skin.edge
     }
 
     SeekerVeil {
+        visible: root.form === "horizon"
         height: parent.height
         width: Math.min(root.width + 160, Math.max(tools.x + tools.width, field.x + field.contentWidth) + 150)
 
@@ -45,8 +61,8 @@ Item {
 
     Slab {
         id: badge
-        x: 8
-        y: 8
+        x: root.berth
+        y: root.lift
         width: 44
         height: 44
         color: root.skin.glow
@@ -74,7 +90,7 @@ Item {
         id: field
         anchors.verticalCenter: badge.verticalCenter
         x: badge.x + badge.width + 14
-        width: root.width - x - 14
+        width: (root.abreast ? modes.x : root.width) - x - 14
         clip: true
         focus: GlobalStates.overviewOpen
         selectByMouse: true
@@ -95,9 +111,8 @@ Item {
 
     SeekerModes {
         id: modes
-        x: 8
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: 6
+        x: root.abreast ? root.width - root.tray : root.berth
+        y: root.abreast ? (root.height - height) / 2 : root.height - height - (root.form === "islands" ? 0 : 6)
         kind: root.kind
         onPicked: kind => root.switchTo(kind)
     }

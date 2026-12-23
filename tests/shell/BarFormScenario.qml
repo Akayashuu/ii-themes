@@ -22,7 +22,7 @@ ShellRoot {
     }
 
     Player {
-        readonly property var visits: [["theme", "horizon"], ...Style.barForms.map(form => [form, form])]
+        readonly property var visits: [["theme", "horizon"], ...Style.forms.map(form => [form, form])]
         window: window
 
         function wear(look, vertical) {

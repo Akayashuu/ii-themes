@@ -20,7 +20,7 @@ PanelWindow {
 
     anchors {
         top: true
-        right: true
+        right: !stack.central
         bottom: true
     }
 
@@ -32,6 +32,7 @@ PanelWindow {
         id: stack
         anchors.fill: parent
         anchors.margins: 10
-        anchors.leftMargin: 20
+        anchors.leftMargin: central ? 10 : 20
+        anchors.rightMargin: form === "strip" ? 0 : 10
     }
 }

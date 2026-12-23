@@ -22,6 +22,9 @@ class BarTest(ScenarioTest):
     def test_the_bar_takes_the_form_of_the_theme_or_the_chosen_one(self):
         self.play("BarFormScenario")
 
+    def test_the_panels_take_the_form_of_the_theme_or_the_chosen_one(self):
+        self.play("PanelFormScenario")
+
 
 class LaunchTest(ScenarioTest):
     def prepare(self):

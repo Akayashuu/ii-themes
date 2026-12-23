@@ -4,15 +4,17 @@ Item {
     id: root
     required property var tabs
     property int current: 0
+    property bool vertical: false
 
     signal picked(int index)
 
-    implicitWidth: row.implicitWidth
-    implicitHeight: row.implicitHeight
+    implicitWidth: grid.implicitWidth
+    implicitHeight: grid.implicitHeight
 
-    Row {
-        id: row
+    Grid {
+        id: grid
         anchors.centerIn: parent
+        columns: root.vertical ? 1 : root.tabs.length
         spacing: 6
 
         Repeater {
@@ -22,7 +24,8 @@ Item {
                 required property var modelData
 
                 icon: modelData.icon
-                text: modelData.name
+                text: root.vertical ? "" : modelData.name
+                hint: root.vertical ? modelData.name : ""
                 lit: index === root.current
                 quiet: true
                 onClicked: root.picked(index)

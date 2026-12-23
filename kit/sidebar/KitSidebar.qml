@@ -60,13 +60,23 @@ FocusScope {
         }
     }
 
-    Hall {
-        id: world
+    Wing {
+        id: wing
         anchors.fill: parent
         visible: Drawer.open
-        radius: Appearance.rounding.screenRounding - Appearance.sizes.hyprlandGapsOut + 1
         vitals: Drawer.vitals
         relief: Drawer.relief
+        porthole: Qt.rect(berth.x, berth.y, berth.width, berth.height)
+        glimpse: 1 - root.retreat
+        readonly property rect desk: plan.desk
+
+        SideStack {
+            id: stack
+            desk: wing.desk
+            gap: wing.plan.gap
+            filler: berth
+            order: ({ islands: [controls, board, berth], capsule: [board, berth, controls], strip: [berth, controls, board] })[wing.plan.form] ?? [controls, berth, board]
+        }
 
         FocusScope {
             id: home
@@ -78,27 +88,14 @@ FocusScope {
             enabled: !root.away
             opacity: 1 - root.retreat
 
-            PixelText {
-                x: 18
-                y: 20
-                text: root.skin.word("uptime", Lang.tr("Up for"))
-                color: root.skin.sky
-                shade: root.skin.skyShade
-            }
-            PixelText {
-                x: 18
-                y: 46
-                pixelSize: 4
-                text: Clock.uptimeLabel
-                color: root.skin.sky
-                shade: root.skin.skyShade
+            WingHeading {
+                plan: wing.plan
+                status: root.skin.word("uptime", Lang.tr("Up for"))
+                title: Clock.uptimeLabel
             }
 
-            Row {
-                anchors.right: parent.right
-                anchors.rightMargin: 14
-                y: 14
-                spacing: 6
+            WingTools {
+                plan: wing.plan
 
                 KitButton {
                     visible: root.android
@@ -133,10 +130,10 @@ FocusScope {
 
             Column {
                 id: controls
-                x: 12
-                y: world.skyline
-                width: parent.width - 24
-                spacing: root.skin.gap
+                x: wing.desk.x
+                y: stack.placeOf(controls)
+                width: wing.desk.width
+                spacing: wing.plan.gap
 
                 Plate {
                     width: parent.width
@@ -161,21 +158,27 @@ FocusScope {
                 }
             }
 
+            Item {
+                id: berth
+                x: wing.desk.x
+                y: stack.placeOf(berth)
+                width: wing.desk.width
+                height: stack.fill
+            }
+
             News {
-                x: 12
-                width: parent.width - 24
-                anchors.top: controls.bottom
-                anchors.topMargin: root.skin.gap
-                anchors.bottom: board.top
-                anchors.bottomMargin: root.skin.gap
+                id: news
+                readonly property int inset: wing.plan.form === "capsule" ? 10 : 0
+                anchors.fill: berth
+                anchors.margins: inset
+                crowned: wing.plan.form === "islands" || wing.plan.form === "strip"
             }
 
             Board {
                 id: board
-                x: 12
-                width: parent.width - 24
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: 12
+                x: wing.desk.x
+                y: stack.placeOf(board)
+                width: wing.desk.width
             }
         }
     }
