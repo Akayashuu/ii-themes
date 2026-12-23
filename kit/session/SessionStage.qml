@@ -4,6 +4,9 @@ import qs.modules.kit.core
 MouseArea {
     id: root
     readonly property int grain: Math.max(4, Math.round(height / 150))
+    readonly property bool complete: !scenery.overridden && Style.panelForm !== "horizon"
+    readonly property bool sheer: complete && Style.panelForm !== "islands"
+    readonly property int stride: complete && Style.panelForm === "capsule" ? 1 : departure.breadth
     readonly property var vitals: ({
         awake: !departure.leaving,
         asleep: departure.leaving,
@@ -20,8 +23,8 @@ MouseArea {
         const steps = {
             [Qt.Key_Left]: -1,
             [Qt.Key_Right]: 1,
-            [Qt.Key_Up]: -departure.breadth,
-            [Qt.Key_Down]: departure.breadth,
+            [Qt.Key_Up]: -stride,
+            [Qt.Key_Down]: stride,
             [Qt.Key_Backtab]: -1,
             [Qt.Key_Tab]: 1
         }[event.key];
@@ -43,19 +46,22 @@ MouseArea {
 
     Rectangle {
         anchors.fill: parent
-        color: Style.card
+        color: root.sheer ? Qt.alpha(Style.card, 0.66) : Style.card
     }
 
     Slot {
+        id: scenery
         anchors.fill: parent
+        shaped: true
         name: "session.stage"
         given: ({ departure, vitals: root.vitals })
         fallback: Component {
-            SessionParade {}
+            SessionLayout {}
         }
     }
 
     PixelText {
+        visible: !root.complete
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.round(root.height * 0.06)
         pixelSize: Math.round(root.grain / 2)
@@ -65,6 +71,7 @@ MouseArea {
     }
 
     Plate {
+        visible: !root.complete
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Math.round(root.height * 0.05)
@@ -78,24 +85,9 @@ MouseArea {
             color: Style.skin.ink
             text: departure.choice.title
         }
-        KitLabel {
+        SessionCounsel {
             width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            font.pixelSize: 14
-            color: Style.skin.dim
-            text: departure.leaving ? Lang.tr("Esc to stay") : Lang.tr("Arrows to choose, Enter to confirm, Esc to stay")
-        }
-        Repeater {
-            model: departure.warnings
-            delegate: KitLabel {
-                required property string modelData
-                width: parent?.width ?? 0
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.Wrap
-                font.pixelSize: 14
-                color: Style.alert
-                text: modelData
-            }
+            departure: departure
         }
     }
 }

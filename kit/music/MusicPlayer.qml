@@ -5,7 +5,6 @@ import qs.modules.kit.core
 Panorama {
     id: root
     required property Track track
-    readonly property var player: track.player
     readonly property var skin: Style.skin
 
     implicitWidth: 420
@@ -48,56 +47,16 @@ Panorama {
                 color: root.skin.dim
                 text: root.track.album || root.track.source
             }
-            Row {
+            MusicKeys {
                 id: keys
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: root.skin.gap
-
-                KitButton {
-                    width: 44
-                    height: 36
-                    enabled: root.player?.canGoPrevious ?? false
-                    icon: "skip_previous"
-                    onClicked: root.player.previous()
-                }
-                KitButton {
-                    width: 60
-                    height: 36
-                    lit: true
-                    lively: false
-                    enabled: root.player?.canTogglePlaying ?? false
-                    icon: root.track.playing ? "pause" : "play_arrow"
-                    onClicked: root.player.togglePlaying()
-                }
-                KitButton {
-                    width: 44
-                    height: 36
-                    enabled: root.player?.canGoNext ?? false
-                    icon: "skip_next"
-                    onClicked: root.player.next()
-                }
+                track: root.track
             }
-            Row {
+            MusicExtras {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 4
-
-                KitButton {
-                    visible: root.player?.shuffleSupported ?? false
-                    width: 36
-                    quiet: true
-                    lit: root.player?.shuffle ?? false
-                    icon: "shuffle"
-                    onClicked: root.player.shuffle = !root.player.shuffle
-                }
-                KitButton {
-                    visible: root.player?.canRaise ?? false
-                    width: 36
-                    quiet: true
-                    icon: "open_in_new"
-                    onClicked: root.player.raise()
-                }
+                track: root.track
             }
         }
     }

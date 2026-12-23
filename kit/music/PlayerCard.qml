@@ -18,10 +18,11 @@ Item {
         id: card
         anchors.fill: parent
         anchors.margins: 10
+        shaped: true
         name: "music.player"
         given: ({ track: heard })
         fallback: Component {
-            MusicPlayer {}
+            MusicLayout {}
         }
     }
 }
