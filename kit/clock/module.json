@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "title": "Clock",
+  "layout": "promethee",
+  "slots": {
+    "clock.popup": {
+      "purpose": "whole date popup",
+      "receives": []
+    },
+    "clock.scene": {
+      "purpose": "animation of the date popup, standard look",
+      "receives": [
+        "vitals"
+      ]
+    }
+  }
+}

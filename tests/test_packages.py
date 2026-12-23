@@ -1,0 +1,100 @@
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+
+import packages
+
+
+class PackagesTest(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.kit = Path(folder.name) / "kit"
+        self.personal = Path(folder.name) / "personal"
+        self.write("kit/core/module.json", {"api": 1, "slots": {"kit.tile": {"purpose": "button", "receives": ["lit"]}}})
+
+    def write(self, path, content):
+        target = self.kit.parent / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content if isinstance(content, str) else json.dumps(content))
+
+    def write_theme(self, name="aurora", manifest=None, source="Theme {}\n", root="kit"):
+        self.write(f"{root}/themes/{name}/theme.json", manifest or {"api": 1})
+        self.write(f"{root}/themes/{name}/{packages.entry_name(name)}", source)
+
+    def themes(self):
+        return json.loads((self.kit / "themes.json").read_text())
+
+    def rejections(self):
+        return {folder.name: str(reason) for folder, reason in packages.index(self.kit)}
+
+    def test_a_theme_is_indexed_with_its_manifest(self):
+        self.write_theme(manifest={"api": 1, "title": "Northern lights", "groups": ["Space"]})
+        self.assertEqual(self.rejections(), {})
+        self.assertEqual(self.themes()["aurora"]["title"], "Northern lights")
+        self.assertEqual(self.themes()["aurora"]["entry"], "aurora/Aurora.qml")
+
+    def test_a_theme_without_a_title_takes_its_folder_name(self):
+        self.write_theme()
+        self.rejections()
+        self.assertEqual(self.themes()["aurora"]["title"], "Aurora")
+
+    def test_a_faulty_theme_is_removed_with_its_reason(self):
+        faults = {
+            "it needs a newer version of the kit": {"manifest": {"api": packages.API + 1}},
+            "its manifest gives no API version": {"manifest": {"title": "Aurora"}},
+            "its manifest is not valid JSON": {"manifest": "{"},
+            "its title or its groups have the wrong type": {"manifest": {"api": 1, "groups": "Space"}},
+            "it overrides a slot that does not exist": {"source": 'Theme { Override { slot: "kit.tiles" } }'},
+        }
+        for reason, fault in faults.items():
+            with self.subTest(reason):
+                self.write_theme(**fault)
+                self.assertEqual(self.rejections(), {"aurora": reason})
+                self.assertFalse((self.kit / "themes" / "aurora").exists())
+                self.assertEqual(self.themes(), {})
+
+    def test_a_theme_without_its_main_file_is_rejected(self):
+        self.write("kit/themes/aurora/theme.json", {"api": 1})
+        self.assertEqual(self.rejections(), {"aurora": "its main QML file is missing"})
+
+    def test_a_module_with_a_malformed_slot_is_rejected(self):
+        self.write("kit/weather/module.json", {"api": 1, "slots": {"weather.popup": "popup"}})
+        self.assertEqual(self.rejections(), {"weather": "its widget or its slots have the wrong type"})
+
+    def test_a_personal_theme_can_override_the_slot_of_a_personal_module(self):
+        self.write("personal/modules/weather/module.json", {"api": 1, "slots": {"weather.popup": {"purpose": "popup", "receives": []}}})
+        self.write_theme(source='Theme { Override { slot: "weather.popup" } }', root="personal")
+        packages.gather(self.kit, self.personal)
+        self.assertEqual(self.rejections(), {})
+        self.assertIn("aurora", self.themes())
+
+    def test_a_personal_module_never_replaces_one_of_the_kit(self):
+        self.write("personal/modules/core/module.json", {"api": 1, "title": "Impostor", "slots": {}})
+        packages.gather(self.kit, self.personal)
+        self.rejections()
+        self.assertIn("kit.tile", json.loads((self.kit / "modules.json").read_text())["core"]["slots"])
+
+    def test_a_single_file_theme_still_works_and_finds_its_parent(self):
+        self.write_theme(name="grok")
+        self.write("personal/themes/Ember.qml", "import qs.modules.kit.core\n\nGrok {\n}\n")
+        packages.gather(self.kit, self.personal)
+        self.assertEqual(self.rejections(), {})
+        self.assertIn("ember", self.themes())
+        self.assertIn("import qs.modules.kit.themes.grok", (self.kit / "themes" / "ember" / "Ember.qml").read_text())
+
+    def test_translations_of_a_package_never_replace_those_of_the_kit(self):
+        self.write("kit/translations/fr.json", {"Paused": "En pause"})
+        self.write_theme()
+        self.write("kit/themes/aurora/translations/fr.json", {"Paused": "Stop", "Aurora": "Aurore"})
+        self.assertEqual(self.rejections(), {})
+        self.assertEqual(json.loads((self.kit / "translations" / "fr.json").read_text()), {"Paused": "En pause", "Aurora": "Aurore"})
+
+
+if __name__ == "__main__":
+    unittest.main()

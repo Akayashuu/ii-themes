@@ -1,0 +1,30 @@
+{
+  "api": 1,
+  "title": "Machines",
+  "slots": {
+    "machines.popup": {
+      "purpose": "whole machines popup",
+      "receives": []
+    },
+    "machines.world": {
+      "purpose": "one machine standing on the landscape",
+      "receives": [
+        "machine",
+        "place"
+      ]
+    },
+    "machines.card": {
+      "purpose": "card of one machine, `machine` being its settings",
+      "receives": [
+        "machine",
+        "active"
+      ]
+    },
+    "machines.scene": {
+      "purpose": "animation of one machine, standard look",
+      "receives": [
+        "vitals"
+      ]
+    }
+  }
+}

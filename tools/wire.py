@@ -38,7 +38,7 @@ def unwired(name, text):
 def wired(name, text):
     anchor = ANCHORS[name]
     if text.count(anchor) != 1:
-        sys.exit(f"Point d'ancrage introuvable dans {name}")
+        sys.exit(f"Anchor not found in {name}")
     return IMPORT + text.replace(anchor, anchor + ENTRIES[name])
 
 

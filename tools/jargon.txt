@@ -1,0 +1,25 @@
+<u><font color=""></font></u>
+illogical-impulse Settings
+Radio Tux
+Nyan nyan
+Snake II
+Night shift
+Deep focus
+Double focus
+1UP Focus
+Promethee Code
+Crypto Code
+Update Todos
+esc to interrupt
+II-MACHINES REV 5
+ORCA 8-BIT REV 5
+ZION MAINFRAME 1999
+GAME OVER
+game over
+INSERT COIN
+NO SIG
+kernel panic
+Linux version 7.2-arch1
+No route to
+Reached target
+crypto.target

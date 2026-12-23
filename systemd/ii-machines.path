@@ -4,6 +4,7 @@ Description=Reinstall illogical-impulse extensions after an upgrade
 [Path]
 PathChanged=%h/.config/quickshell/ii/modules/ii/bar
 PathChanged=%h/.config/ii-machines/themes
+PathChanged=%h/.config/ii-machines/modules
 
 [Install]
 WantedBy=default.target

@@ -1,0 +1,47 @@
+{
+  "api": 1,
+  "title": "Kit",
+  "slots": {
+    "kit.backdrop": {
+      "purpose": "landscape behind the popups, the sidebar and the settings window",
+      "receives": [
+        "vitals",
+        "relief",
+        "stations",
+        "sleepers",
+        "module"
+      ]
+    },
+    "kit.wallpaper": {
+      "purpose": "desktop wallpaper",
+      "receives": [
+        "vitals",
+        "relief"
+      ]
+    },
+    "kit.tile": {
+      "purpose": "button of the right sidebar",
+      "receives": [
+        "place",
+        "lit",
+        "hovered",
+        "pressed"
+      ]
+    },
+    "kit.plate": {
+      "purpose": "background of a panel",
+      "receives": [
+        "place",
+        "hot",
+        "title"
+      ]
+    },
+    "kit.meter": {
+      "purpose": "gauge",
+      "receives": [
+        "ratio",
+        "ink"
+      ]
+    }
+  }
+}

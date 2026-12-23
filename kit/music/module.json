@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "title": "Music",
+  "layout": "crypto",
+  "slots": {
+    "music.popup": {
+      "purpose": "whole music popup",
+      "receives": []
+    },
+    "music.scene": {
+      "purpose": "animation of the music popup, standard look",
+      "receives": [
+        "vitals"
+      ]
+    }
+  }
+}

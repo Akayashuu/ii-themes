@@ -1,0 +1,19 @@
+{
+  "api": 1,
+  "title": "Overview",
+  "slots": {
+    "overview.scene": {
+      "purpose": "landscape behind the `grid` layout",
+      "receives": [
+        "vitals",
+        "relief"
+      ]
+    },
+    "overview.realm": {
+      "purpose": "whole overview",
+      "receives": [
+        "atlas"
+      ]
+    }
+  }
+}

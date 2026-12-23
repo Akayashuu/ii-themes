@@ -21,16 +21,6 @@
   "fields": ["used", "total", "free", "percent"],
   "warnings": { "ram": 95, "swap": 85, "disk": 90, "cpu": 90 },
   "machines": [
-    {
-      "name": "Fixe",
-      "icon": "desktop_windows",
-      "disks": ["/", "/home", "/mnt/ssd"]
-    },
-    {
-      "name": "Portable",
-      "icon": "laptop_windows",
-      "host": "portable",
-      "disks": ["/"]
-    }
+    { "icon": "desktop_windows", "disks": "auto" }
   ]
 }

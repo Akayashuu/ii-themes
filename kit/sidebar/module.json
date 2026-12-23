@@ -1,0 +1,13 @@
+{
+  "api": 1,
+  "title": "Right sidebar",
+  "layout": "promethee",
+  "slots": {
+    "sidebar.scene": {
+      "purpose": "animation of the right sidebar, standard look",
+      "receives": [
+        "vitals"
+      ]
+    }
+  }
+}

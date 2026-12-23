@@ -1,0 +1,21 @@
+{
+  "api": 1,
+  "title": "Bar",
+  "slots": {
+    "bar.music": {
+      "purpose": "music in the bar, clicks already handled",
+      "receives": []
+    },
+    "bar.clock": {
+      "purpose": "clock of the bar, horizontal or vertical",
+      "receives": []
+    },
+    "bar.world": {
+      "purpose": "scenery of the vertical bar, embers by default",
+      "receives": [
+        "vitals",
+        "windows"
+      ]
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "api": 1,
+  "title": "Promethee",
+  "widget": "PrometheeWidget.qml",
+  "layout": "promethee",
+  "slots": {
+    "promethee.badge": {
+      "purpose": "Promethee in the bar, clicks already handled",
+      "receives": [
+        "pressed",
+        "holdDuration"
+      ]
+    },
+    "promethee.mark": {
+      "purpose": "Promethee emblem of the vertical bar",
+      "receives": [
+        "lit",
+        "halted",
+        "progress"
+      ]
+    },
+    "promethee.popup": {
+      "purpose": "whole Promethee popup",
+      "receives": []
+    },
+    "promethee.scene": {
+      "purpose": "animation of the Promethee popup, standard look",
+      "receives": [
+        "vitals"
+      ]
+    }
+  }
+}

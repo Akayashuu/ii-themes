@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+quick=(test_sources test_packages test_commands)
+slow=(
+    test_install
+    test_personal_packages
+    test_settings_window.EnglishSettingsWindowTest
+    test_settings_window.FrenchSettingsWindowTest
+)
+case ${1:-all} in
+    all) suites=("${quick[@]}" "${slow[@]}") ;;
+    quick) suites=("${quick[@]}") ;;
+    *) suites=("$@") ;;
+esac
+
+cd "$(dirname "$(readlink -f "$0")")"
+reports=$(mktemp -d)
+trap 'rm -rf "${reports:?}"' EXIT
+running=()
+for suite in "${suites[@]}"; do
+    python3 -B -m unittest "$suite" >"$reports/$suite" 2>&1 &
+    running+=($!)
+done
+
+verdict=0
+for index in "${!suites[@]}"; do
+    if wait "${running[index]}"; then
+        printf 'ok      %s\n' "${suites[index]}"
+    else
+        verdict=1
+        printf 'failed  %s\n' "${suites[index]}"
+        cat "$reports/${suites[index]}"
+    fi
+done
+exit "$verdict"

@@ -1,0 +1,74 @@
+# Settings
+
+`~/.config/ii-machines/config.json`, see [`config.example.json`](../config.example.json). The Settings window (`Super+I`) writes the same file and leaves the other keys alone. If the file holds an error, the window says so and writes nothing.
+
+## Look
+
+| Key | Value |
+|---|---|
+| `theme` | name of a [theme](themes.md), `random`, or `promethee` for the plain dark card |
+| `random` | `themes`: names to draw from, empty for every animated theme. `every`: `popup`, `hour` or `day` |
+| `accent` | main colour, empty for the one of the theme |
+| `animations` | `false` freezes the pixel art |
+
+```json
+"theme": "random",
+"random": { "themes": ["space", "japan", "campfire"], "every": "hour" }
+```
+
+## Surfaces
+
+`ii` always gives the original surface back.
+
+| Key | Value |
+|---|---|
+| `barLook` | vertical bar: `theme` or `ii` |
+| `barWidth` | width of that bar, from 56 to 96 pixels, 64 by default |
+| `sidebar` | right sidebar and its Wi-Fi, Bluetooth, sound and night light pages: `theme` or `ii` |
+| `settings` | Settings window: `theme` or `ii` |
+| `overview` | `theme`, `ii`, or one layout for every theme: `orbit`, `quest`, `tubes`, `skyline`, `circuit`, `grid` |
+| `wallpaper` | `theme`: animated, except behind a fullscreen window or the lock screen. `free`: animated on an empty workspace only. `still`: fixed image. `ii`: wallpaper of the shell |
+| `launcher` | `true` brings back the button of the left sidebar, hidden by default |
+
+If the Settings window is on `ii`, `ii-machines edit` opens the file to go back.
+
+## Modules
+
+| Key | Value |
+|---|---|
+| `bar` | [modules](modules.md) of the bar, in order: `promethee`, `crypto`, or your own |
+| `modules` | options of each module, read when the shell starts: `promethee.socket`, `promethee.binary`, `crypto.binary` |
+
+## Machines
+
+| Key | Value |
+|---|---|
+| `layout` | `columns` (side by side) or `rows` (stacked, one landscape each) |
+| `refreshSeconds` | time between two readings |
+| `metrics` | `ram`, `swap`, `cpu`, `disk`. The first one that is not a disk is highlighted |
+| `fields` | `used`, `free`, `total`, `percent`. The first one is the big figure |
+| `warnings` | alert threshold of each metric, in percent |
+| `machines` | list of machines |
+
+| Key of a machine | Value |
+|---|---|
+| `name` | name shown |
+| `icon` | Material symbol |
+| `host` | SSH alias, absent for the local machine |
+| `disks` | `"auto"` or a list of mount points |
+| `battery` | `false` hides the battery, shown when there is one |
+| `scene` | animated theme of its own, in the standard look only |
+| `metrics`, `fields` | same as above, for this machine only |
+
+## Gestures of the vertical bar
+
+| Part | Use |
+|---|---|
+| Workspaces | click to go, `+` opens the first free one, right click for the overview |
+| Music | left opens the player, middle pauses, right plays the next track |
+| Clock, Promethee, crypto, resources | hover for the popup |
+| Tray | the arrow unfolds the hidden icons |
+| Status | click on the volume or the microphone to mute, on the rest for the right sidebar |
+| Free spaces | the wheel sets the brightness in the upper one, the volume in the lower one |
+
+In the overview, a click opens a workspace or a window, a middle click closes the window, and a window can be dragged to another workspace. Typing starts the search.

@@ -1,0 +1,261 @@
+# Themes
+
+A theme is a folder. It gives colours, then redraws the [slots](slots.md) it wants. Everything it leaves alone keeps the standard look, in its colours.
+
+- [Themes of the kit](#themes-of-the-kit)
+- [Write a theme](#write-a-theme)
+- [Draw a panorama](#draw-a-panorama)
+- [Panels](#panels)
+- [Bar](#bar)
+- [Wallpaper](#wallpaper)
+- [Overview](#overview)
+- [Start from another theme](#start-from-another-theme)
+
+## Themes of the kit
+
+All machines share one landscape. Memory shapes the relief, the processor sets the speed, and characters walk from one machine to the next.
+
+| Theme | Landscape | What moves |
+|---|---|---|
+| `ascii` | night sea, chests for the disks | an orca leaps between machines |
+| `shell` | rings and a smooth wave, colours of the shell | the wave |
+| `chaaaaa` | flowered valley, one big cat per machine | the kittens |
+| `france` | Eiffel tower, street plates, metro line gauges | the river boat and the fireworks |
+| `bretagne` | lighthouse and Breton flag | the boats and the beam |
+| `city` | synthwave city, one tower per measure | the cars and the airship |
+| `japan` | mount Fuji, red sun, paper wishes | the junk and the crane |
+| `campfire` | forest, one fire per machine | the fox |
+| `space` | cockpit, ringed planet, dials | the rocket and the astronaut |
+| `deepseek` | sea floor, one submarine on the depth scale | the whale and the shoal |
+| `mistral` | striped sunset, windmill | the kite and the gusts |
+| `llama` | Andes, one summit and its flag per machine | the llama caravan |
+| `noel` | one tree per machine, presents for the disks | the sleigh |
+| `rainbow` | starry sky, rainbow gauges | the cat and its trail |
+| `tux` | northern lights and a boot log | the penguins |
+| `gemini` | constellation, a ribbon links the stars | the ribbon and the sparks |
+| `gpt` | one conversation | the logo on the wave |
+| `claude` | one terminal, one prompt | the mascots |
+| `grok` | black hole and accretion disk | the astronaut |
+| `singularity` | warm variant of `grok`, molten disk | a station in orbit |
+| `matrix` | rain of glyphs and a terminal | the white rabbit |
+| `dvd` | living room, one television per machine | the logo bounces between screens |
+| `snake` | LCD screen | a snake circles the machines |
+| `tetris` | one shared well | the pieces |
+| `invaders` | one fleet, one bunker per disk | the fleet and the ship |
+| `pong` | one shared court, memory and processor as score | the ball |
+| `promethee` | plain dark card, no landscape | nothing |
+
+A machine that is offline falls asleep under a veil. When all of them are, the landscape turns grey. It turns red when a memory warning is reached.
+
+![Promethee and crypto in six themes](modules.webp)
+
+## Write a theme
+
+```sh
+ii-machines new aurora
+ii-machines apply
+ii-machines theme aurora
+```
+
+`new` copies [the template](../templates/theme) to `~/.config/ii-machines/themes/aurora`. The folder is watched: saving its manifest or its files applies it again.
+
+```
+aurora/
+├── theme.json
+├── Aurora.qml
+├── preview.png
+└── translations/
+    └── fr.json
+```
+
+| File | Role |
+|---|---|
+| `theme.json` | manifest, required |
+| `Aurora.qml` | theme itself, required, named after the folder with a capital |
+| `preview.png` | thumbnail of the gallery, 640 x 360. Without it, the gallery shows the colours |
+| `translations/` | words of the theme, see [Translations](translations.md) |
+
+Other `.qml` files of the folder are private components of the theme.
+
+### Manifest
+
+```json
+{
+  "api": 1,
+  "title": "Aurora",
+  "author": "Your name",
+  "groups": ["Space"]
+}
+```
+
+| Key | Value |
+|---|---|
+| `api` | version of the contract the theme was written for, required, `1` today |
+| `title` | name in the gallery |
+| `author` | credit in the gallery |
+| `groups` | filters of the gallery. A new name creates a new filter |
+
+A theme is refused, with the reason in a notification, when its manifest is invalid, when it asks for a newer API, when its main file is missing, when it overrides a slot that does not exist, or when it does not compile.
+
+### Colours
+
+```qml
+import qs.modules.kit.core
+
+Theme {
+    card: "#14161d"
+    accent: "#f2a65a"
+    text: "#f1ece4"
+}
+```
+
+The other tones (`inset`, `band`, `line`, `track`, `muted`, `neutral`, `faint`, `alert`, `positive`) derive from these three and can be set one by one. `family` sets the font. `scene` adds a strip of pixel art to the standard look.
+
+## Draw a panorama
+
+Filling `kit.backdrop` turns every popup into a full landscape. It is drawn once behind all the machines, so compute everything from `width`, never from a fixed position.
+
+```qml
+import QtQuick
+import qs.modules.kit.core
+
+Theme {
+    card: "#14161d"
+    accent: "#f2a65a"
+    text: "#f1ece4"
+
+    Override {
+        slot: "kit.backdrop"
+
+        World {
+            id: world
+            swing: 56
+
+            PixelScene {
+                anchors.fill: parent
+                still: true
+                vitals: world.vitals
+                cue: world.outline
+                onDrawn: context => {
+                    for (let x = 0; x < columns; x++) {
+                        const top = Math.round(world.surfaceAt(x * 3) / 3);
+                        paintBlock(context, x, top, 1, rows - top, tint);
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+| Element | Role |
+|---|---|
+| `World.surfaceAt(x)` | height of the ground at `x`: memory of each machine, progress of the level, price of the coin, daylight or sound |
+| `World.horizon`, `World.swing` | mean height and amplitude of the relief |
+| `World.module` | composition to follow: `machines`, `promethee` or `crypto` |
+| `World.subject` | module really shown, `clock` and `music` included |
+| `World.stations`, `World.sleepers` | number of machines, and which ones sleep |
+| `World.travel`, `World.crossing(distance, width)` | distance covered at the pace of the processor, and position of a character crossing the panorama |
+| `PixelScene.still`, `PixelScene.cue` | fixed scenery, painted again only when `cue` changes. Use it for all that does not move |
+| `PixelSprite`, `PixelText` | animated character, text in pixels |
+| `BlackHole`, `Accretion` | chunky pixel shaders, set by `centre`, `girth`, `lean`, `heat` and `grain` |
+
+`vitals` holds `awake`, `asleep`, `level`, `agitation` and `stormy`.
+
+## Panels
+
+`skin: Skin { ... }` sets the panels laid on the landscape.
+
+| Property | Role |
+|---|---|
+| `plate`, `edge`, `border`, `radius` | background and outline |
+| `ink`, `dim`, `glow`, `alarm`, `rise` | text, secondary text, highlight, alert, gain |
+| `sky`, `skyDim`, `skyShade` | text laid straight on the landscape |
+| `dusk` | veil of an offline machine |
+| `gap`, `padding`, `clearing` | spacing, and height of free sky |
+| `words` | new titles for `promethee`, `level`, `apps`, `crypto`, `coins`, `portfolio`, `clock`, `day`, `calendar`, `tasks` and `music` |
+
+For a complete redesign, override a slot and read the data from the `Promethee`, `Crypto`, `Clock` and `Music` singletons, or from the services of the shell:
+
+```qml
+Override {
+    slot: "bar.clock"
+
+    KitLabel {
+        text: DateTime.time
+    }
+}
+```
+
+## Bar
+
+![The vertical bar](bars.webp)
+
+`Style.vertical` tells the direction of the bar and `Style.dressed` whether it is the one of the kit.
+
+`BarWorld` is the base of `bar.world`. `onSettled` paints the fixed scenery once, `onDrawn` paints what moves. `upper` and `lower` are the two free spaces, in cells. `patrol`, `drop`, `stamp` and `sprinkle` cross, fall, draw and sparkle. `drift` moves faster when the processor works.
+
+`BarMark` is the base of `promethee.mark` and `crypto.mark`, a canvas of 22 by 18 cells painted in `onDrawn`. `disc`, `flame` and `stamp` draw, `engrave` carves the symbol of the followed coin. Pause and price alert are added on their own. Without these slots, the original logos stay.
+
+![The emblems of each theme](marks.png)
+
+## Wallpaper
+
+The wallpaper reuses the panorama, with nothing to write.
+
+| Property | Role | Default |
+|---|---|---|
+| `outlook` | composition to follow: `machines`, `promethee` or `crypto` | `machines` |
+| `skyline` | height of the horizon | `0.7` |
+| `definition` | number of pixel rows | `480` |
+| `focalHeight` | height of the main subject, used to frame the search bar | `165` |
+
+`World.vista` is `true` when the landscape is the wallpaper.
+
+## Overview
+
+![Six layouts of the overview](overviews.webp)
+
+```qml
+import qs.modules.kit.core
+import qs.modules.kit.overview
+
+Theme {
+    accent: "#f2a65a"
+
+    Override {
+        slot: "overview.realm"
+
+        Quest {
+            land: "#6f9a56"
+            hero: Flora.cat
+        }
+    }
+}
+```
+
+| Layout | Main settings |
+|---|---|
+| `Orbit` | `heart` (`Globe`, `Vortex` or a component), `tracers` |
+| `Quest` | `land`, `water`, `trail`, `lakes`, `flora`, `landmarks`, `hero`, `heroInks`, `flyer` |
+| `Tubes` | `wall`, `shells`, `game` (`pong`, `dvd`, `snake`, `invaders`, `tetris`) |
+| `Skyline` | `neon`, `zenith`, `dusk`, `walls`, `cars` |
+| `Circuit` | `board`, `copper`, `resin`, `pulses`, `mascot`, `silkscreen` |
+
+For a new layout, start from `Realm`: `berth(place)` places a workspace, `casing` draws around it, `cover` draws in front. Windows, clicks, dragging and search are already handled.
+
+## Start from another theme
+
+Import its folder and change what you want. `Singularity.qml` starts from `Grok` this way:
+
+```qml
+import qs.modules.kit.core
+import qs.modules.kit.themes.grok
+
+Grok {
+    card: "#0b0605"
+    accent: "#ff9a4a"
+}
+```
+
+A theme written as a single file in `~/.config/ii-machines/themes` still works. The kit wraps it in a folder while installing.
