@@ -26,6 +26,7 @@ class Sandbox:
         self.settings = self.home / "config" / "ii-themes"
         self.config = self.settings / "config.json"
         self.shell = self.home / "config" / "quickshell" / "ii"
+        self.shell_config = self.home / "config" / "illogical-impulse" / "config.json"
         self.calls = self.home / "calls.log"
         self.terminals = self.home / "terminals"
         self.terminals.mkdir()
@@ -44,6 +45,7 @@ class Sandbox:
             "II_THEMES_TERMINALS": str(self.terminals),
         }
         self.write_config({"theme": "grok", "machines": []})
+        self.shell_config.parent.mkdir()
 
     @staticmethod
     def _install_fakes(folder):

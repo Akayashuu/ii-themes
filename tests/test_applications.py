@@ -79,9 +79,7 @@ class ApplicationsTest(SandboxedTest):
         shutil.copytree(SOURCE, self.brush.parent, ignore=shutil.ignore_patterns("__pycache__"))
 
     def configure(self, **theming):
-        folder = self.sandbox.home / "config" / "illogical-impulse"
-        folder.mkdir(exist_ok=True)
-        (folder / "config.json").write_text(json.dumps({"appearance": {"wallpaperTheming": theming}}))
+        self.sandbox.shell_config.write_text(json.dumps({"appearance": {"wallpaperTheming": theming}}))
 
     def brushed(self, *arguments):
         outcome = self.sandbox.run(sys.executable, "-B", str(self.brush), *arguments)

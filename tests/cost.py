@@ -90,9 +90,7 @@ def every_theme():
 
 
 def stand_the_bar(sandbox):
-    settings = sandbox.home / "config" / "illogical-impulse" / "config.json"
-    settings.parent.mkdir(parents=True, exist_ok=True)
-    settings.write_text(json.dumps({"bar": {"vertical": True}}))
+    sandbox.shell_config.write_text(json.dumps({"bar": {"vertical": True}}))
 
 
 @contextmanager

@@ -67,9 +67,7 @@ class LanguageTest(SandboxedTest):
         self.assertEqual(self.sandbox.kit("theme", "japan").stdout, "Thème : japan\n")
 
     def test_the_language_chosen_in_ii_comes_first(self):
-        chosen = self.sandbox.home / "config" / "illogical-impulse" / "config.json"
-        chosen.parent.mkdir(parents=True)
-        chosen.write_text('{"language": {"ui": "en_US"}}')
+        self.sandbox.shell_config.write_text('{"language": {"ui": "en_US"}}')
         self.assertEqual(self.sandbox.kit("theme", "japan").stdout, "Theme: japan\n")
 
     def test_a_personal_translation_wins(self):
