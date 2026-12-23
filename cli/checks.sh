@@ -1,8 +1,15 @@
+expose_to_scanner() {
+    local candidate=$1 name
+    for name in shell settings welcome; do
+        [[ ! -f $candidate/$name.qml ]] || mv "$candidate/$name.qml" "$candidate/Candidate${name^}.qml"
+    done
+}
+
 compiles() {
     local candidate=$work_dir/candidate log=$work_dir/check.log checker verdict=1
     rm -rf "${work_dir:?}/candidate"
     cp -a "$1" "$candidate"
-    mv "$candidate/shell.qml" "$candidate/CandidateShell.qml"
+    expose_to_scanner "$candidate"
     cp "$source_dir/tools/check.qml" "$candidate/shell.qml"
     : >"$log"
     timeout 30 qs -p "$candidate" --no-color >"$log" 2>&1 &

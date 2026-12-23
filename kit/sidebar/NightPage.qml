@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs.services
 import qs.modules.common
+import qs.modules.kit.controls
 import qs.modules.kit.core
 
 SidePage {
@@ -49,7 +50,7 @@ SidePage {
     Plate {
         width: parent.width
 
-        SideGauge {
+        KitSlider {
             icon: "local_fire_department"
             name: Lang.tr("Warmth")
             value: `${root.night.colorTemperature} K`
@@ -57,7 +58,7 @@ SidePage {
             ink: Tones.blend("#ffd9a0", "#ff7a2e", root.warmth)
             onMoved: ratio => root.night.colorTemperature = Math.round((6500 - ratio * 5300) / 100) * 100
         }
-        SideGauge {
+        KitSlider {
             visible: Number.isFinite(root.display?.brightness)
             icon: "wb_sunny"
             name: Lang.tr("Brightness")
@@ -65,7 +66,7 @@ SidePage {
             ratio: root.display?.brightness ?? 0
             onMoved: ratio => root.display.setBrightness(ratio)
         }
-        SideGauge {
+        KitSlider {
             icon: "contrast"
             name: Lang.tr("Gamma")
             value: Lang.percent(Hyprsunset.gamma)

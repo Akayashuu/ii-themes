@@ -1,0 +1,9 @@
+{
+  "api": 1,
+  "title": "Applications",
+  "surfaces": {
+    "applications": {
+      "title": "Borders and apps"
+    }
+  }
+}

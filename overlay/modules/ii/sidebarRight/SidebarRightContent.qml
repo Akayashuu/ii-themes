@@ -1,22 +1,19 @@
 import QtQuick
+import qs.modules.kit.core
 import qs.modules.kit.sidebar
 
 FocusScope {
     focus: true
 
-    Loader {
+    Surface {
         anchors.fill: parent
         focus: true
-        sourceComponent: Drawer.themed ? themed : original
-    }
-
-    Component {
-        id: themed
-        KitSidebar {}
-    }
-
-    Component {
-        id: original
-        UpstreamSidebarRightContent {}
+        dressed: Drawer.themed
+        themed: Component {
+            KitSidebar {}
+        }
+        original: Component {
+            UpstreamSidebarRightContent {}
+        }
     }
 }

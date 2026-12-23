@@ -22,13 +22,43 @@
 
 | Key | Value |
 |---|---|
-| `barLook` | vertical bar: `theme` or `ii` |
-| `barWidth` | width of that bar, from 56 to 96 pixels, 64 by default |
+| `barLook` | bar, vertical or horizontal: `theme` or `ii` |
+| `barWidth` | width of the vertical bar, from 56 to 96 pixels, 64 by default |
 | `sidebar` | right sidebar and its Wi-Fi, Bluetooth, sound and night light pages: `theme` or `ii` |
 | `settings` | Settings window: `theme` or `ii` |
 | `overview` | `theme`, `ii`, or one layout for every theme: `orbit`, `quest`, `tubes`, `skyline`, `circuit`, `grid` |
 | `wallpaper` | `theme`: animated, except behind a fullscreen window or the lock screen. `free`: animated on an empty workspace only. `still`: fixed image. `ii`: wallpaper of the shell |
 | `launcher` | `true` brings back the button of the left sidebar, hidden by default |
+| `surfaces` | the other pieces, `theme` or `ii` each |
+
+```json
+"surfaces": { "lock": "ii", "applications": "ii" }
+```
+
+<!-- surfaces -->
+
+| Key | Surface |
+|---|---|
+| `applications` | Borders and apps |
+| `assistant` | Left sidebar |
+| `capture` | Screen capture |
+| `cheatsheet` | Keyboard shortcuts |
+| `dock` | Dock |
+| `gallery` | Wallpaper selector |
+| `indicators` | Volume and brightness |
+| `keyboard` | On screen keyboard |
+| `lock` | Lock screen |
+| `notices` | Notifications |
+| `player` | Media player |
+| `polkit` | Administrator password |
+| `session` | Session menu |
+| `shell` | Rest of the shell |
+
+<!-- /surfaces -->
+
+`assistant` keeps the conversation of the shell, so it needs `shell` on `theme` too.
+
+`applications` goes beyond the shell. It colours the window borders, kitty and the terminals that read the sequences of the shell, fuzzel and GTK. The originals are kept in `~/.local/state/ii-machines/applications` and come back with `ii` or `ii-machines uninstall`. A file changed by something else in the meantime is left alone. The switches of the shell for applications and terminals are followed. An open GTK application changes when it restarts, and Qt applications keep the colours of the wallpaper.
 
 If the Settings window is on `ii`, `ii-machines edit` opens the file to go back.
 

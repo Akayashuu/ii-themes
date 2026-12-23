@@ -1,0 +1,26 @@
+{
+  "api": 1,
+  "title": "Notifications",
+  "surfaces": {
+    "notices": {
+      "title": "Notifications"
+    }
+  },
+  "slots": {
+    "notices.scene": {
+      "purpose": "animation beside a notification, 270 by 78 pixels, cropped to its middle",
+      "receives": [
+        "vitals"
+      ]
+    },
+    "notices.emblem": {
+      "purpose": "whole picture beside a notification, about 78 pixels high",
+      "receives": [
+        "vitals",
+        "picture",
+        "icon",
+        "summary"
+      ]
+    }
+  }
+}

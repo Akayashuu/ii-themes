@@ -42,6 +42,13 @@
         "ratio",
         "ink"
       ]
+    },
+    "kit.strand": {
+      "purpose": "thin strip of landscape behind the horizontal bar and the dock, its ground at horizon",
+      "receives": [
+        "vitals",
+        "horizon"
+      ]
     }
   }
 }

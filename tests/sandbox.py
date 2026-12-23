@@ -14,7 +14,7 @@ FAKE = ROOT / "tests" / "fakes" / "silent"
 INSTALLED_SHELL = Path(os.environ.get("II_SHELL", Path.home() / ".config" / "quickshell" / "ii"))
 FAKED = """
     bluetoothctl brightnessctl ddcutil gsettings hyprctl hyprlock hyprpicker hyprsunset killall kwriteconfig6
-    loginctl matugen nmcli notify-send pkexec pkill rfkill ssh sudo systemctl warp-cli wl-copy xdg-open
+    loginctl matugen nmcli notify-send pkexec pkill rfkill ssh sudo systemctl warp-cli wl-copy xdg-open ydotool
 """.split()
 FRENCH = "fr_FR.UTF-8"
 ENGLISH = "en_US.UTF-8"
@@ -27,6 +27,8 @@ class Sandbox:
         self.config = self.settings / "config.json"
         self.shell = self.home / "config" / "quickshell" / "ii"
         self.calls = self.home / "calls.log"
+        self.terminals = self.home / "terminals"
+        self.terminals.mkdir()
         self._install_fakes(self.home / "bin")
         self.environment = {
             **{name: value for name, value in os.environ.items() if not name.startswith(("LC_", "HYPRLAND_"))},
@@ -37,6 +39,7 @@ class Sandbox:
             "XDG_STATE_HOME": str(self.home / "state"),
             "XDG_CACHE_HOME": str(self.home / "cache"),
             "FAKE_LOG": str(self.calls),
+            "II_MACHINES_TERMINALS": str(self.terminals),
         }
         self.write_config({"theme": "grok", "machines": []})
 

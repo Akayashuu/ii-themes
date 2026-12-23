@@ -8,8 +8,8 @@ import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.models
 import qs.modules.common.widgets
+import qs.modules.kit.controls
 import qs.modules.kit.core
-import qs.modules.kit.sidebar
 
 MouseArea {
     id: root
@@ -157,7 +157,7 @@ MouseArea {
 
         Repeater {
             model: (root.entry?.actions ?? []).slice(0, 4)
-            delegate: SideButton {
+            delegate: KitButton {
                 required property var modelData
                 readonly property bool pictured: modelData.iconType === LauncherSearchResult.IconType.System && (modelData.iconName ?? "") !== ""
                 implicitWidth: 32

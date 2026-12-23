@@ -1,0 +1,9 @@
+{
+  "api": 1,
+  "title": "On screen keyboard",
+  "surfaces": {
+    "keyboard": {
+      "title": "On screen keyboard"
+    }
+  }
+}

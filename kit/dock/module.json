@@ -1,0 +1,9 @@
+{
+  "api": 1,
+  "title": "Dock",
+  "surfaces": {
+    "dock": {
+      "title": "Dock"
+    }
+  }
+}

@@ -3,6 +3,7 @@ import Quickshell
 import qs
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.modules.kit.controls
 import qs.modules.kit.core
 
 FocusScope {
@@ -61,7 +62,7 @@ FocusScope {
         opacity: root.travel
         spacing: 6
 
-        SideButton {
+        KitButton {
             visible: root.program !== ""
             icon: "settings"
             hint: Lang.tr("Open the full settings")
@@ -70,7 +71,7 @@ FocusScope {
                 GlobalStates.sidebarRightOpen = false;
             }
         }
-        SideButton {
+        KitButton {
             icon: "chevron_left"
             text: Lang.tr("Back")
             hint: Lang.tr("Esc")

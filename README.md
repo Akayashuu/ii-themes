@@ -2,7 +2,7 @@
 
 [Français](README.fr.md)
 
-Themes and modules for [illogical-impulse](https://github.com/end-4/dots-hyprland) (Quickshell). One theme redraws the bar, the popups, the right sidebar, the overview, the Settings window and the wallpaper. The kit reinstalls itself after every update of the shell.
+Themes and modules for [illogical-impulse](https://github.com/end-4/dots-hyprland) (Quickshell). One theme redraws the whole shell, from the bar to the lock screen, and colours the window borders, the terminal and the applications. The kit reinstalls itself after every update of the shell.
 
 ![The animated themes](docs/themes.webp)
 

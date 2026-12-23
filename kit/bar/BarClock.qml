@@ -7,33 +7,45 @@ import qs.services
 MouseArea {
     id: root
     readonly property date today: DateTime.clock.date
-    implicitHeight: column.implicitHeight
+    readonly property bool vertical: Style.vertical
+
+    implicitWidth: strip.implicitWidth
+    implicitHeight: strip.implicitHeight
     hoverEnabled: !Config.options.bar.tooltips.clickToShow
 
-    Column {
-        id: column
-        width: parent.width
-        spacing: 7
+    Grid {
+        id: strip
+        columns: root.vertical ? 1 : 2
+        rowSpacing: 7
+        columnSpacing: 12
+        horizontalItemAlignment: Grid.AlignHCenter
+        verticalItemAlignment: Grid.AlignVCenter
 
         Slot {
-            width: parent.width
+            width: root.vertical ? root.width : implicitWidth
             name: "bar.clock"
             fallback: Component {
                 Item {
+                    implicitWidth: digits.implicitWidth
                     implicitHeight: digits.implicitHeight
 
-                    Column {
+                    Grid {
                         id: digits
-                        width: parent.width
-                        spacing: Style.pixelated ? 6 : 0
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        columns: root.vertical ? 1 : count
+                        rowSpacing: Style.pixelated ? 6 : 0
+                        columnSpacing: 6
+                        horizontalItemAlignment: Grid.AlignHCenter
+                        verticalItemAlignment: Grid.AlignBottom
+                        readonly property int count: model.length
+                        readonly property var model: DateTime.time.split(/[: ]/)
 
                         Repeater {
-                            model: DateTime.time.split(/[: ]/)
+                            model: digits.model
                             delegate: BarFigure {
                                 required property string modelData
                                 required property int index
-                                anchors.horizontalCenter: parent?.horizontalCenter
-                                grain: index < 2 ? 4 : 2
+                                grain: index > 1 ? 2 : root.vertical ? 4 : 3
                                 color: index === 1 ? Style.skin.glow : Style.skin.ink
                                 text: modelData.padStart(2, "0")
                             }
@@ -43,7 +55,6 @@ MouseArea {
             }
         }
         BarLabel {
-            anchors.horizontalCenter: parent.horizontalCenter
             text: Lang.date(root.today, "ddd d").replace(".", "")
         }
     }

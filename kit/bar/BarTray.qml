@@ -7,14 +7,19 @@ import qs.modules.ii.bar
 import qs.modules.kit.core
 import qs.services
 
-Column {
+Grid {
     id: root
     property bool unfolded: false
     property var menu: null
     readonly property list<var> hidden: TrayService.unpinnedItems
     readonly property list<var> pinned: TrayService.pinnedItems
 
+    readonly property bool vertical: Style.vertical
+
+    columns: vertical ? 1 : 2
     spacing: 4
+    verticalItemAlignment: Grid.AlignVCenter
+    horizontalItemAlignment: Grid.AlignHCenter
     visible: hidden.length + pinned.length > 0
 
     function present(window) {
@@ -34,8 +39,7 @@ Column {
     }
 
     Grid {
-        anchors.horizontalCenter: parent.horizontalCenter
-        columns: 2
+        columns: root.vertical ? 2 : Math.max(1, root.hidden.length + root.pinned.length)
         spacing: 6
 
         Repeater {
@@ -63,10 +67,10 @@ Column {
     }
 
     BarButton {
-        width: parent.width
-        height: 20
+        width: root.vertical ? root.width : 20
+        height: root.vertical ? 20 : 28
         visible: root.hidden.length > 0
-        icon: root.unfolded ? "keyboard_arrow_down" : "keyboard_arrow_up"
+        icon: root.vertical ? root.unfolded ? "keyboard_arrow_down" : "keyboard_arrow_up" : root.unfolded ? "chevron_left" : "chevron_right"
         ink: Style.barSoft
         onClicked: root.unfolded = !root.unfolded
     }

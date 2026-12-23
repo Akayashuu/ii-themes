@@ -11,6 +11,7 @@ Theme {
     skyline: 0.78
 
     skin: Skin {
+        frame: ["#ffc861", "#ff7a2f", "#8a2f1a"]
         plate: "#3b2618"
         edge: "#7a5233"
         ink: "#fff3e2"

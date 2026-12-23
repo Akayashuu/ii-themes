@@ -1,0 +1,20 @@
+{
+  "api": 1,
+  "title": "Keyboard shortcuts",
+  "surfaces": {
+    "cheatsheet": {
+      "title": "Keyboard shortcuts"
+    }
+  },
+  "slots": {
+    "cheatsheet.map": {
+      "purpose": "map of the keyboard: every key of keys ({ names, label, x, y, breadth }, in key widths) inside a span of columns by rows, the names in lit being the chosen shortcut and those in known having one",
+      "receives": [
+        "keys",
+        "span",
+        "lit",
+        "known"
+      ]
+    }
+  }
+}

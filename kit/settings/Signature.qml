@@ -1,5 +1,6 @@
 import QtQuick
 import qs.modules.kit.core
+import qs.modules.kit.outfit
 
 Item {
     id: root

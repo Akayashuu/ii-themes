@@ -11,45 +11,9 @@ Panorama {
     relief: Music.relief
     module: "music"
 
-    PixelText {
-        x: 15
-        y: 15
-        text: root.skin.word("music", Lang.tr("Music"))
-        color: root.skin.sky
-        shade: root.skin.skyShade
-    }
-    PixelText {
-        anchors.right: parent.right
-        anchors.rightMargin: 15
-        y: 15
-        text: Music.stateLabel
-        color: Music.playing ? root.skin.sky : root.skin.skyDim
-        shade: root.skin.skyShade
-    }
-
-    MusicCover {
-        id: cover
-        x: 15
-        y: 42
-        width: 62
-        height: 62
-        radius: root.skin.radius / 2
-    }
-    MusicTitle {
-        x: 90
-        y: 46
-        width: parent.width - 105
-    }
-    KitLabel {
-        x: 90
-        y: 78
-        width: parent.width - 105
-        elide: Text.ElideRight
-        font.weight: Font.DemiBold
-        color: root.skin.sky
-        style: Text.Raised
-        styleColor: root.skin.skyShade
-        text: Music.artist
+    MusicMarquee {
+        width: parent.width
+        track: Music.track
     }
 
     Column {

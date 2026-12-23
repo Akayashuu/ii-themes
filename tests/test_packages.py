@@ -44,6 +44,18 @@ class PackagesTest(unittest.TestCase):
         self.rejections()
         self.assertEqual(self.themes()["aurora"]["title"], "Aurora")
 
+    def test_a_surface_is_indexed_with_its_module(self):
+        surfaces = {"tray": {"title": "Tray"}}
+        self.write("kit/tray/module.json", {"api": 1, "surfaces": surfaces})
+        self.assertEqual(self.rejections(), {})
+        self.assertEqual(json.loads((self.kit / "modules.json").read_text())["tray"]["surfaces"], surfaces)
+
+    def test_a_malformed_surface_is_rejected(self):
+        for surfaces in (["tray"], {"tray": "Tray"}, {"tray": {}}, {"tray": {"title": 3}}):
+            with self.subTest(surfaces):
+                self.write("kit/tray/module.json", {"api": 1, "surfaces": surfaces})
+                self.assertEqual(self.rejections(), {"tray": "its surfaces have the wrong type"})
+
     def test_a_faulty_theme_is_removed_with_its_reason(self):
         faults = {
             "it needs a newer version of the kit": {"manifest": {"api": packages.API + 1}},

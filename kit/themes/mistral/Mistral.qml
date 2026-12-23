@@ -61,6 +61,7 @@ Theme {
     ]
 
     skin: Skin {
+        frame: theme.stripes
         plate: Qt.alpha("#170f0a", 0.94)
         edge: "#5c2a10"
         ink: "#fff0c3"

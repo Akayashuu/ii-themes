@@ -20,7 +20,7 @@ GridLayout {
             required property string modelData
             readonly property url widget: Modules.widgetOf(modelData)
             Layout.fillWidth: root.vertical
-            sourceComponent: Style.dressed ? panelled : root.vertical ? stacked : grouped
+            sourceComponent: Style.dressed ? root.vertical ? panelled : bare : root.vertical ? stacked : grouped
 
             Component {
                 id: grouped
@@ -29,6 +29,13 @@ GridLayout {
                         Layout.alignment: Qt.AlignVCenter
                         source: entry.widget
                     }
+                }
+            }
+
+            Component {
+                id: bare
+                Loader {
+                    source: entry.widget
                 }
             }
 

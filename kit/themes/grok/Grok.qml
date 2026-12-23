@@ -1,7 +1,8 @@
 import QtQuick
 import qs.modules.kit.core
-import qs.modules.kit.overview
 import qs.modules.kit.machines
+import qs.modules.kit.overview
+import qs.modules.kit.themes.grok
 
 Theme {
     id: theme
@@ -12,6 +13,8 @@ Theme {
 
     property color beam: "#ffffff"
     property color seam: "#3a3a3a"
+    property real pallor: 1
+    property var crew: ({ "#": "#8a8a8a", "w": "#f5f5f5", "k": "#1c1c1c", "g": "#ffffff" })
 
     readonly property var astronautFrames: [
         [
@@ -69,6 +72,11 @@ Theme {
         skyDim: "#b8b8b8"
         skyShade: "#cc000000"
         words: ({
+            locked: Lang.tr("Crew asleep"),
+            session: Lang.tr("Event horizon"),
+            polkit: Lang.tr("Airlock"),
+            gallery: Lang.tr("Observatory"),
+            assistant: Lang.tr("Houston"),
             music: Lang.tr("Frequency"),
             day: Lang.tr("Rotation"),
             tasks: Lang.tr("Objectives"),
@@ -174,7 +182,7 @@ Theme {
                 pixelSize: 3
                 interval: 700
                 frames: theme.astronautFrames
-                inks: ({ "#": "#8a8a8a", "w": "#f5f5f5", "k": "#1c1c1c", "g": "#ffffff" })
+                inks: theme.crew
                 x: frontier.snap(path)
                 y: frontier.snap(frontier.surfaceAt(path + 16) - 32 - 21 * Math.abs(Math.sin(path * 0.035)))
             }
@@ -352,6 +360,69 @@ Theme {
                 height: 9
                 color: ray.ink
             }
+        }
+    }
+
+    Override {
+        slot: "notices.emblem"
+
+        Capture {
+            pallor: theme.pallor
+        }
+    }
+
+    Override {
+        slot: "indicators.scene"
+
+        Well {
+            pallor: theme.pallor
+        }
+    }
+
+    Override {
+        slot: "assistant.signal"
+
+        Transmission {
+            crew: theme.crew
+        }
+    }
+
+    Override {
+        slot: "capture.frame"
+
+        Telescope {}
+    }
+
+    Override {
+        slot: "cheatsheet.map"
+
+        Constellation {}
+    }
+
+    Override {
+        slot: "gallery.frame"
+
+        Viewport {}
+    }
+
+    Override {
+        slot: "lock.scene"
+
+        Slumber {
+            crew: theme.crew
+            frames: theme.astronautFrames
+            lander: theme.landerFrame
+            pallor: theme.pallor
+        }
+    }
+
+    Override {
+        slot: "session.stage"
+
+        Collapse {
+            crew: theme.crew
+            frames: theme.astronautFrames
+            pallor: theme.pallor
         }
     }
 

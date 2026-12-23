@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "title": "Lock screen",
+  "surfaces": {
+    "lock": {
+      "title": "Lock screen"
+    }
+  },
+  "slots": {
+    "lock.scene": {
+      "purpose": "whole lock screen behind the clock: asleep until a password is typed, stormy when it is wrong, its level grows with every character",
+      "receives": [
+        "vitals"
+      ]
+    }
+  }
+}

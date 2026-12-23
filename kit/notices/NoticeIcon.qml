@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.modules.common.functions
+import qs.modules.kit.controls
 import qs.modules.kit.core
 
 Item {

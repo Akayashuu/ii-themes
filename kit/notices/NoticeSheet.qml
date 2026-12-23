@@ -4,6 +4,7 @@ import qs
 import qs.services
 import qs.modules.common.functions
 import qs.modules.common.widgets
+import qs.modules.kit.controls
 import qs.modules.kit.core
 
 Item {
@@ -68,7 +69,7 @@ Item {
         Slab {
             anchors.fill: parent
             raised: false
-            color: Qt.tint(Style.barGround, Qt.alpha(root.notice && Drawer.isCritical(root.notice) ? Style.alert : root.skin.ink, 0.12))
+            color: Qt.tint(Style.barGround, Qt.alpha(root.notice && Notices.isCritical(root.notice) ? Style.alert : root.skin.ink, 0.12))
         }
 
         Column {
@@ -82,7 +83,7 @@ Item {
                 width: parent.width
                 spacing: 8
 
-                NewsIcon {
+                NoticeIcon {
                     id: portrait
                     visible: root.picture !== ""
                     picture: root.picture
@@ -118,7 +119,7 @@ Item {
                 width: parent.width
                 spacing: 6
 
-                SideButton {
+                KitButton {
                     implicitHeight: 26
                     icon: "close"
                     text: Lang.tr("Close")
@@ -127,7 +128,7 @@ Item {
 
                 Repeater {
                     model: root.notice?.actions ?? []
-                    delegate: SideButton {
+                    delegate: KitButton {
                         required property var modelData
                         implicitHeight: 26
                         lit: true
@@ -136,7 +137,7 @@ Item {
                     }
                 }
 
-                SideButton {
+                KitButton {
                     implicitHeight: 26
                     icon: copied.running ? "inventory" : "content_copy"
                     text: copied.running ? Lang.tr("Copied") : Lang.tr("Copy")

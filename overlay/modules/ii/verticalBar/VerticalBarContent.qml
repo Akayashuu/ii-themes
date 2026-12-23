@@ -3,18 +3,14 @@ import qs.modules.kit.bar
 import qs.modules.kit.core
 
 Item {
-    Loader {
+    Surface {
         anchors.fill: parent
-        sourceComponent: Style.dressed ? themed : original
-    }
-
-    Component {
-        id: themed
-        KitBar {}
-    }
-
-    Component {
-        id: original
-        UpstreamVerticalBarContent {}
+        dressed: Style.dressed
+        themed: Component {
+            KitBar {}
+        }
+        original: Component {
+            UpstreamVerticalBarContent {}
+        }
     }
 }

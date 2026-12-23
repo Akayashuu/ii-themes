@@ -16,10 +16,6 @@ Item {
     implicitHeight: Style.roomy ? 54 : 40
     opacity: enabled ? 1 : 0.4
 
-    function aim(position) {
-        moved(Math.max(0, Math.min(1, position / meter.width)));
-    }
-
     KitIcon {
         id: mark
         anchors.verticalCenter: parent.verticalCenter
@@ -42,22 +38,14 @@ Item {
         color: Style.noteInk
         text: root.value
     }
-    Meter {
-        id: meter
+    KitGrip {
         x: 36
         y: Style.roomy ? 34 : 24
         width: parent.width - x
         height: Style.roomy ? 14 : 12
         ratio: root.ratio
         ink: root.ink
-    }
-    MouseArea {
-        anchors.fill: meter
-        anchors.margins: -5
-        cursorShape: Qt.PointingHandCursor
-        preventStealing: true
-        onPressed: event => root.aim(event.x - 5)
-        onPositionChanged: event => root.aim(event.x - 5)
-        onWheel: event => root.moved(Math.max(0, Math.min(1, root.ratio + Math.sign(event.angleDelta.y) * root.step)))
+        step: root.step
+        onMoved: ratio => root.moved(ratio)
     }
 }

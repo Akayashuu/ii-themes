@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-quick=(test_sources test_packages test_commands)
+quick=(test_sources test_packages test_commands test_applications)
 slow=(
     test_install
     test_personal_packages

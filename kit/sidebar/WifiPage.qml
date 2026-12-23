@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs.services
 import qs.modules.common
+import qs.modules.kit.controls
 import qs.modules.kit.core
 
 SidePage {
@@ -41,7 +42,7 @@ SidePage {
         SideHeading {
             text: root.networks.length === 0 ? root.scanning ? Lang.tr("Listening to the airwaves") : Lang.tr("No network") : Lang.many(root.networks.length, "%1 network in range", "%1 networks in range")
 
-            SideButton {
+            KitButton {
                 icon: "sync"
                 text: root.scanning ? Lang.tr("Searching…") : Lang.tr("Search")
                 enabled: !root.scanning

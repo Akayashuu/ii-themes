@@ -1,5 +1,5 @@
 import QtQuick
-import qs.modules.kit.sidebar
+import qs.modules.kit.controls
 
 Flow {
     id: root
@@ -12,7 +12,7 @@ Flow {
 
     Repeater {
         model: root.options
-        delegate: SideButton {
+        delegate: KitButton {
             required property var modelData
             icon: modelData.icon ?? ""
             text: modelData.text

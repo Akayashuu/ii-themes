@@ -4,6 +4,7 @@ import qs.modules.kit.core
 
 ClippingRectangle {
     id: root
+    property Track track: Music.track
     property int grain: Style.panoramic || Style.pixelated ? 3 : 1
     readonly property bool loaded: art.status === Image.Ready
     color: Style.skin.plate
@@ -14,12 +15,12 @@ ClippingRectangle {
         id: art
         anchors.fill: parent
         anchors.margins: root.border.width
-        source: Music.cover
+        source: root.track.cover
         sourceSize: Qt.size(Math.round(root.width / root.grain), Math.round(root.height / root.grain))
         fillMode: Image.PreserveAspectCrop
         smooth: root.grain === 1
         asynchronous: true
-        opacity: Music.playing ? 1 : 0.55
+        opacity: root.track.playing ? 1 : 0.55
     }
     PixelSprite {
         anchors.centerIn: parent

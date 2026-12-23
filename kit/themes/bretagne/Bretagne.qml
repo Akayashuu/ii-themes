@@ -11,6 +11,7 @@ Theme {
     focalHeight: 98
 
     skin: Skin {
+        frame: ["#f1f1ec", "#101417", "#f1f1ec"]
         plate: Qt.alpha("#101417", 0.9)
         edge: "#f1f1ec"
         dim: "#a9b3b6"

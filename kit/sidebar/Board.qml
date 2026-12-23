@@ -1,6 +1,7 @@
 import QtQuick
 import qs.modules.common
 import qs.modules.kit.clock
+import qs.modules.kit.controls
 import qs.modules.kit.core
 
 Plate {
@@ -37,7 +38,7 @@ Plate {
 
             Repeater {
                 model: root.tabs
-                delegate: SideButton {
+                delegate: KitButton {
                     required property var modelData
                     required property int index
                     implicitHeight: 28
@@ -55,7 +56,7 @@ Plate {
             color: root.skin.ink
             text: `${Clock.weekday} ${Clock.dayMonth} · ${Lang.many(Clock.tasks.length, "%1 task", "%1 tasks")}`
         }
-        SideButton {
+        KitButton {
             anchors.right: parent.right
             implicitHeight: 28
             icon: root.collapsed ? "keyboard_arrow_up" : "keyboard_arrow_down"

@@ -1,6 +1,6 @@
 import QtQuick
+import qs.modules.kit.controls
 import qs.modules.kit.core
-import qs.modules.kit.sidebar
 
 Sheet {
     id: root
@@ -24,7 +24,7 @@ Sheet {
             ]
             onPicked: every => Settings.save({ random: { every } })
         }
-        SideButton {
+        KitButton {
             visible: !Gallery.wholeDraw
             icon: "shuffle"
             text: Lang.tr("Put all the themes back in the draw")

@@ -1,42 +1,62 @@
 import QtQuick
 import qs.modules.kit.core
 import qs.modules.kit.music
-import qs.modules.ii.verticalBar
 
-Column {
+Grid {
     id: root
-    spacing: 4
+    readonly property bool vertical: Style.vertical
+    readonly property int face: vertical ? 44 : 30
 
-    VerticalMedia {
-        width: parent.width
+    columns: vertical ? 1 : 2
+    spacing: 4
+    horizontalItemAlignment: Grid.AlignHCenter
+    verticalItemAlignment: Grid.AlignVCenter
+
+    MusicWidget {
+        width: root.vertical ? root.width : implicitWidth
         height: implicitHeight
         upstream: Component {
             Item {
-                implicitHeight: face.implicitHeight
+                implicitWidth: sleeve.implicitWidth
+                implicitHeight: sleeve.implicitHeight
 
-                Column {
-                    id: face
+                Grid {
+                    id: sleeve
                     anchors.horizontalCenter: parent.horizontalCenter
-                    spacing: 5
+                    columns: root.vertical ? 1 : 2
+                    rowSpacing: 5
+                    columnSpacing: 9
+                    verticalItemAlignment: Grid.AlignVCenter
 
                     MusicCover {
-                        width: 44
-                        height: 44
+                        width: root.face
+                        height: root.face
                         grain: 1
                         radius: Math.min(8, Style.skin.radius)
                     }
-                    Rectangle {
-                        visible: Music.timed
-                        width: 44
-                        height: 4
-                        radius: Style.pixelated ? 0 : 2
-                        color: Qt.alpha(Style.skin.ink, 0.2)
+                    Column {
+                        spacing: 4
 
+                        BarLabel {
+                            width: 150
+                            visible: !root.vertical
+                            elide: Text.ElideRight
+                            font.pixelSize: 13
+                            text: Music.available ? Music.title : Lang.tr("Nothing playing")
+                        }
                         Rectangle {
-                            width: Math.round(parent.width * Music.ratio)
-                            height: parent.height
-                            radius: parent.radius
-                            color: Style.skin.glow
+                            visible: Music.timed
+                            width: root.vertical ? root.face : 150
+                            height: 4
+                            radius: Style.pixelated ? 0 : 2
+                            color: Qt.alpha(Style.skin.ink, 0.2)
+
+                            Rectangle {
+                                width: Math.round(parent.width * Music.ratio)
+                                height: parent.height
+                                radius: parent.radius
+                                color: Style.skin.glow
+                            }
                         }
                     }
                 }
@@ -45,8 +65,6 @@ Column {
     }
 
     Row {
-        anchors.horizontalCenter: parent.horizontalCenter
-
         BarButton {
             width: 28
             icon: Music.playing ? "pause" : "play_arrow"

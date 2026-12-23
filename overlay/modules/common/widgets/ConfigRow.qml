@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.modules.kit.settings
+import qs.modules.kit.outfit
 
 GridLayout {
     property bool uniform: false

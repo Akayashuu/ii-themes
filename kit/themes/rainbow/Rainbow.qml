@@ -151,6 +151,7 @@ Theme {
     }
 
     skin: Skin {
+        frame: theme.bands
         plate: "#37163f"
         edge: "#e8b27a"
         ink: "#fff0fa"

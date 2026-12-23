@@ -22,6 +22,7 @@ Theme {
     ]
 
     skin: Skin {
+        frame: theme.tricolour
         plate: "#17317f"
         edge: "#3f9a70"
         ink: "#ffffff"

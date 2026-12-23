@@ -3,8 +3,8 @@ import Quickshell
 import qs
 import qs.services
 import qs.modules.common
+import qs.modules.kit.controls
 import qs.modules.kit.core
-import qs.modules.kit.sidebar
 
 Item {
     id: root
@@ -108,7 +108,7 @@ Item {
         anchors.verticalCenter: modes.verticalCenter
         spacing: 5
 
-        SideButton {
+        KitButton {
             icon: "image_search"
             hint: Lang.tr("Google Lens")
             onClicked: {
@@ -116,7 +116,7 @@ Item {
                 Quickshell.execDetached(["qs", "-p", Quickshell.shellPath(""), "ipc", "call", "region", "search"]);
             }
         }
-        SideButton {
+        KitButton {
             icon: "music_cast"
             hint: Lang.tr("Recognize music")
             lit: SongRec.running

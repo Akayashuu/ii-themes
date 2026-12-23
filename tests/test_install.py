@@ -24,6 +24,8 @@ class InstallTest(ShellTest):
         self.assertIn("kit: ready", first.stdout)
         self.assertNotIn("does not compile", first.stdout)
         self.assertNotIn("is ignored", first.stdout)
+        self.assertNotIn("window does not work", first.stdout)
+        self.assertTrue(self.installed("Upstreamsettings.qml"))
         self.assertTrue(self.installed("modules/kit/themes.json"))
 
         self.sandbox.settle()

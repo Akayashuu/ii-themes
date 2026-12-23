@@ -10,6 +10,7 @@
   "wallpaper": "theme",
   "overview": "theme",
   "settings": "theme",
+  "surfaces": {},
   "launcher": false,
   "modules": {
     "promethee": { "socket": "", "binary": "" },

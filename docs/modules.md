@@ -35,6 +35,7 @@ A module brings data, a popup and, if it wants one, a widget in the bar. Every p
 | `widget` | file shown in the bar. Without it, the module cannot be placed there |
 | `layout` | composition of the landscape behind its popup: `machines`, `promethee` or `crypto` |
 | `slots` | parts a theme can redraw, each with its `purpose` and the properties it `receives` |
+| `surfaces` | pieces of the shell the module dresses, each with its `title` in the Settings window |
 
 Then add `weather` to `bar` in the [settings](settings.md), or switch it on in the Settings window.
 
@@ -65,6 +66,28 @@ A module whose manifest is invalid, or whose widget does not compile, is left ou
 ## Replace a piece of the shell
 
 A file in `overlay` takes the place of the file of the shell at the same path. The original stays next to it as `Upstream<File>` and serves as the standard look. [`overlay/modules/ii/bar/ClockWidget.qml`](../overlay/modules/ii/bar/ClockWidget.qml) shows the principle: a `Slot`, with the original in `fallback`.
+
+To let the user choose between the theme and the original, declare a surface in the manifest and wrap both in `Surface`:
+
+```json
+"surfaces": { "session": { "title": "Session menu" } }
+```
+
+```qml
+Surface {
+    surface: "session"
+    themed: Component {
+        SessionDoor {}
+    }
+    original: Component {
+        UpstreamSessionScreen {}
+    }
+}
+```
+
+The switch then appears in the Settings window and in `surfaces` of the [settings](settings.md). If the themed version fails to load, the original takes over. `Surfaces.themed("session")` gives the same answer anywhere else.
+
+`Summons` gives a window the commands and global shortcuts the shell expects: `name` is the target of `qs ipc`, `opened` its state, and `called` asks for a new one.
 
 An overlay must import something from `qs.modules.kit`. This is how the kit recognises its own files after an update.
 

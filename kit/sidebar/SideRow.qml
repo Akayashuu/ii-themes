@@ -1,4 +1,5 @@
 import QtQuick
+import qs.modules.kit.controls
 import qs.modules.kit.core
 
 Item {

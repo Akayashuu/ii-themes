@@ -1,5 +1,6 @@
 import QtQuick
 import qs.modules.kit.clock
+import qs.modules.kit.controls
 import qs.modules.kit.core
 
 Item {
@@ -20,12 +21,12 @@ Item {
         onWheel: event => root.offset += event.angleDelta.y > 0 ? -1 : 1
     }
 
-    SideButton {
+    KitButton {
         implicitHeight: 24
         icon: "chevron_left"
         onClicked: root.offset--
     }
-    SideButton {
+    KitButton {
         anchors.horizontalCenter: parent.horizontalCenter
         implicitHeight: 24
         quiet: true
@@ -33,7 +34,7 @@ Item {
         hint: root.offset === 0 ? "" : Lang.tr("Back to today")
         onClicked: root.offset = 0
     }
-    SideButton {
+    KitButton {
         anchors.right: parent.right
         implicitHeight: 24
         icon: "chevron_right"

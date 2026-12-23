@@ -68,12 +68,19 @@ def is_slot(value):
     return isinstance(value, dict) and isinstance(value.get("purpose"), str) and is_text_list(value.get("receives"))
 
 
+def is_surface(value):
+    return isinstance(value, dict) and isinstance(value.get("title"), str)
+
+
 def read_module(folder):
     manifest = read_manifest(folder / "module.json")
     widget = manifest.get("widget", "")
     slots = manifest.get("slots", {})
+    surfaces = manifest.get("surfaces", {})
     if not isinstance(widget, str) or not isinstance(slots, dict) or not all(map(is_slot, slots.values())):
         raise Rejection("its widget or its slots have the wrong type")
+    if not isinstance(surfaces, dict) or not all(map(is_surface, surfaces.values())):
+        raise Rejection("its surfaces have the wrong type")
     if widget and not (folder / widget).is_file():
         raise Rejection("its main QML file is missing")
     return {
@@ -81,6 +88,7 @@ def read_module(folder):
         "widget": f"{folder.name}/{widget}" if widget else "",
         "layout": manifest.get("layout", "machines"),
         "slots": slots,
+        "surfaces": surfaces,
     }
 
 

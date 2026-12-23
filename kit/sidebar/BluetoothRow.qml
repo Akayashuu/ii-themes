@@ -1,5 +1,6 @@
 import QtQuick
 import qs.modules.common
+import qs.modules.kit.controls
 import qs.modules.kit.core
 
 SideRow {
@@ -40,12 +41,12 @@ SideRow {
         anchors.right: parent.right
         spacing: 6
 
-        SideButton {
+        KitButton {
             icon: root.device.paired ? "delete" : "add"
             text: root.device.paired ? Lang.tr("Forget") : Lang.tr("Pair")
             onClicked: root.device.paired ? root.device.forget() : root.device.pair()
         }
-        SideButton {
+        KitButton {
             icon: root.device.connected ? "close" : "check"
             text: root.device.connected ? Lang.tr("Disconnect") : Lang.tr("Connect")
             lit: !root.device.connected

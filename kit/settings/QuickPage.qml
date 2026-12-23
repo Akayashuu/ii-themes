@@ -3,7 +3,9 @@ import Quickshell
 import Quickshell.Io
 import qs.modules.common
 import qs.modules.common.functions
+import qs.modules.kit.controls
 import qs.modules.kit.core
+import qs.modules.kit.outfit
 import qs.modules.kit.sidebar
 
 Sheet {
@@ -128,7 +130,7 @@ Sheet {
                     width: parent.width
                     spacing: 8
 
-                    SideButton {
+                    KitButton {
                         icon: "image_search"
                         text: Lang.tr("Choose a file")
                         hint: "Ctrl + Super + T"
@@ -137,7 +139,7 @@ Sheet {
                             root.repaint([]);
                         }
                     }
-                    SideButton {
+                    KitButton {
                         visible: root.options.policies.weeb === 1
                         enabled: !lottery.running
                         icon: "shuffle"
@@ -148,7 +150,7 @@ Sheet {
                             root.draw("random_konachan_wall.sh");
                         }
                     }
-                    SideButton {
+                    KitButton {
                         visible: root.options.policies.weeb === 1
                         enabled: !lottery.running
                         icon: "shuffle"

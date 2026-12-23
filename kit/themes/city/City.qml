@@ -22,6 +22,7 @@ Theme {
     ]
 
     skin: Skin {
+        frame: ["#ff4fa0", "#c084ff", "#5ee7ff"]
         plate: Qt.alpha("#0d0918", 0.92)
         edge: "#5ee7ff"
         ink: "#ffffff"

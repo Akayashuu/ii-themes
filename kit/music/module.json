@@ -2,6 +2,11 @@
   "api": 1,
   "title": "Music",
   "layout": "crypto",
+  "surfaces": {
+    "player": {
+      "title": "Media player"
+    }
+  },
   "slots": {
     "music.popup": {
       "purpose": "whole music popup",
@@ -11,6 +16,12 @@
       "purpose": "animation of the music popup, standard look",
       "receives": [
         "vitals"
+      ]
+    },
+    "music.player": {
+      "purpose": "one card of the media player window, with its controls",
+      "receives": [
+        "track"
       ]
     }
   }

@@ -5,7 +5,10 @@
 | Folder | Content |
 |---|---|
 | `ii-machines`, `cli/` | command line, one file per responsibility |
-| `kit/core` | contract of the themes (`Theme`, `Override`, `Slot`, `Skin`), drawing base, `Lang`, `Settings` |
+| `kit/core` | contract of the themes (`Theme`, `Override`, `Slot`, `Skin`), drawing base, `Surface`, `Lang`, `Settings` |
+| `kit/controls` | buttons, fields, sliders, switches and tabs in the colours of the theme |
+| `kit/outfit` | colours of the theme handed to the parts of the shell that keep their own drawing |
+| `kit/applications` | the same colours outside the shell, kept reversible by `vault.py` |
 | `kit/<module>` | one module each, with its `module.json` |
 | `kit/themes/<name>` | one theme each, with its `theme.json` |
 | `kit/translations` | catalogues |
@@ -34,8 +37,8 @@ Extensions follow the same path, one by one.
 | Command | Checks |
 |---|---|
 | `tools/lint.py` | translations, slots declared and drawn, reference up to date, manifests, writing rules |
-| `tests/run quick` | manifests, packaging, command line, in a few seconds |
+| `tests/run quick` | manifests, packaging, command line, colours of the applications, in a few seconds |
 | `tests/run` | the same, plus a real installation, an update of the shell, an uninstallation, and the Settings window driven in English and in French |
-| `tools/reference.py` | rewrites the tables of [slots.md](slots.md) from the manifests |
+| `tools/reference.py` | rewrites the tables of [slots.md](slots.md) and [settings.md](settings.md) from the manifests |
 
 The complete run copies the installed shell to a temporary folder and starts it on an invisible screen. It touches neither your settings nor your session. It needs `sway`.

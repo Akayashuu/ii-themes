@@ -50,4 +50,5 @@ uninstall() {
     remove_units
     is_ours "$shell_dir/$kit/bar/BarModules.qml" || return 0
     restore_upstream "$shell_dir"
+    python3 -B "$source_dir/kit/applications/paint.py" restore
 }

@@ -30,19 +30,15 @@ Item {
         shown.item.setSearchingText(text);
     }
 
-    Loader {
+    Surface {
         id: shown
         focus: true
-        sourceComponent: Settings.values.overview !== "ii" ? themed : original
-    }
-
-    Component {
-        id: themed
-        Seeker {}
-    }
-
-    Component {
-        id: original
-        UpstreamSearchWidget {}
+        dressed: Settings.values.overview !== "ii"
+        themed: Component {
+            Seeker {}
+        }
+        original: Component {
+            UpstreamSearchWidget {}
+        }
     }
 }

@@ -78,6 +78,18 @@ Singleton {
             Appearance.m3colors[name] = tone;
     }
 
+    Connections {
+        target: Appearance.m3colors
+
+        function onM3backgroundChanged() {
+            Qt.callLater(root.dress);
+        }
+
+        function onM3primaryChanged() {
+            Qt.callLater(root.dress);
+        }
+    }
+
     Instantiator {
         model: root.corners
         delegate: Binding {
@@ -93,7 +105,7 @@ Singleton {
         model: [["smaller", 14], ["smallie", 15], ["small", 16], ["normal", 17], ["large", 18], ["larger", 20], ["huge", 24], ["hugeass", 24]]
         delegate: Binding {
             required property var modelData
-            when: root.worn
+            when: root.worn && Style.roomy
             target: Appearance.font.pixelSize
             property: modelData[0]
             value: modelData[1]

@@ -20,6 +20,7 @@ Theme {
     readonly property var ashes: ["#4b5261", "#6b7382", "#8a91a0"]
 
     skin: Skin {
+        frame: theme.spectrum
         plate: "#c7171d33"
         edge: "#22ffffff"
         ink: "#eef2fc"

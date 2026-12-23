@@ -4,8 +4,9 @@ import Quickshell
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
+import qs.modules.kit.controls
 import qs.modules.kit.core
-import qs.modules.kit.sidebar
+import qs.modules.kit.outfit
 
 ApplicationWindow {
     id: root
@@ -179,7 +180,7 @@ ApplicationWindow {
                                     color: Outfit.shade(0.24)
                                 }
                             }
-                            NavButton {
+                            KitEntry {
                                 width: parent.width
                                 icon: entry.modelData.icon
                                 text: entry.modelData.name
@@ -199,14 +200,14 @@ ApplicationWindow {
                 width: parent.width - 25
                 spacing: 4
 
-                NavButton {
+                KitEntry {
                     width: parent.width
                     icon: "edit"
                     text: Lang.tr("Open the config")
                     slim: root.slim
                     onClicked: Qt.openUrlExternally(`file://${root.configPath}`)
                 }
-                NavButton {
+                KitEntry {
                     width: parent.width
                     icon: root.copied ? "check" : "content_copy"
                     text: root.copied ? Lang.tr("Path copied") : Lang.tr("Copy its path")
@@ -231,19 +232,19 @@ ApplicationWindow {
             title: tall ? Themes.titleOf(Style.name) : page.name
             note: page.note ?? ""
 
-            SideButton {
+            KitButton {
                 icon: "chevron_left"
                 hint: Lang.tr("Previous theme")
                 enabled: !Settings.invalid
                 onClicked: Gallery.step(-1)
             }
-            SideButton {
+            KitButton {
                 icon: "chevron_right"
                 hint: Lang.tr("Next theme")
                 enabled: !Settings.invalid
                 onClicked: Gallery.step(1)
             }
-            SideButton {
+            KitButton {
                 icon: "shuffle"
                 text: Lang.tr("Random")
                 hint: Lang.tr("Changes the theme on its own")
@@ -253,7 +254,7 @@ ApplicationWindow {
             }
         }
 
-        SideButton {
+        KitButton {
             visible: Config.options.windows.showTitlebar
             anchors.right: parent.right
             anchors.margins: 14

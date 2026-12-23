@@ -2,11 +2,11 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Quickshell.Services.Notifications
 import qs
 import qs.services
 import qs.modules.kit.clock
 import qs.modules.kit.core
+import qs.modules.kit.notices
 import qs.modules.kit.wallpaper
 
 Singleton {
@@ -14,7 +14,7 @@ Singleton {
     readonly property bool themed: Settings.values.sidebar !== "ii"
     readonly property bool open: GlobalStates.sidebarRightOpen
     readonly property int count: Notifications.list.length
-    readonly property bool urgent: Notifications.list.some(isCritical)
+    readonly property bool urgent: Notifications.list.some(Notices.isCritical)
     readonly property var relief: root.trafficAt(Clock.time)
     property int beat: 0
 
@@ -25,10 +25,6 @@ Singleton {
         agitation: Climate.vitals.agitation,
         stormy: urgent
     })
-
-    function isCritical(notice) {
-        return notice.urgency === NotificationUrgency.Critical.toString();
-    }
 
     function trafficAt(moment) {
         const hours = Array(12).fill(0);

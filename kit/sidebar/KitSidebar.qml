@@ -7,6 +7,7 @@ import qs.modules.common
 import qs.modules.ii.sidebarRight
 import qs.modules.ii.sidebarRight.quickToggles
 import qs.modules.kit.clock
+import qs.modules.kit.controls
 import qs.modules.kit.core
 
 FocusScope {
@@ -59,25 +60,13 @@ FocusScope {
         }
     }
 
-    Panorama {
+    Hall {
         id: world
         anchors.fill: parent
         visible: Drawer.open
         radius: Appearance.rounding.screenRounding - Appearance.sizes.hyprlandGapsOut + 1
         vitals: Drawer.vitals
         relief: Drawer.relief
-        module: "sidebar"
-
-        Loader {
-            y: 52
-            width: parent.width
-            active: !Style.panoramic
-            height: 90
-            sourceComponent: KitScene {
-                module: "sidebar"
-                vitals: Drawer.vitals
-            }
-        }
 
         FocusScope {
             id: home
@@ -111,14 +100,14 @@ FocusScope {
                 y: 14
                 spacing: 6
 
-                SideButton {
+                KitButton {
                     visible: root.android
                     icon: "edit"
                     lit: root.editMode
                     hint: root.editMode ? Lang.tr("Click: add or remove\nRight click: change the size\nWheel: move") : Lang.tr("Edit the shortcuts")
                     onClicked: root.editMode = !root.editMode
                 }
-                SideButton {
+                KitButton {
                     icon: "restart_alt"
                     hint: Lang.tr("Reload Hyprland and Quickshell")
                     onClicked: {
@@ -126,7 +115,7 @@ FocusScope {
                         Quickshell.reload(true);
                     }
                 }
-                SideButton {
+                KitButton {
                     icon: "settings"
                     hint: Lang.tr("Settings")
                     onClicked: {
@@ -134,7 +123,7 @@ FocusScope {
                         Quickshell.execDetached(["qs", "-p", Quickshell.shellPath("settings.qml")]);
                     }
                 }
-                SideButton {
+                KitButton {
                     icon: "power_settings_new"
                     hint: Lang.tr("Session")
                     tone: Style.alert
@@ -145,7 +134,7 @@ FocusScope {
             Column {
                 id: controls
                 x: 12
-                y: Style.panoramic ? root.skin.clearing : 142
+                y: world.skyline
                 width: parent.width - 24
                 spacing: root.skin.gap
 

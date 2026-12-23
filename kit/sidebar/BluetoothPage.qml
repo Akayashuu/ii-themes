@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Bluetooth
 import qs.services
 import qs.modules.common
+import qs.modules.kit.controls
 import qs.modules.kit.core
 
 SidePage {
@@ -45,7 +46,7 @@ SidePage {
         SideHeading {
             text: !root.available ? Lang.tr("This machine has no Bluetooth") : root.devices.length === 0 ? Lang.tr("No device in sight") : Lang.many(root.devices.length, "%1 device in sight", "%1 devices in sight")
 
-            SideButton {
+            KitButton {
                 visible: root.available
                 icon: "sync"
                 text: root.scanning ? Lang.tr("Stop") : Lang.tr("Search")

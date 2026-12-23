@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Services.Pipewire
 import qs.services
 import qs.modules.common.widgets
+import qs.modules.kit.controls
 import qs.modules.kit.core
 
 Item {
@@ -120,7 +121,7 @@ Item {
         }
     }
 
-    SideButton {
+    KitButton {
         anchors.horizontalCenter: parent.horizontalCenter
         y: 200
         width: 40

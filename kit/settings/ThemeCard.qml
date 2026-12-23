@@ -1,6 +1,7 @@
 import QtQuick
+import qs.modules.kit.controls
 import qs.modules.kit.core
-import qs.modules.kit.sidebar
+import qs.modules.kit.outfit
 
 MouseArea {
     id: root
@@ -76,7 +77,7 @@ MouseArea {
             lively: false
             color: root.face
         }
-        SideButton {
+        KitButton {
             visible: root.drawing
             anchors.right: parent.right
             anchors.rightMargin: 7

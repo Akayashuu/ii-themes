@@ -1,6 +1,7 @@
 import QtQuick
 import qs.services
 import qs.modules.common.widgets
+import qs.modules.kit.controls
 import qs.modules.kit.core
 
 Item {
@@ -53,13 +54,13 @@ Item {
         id: modes
         spacing: 6
 
-        SideButton {
+        KitButton {
             implicitHeight: 24
             text: "Pomodoro"
             lit: !root.racing
             onClicked: root.racing = false
         }
-        SideButton {
+        KitButton {
             implicitHeight: 24
             text: Lang.tr("Stopwatch")
             lit: root.racing
@@ -154,20 +155,20 @@ Item {
         anchors.bottom: parent.bottom
         spacing: 6
 
-        SideButton {
+        KitButton {
             lit: !root.running
             icon: root.running ? "pause" : "play_arrow"
             text: root.running ? Lang.tr("Pause") : root.pristine ? Lang.tr("Start") : Lang.tr("Resume")
             onClicked: root.toggle()
         }
-        SideButton {
+        KitButton {
             visible: root.racing
             enabled: root.running
             icon: "flag"
             text: Lang.tr("Lap")
             onClicked: TimerService.stopwatchRecordLap()
         }
-        SideButton {
+        KitButton {
             enabled: !root.pristine
             icon: "restart_alt"
             text: Lang.tr("Reset")

@@ -1,7 +1,7 @@
 import QtQuick
 import qs.modules.common
+import qs.modules.kit.controls
 import qs.modules.kit.core
-import qs.modules.kit.sidebar
 
 Row {
     id: root
@@ -57,7 +57,7 @@ Row {
 
     Repeater {
         model: root.modes
-        delegate: SideButton {
+        delegate: KitButton {
             required property var modelData
             text: Config.options.search.prefix[modelData.kind]
             icon: modelData.icon

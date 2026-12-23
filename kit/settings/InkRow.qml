@@ -1,6 +1,6 @@
 import QtQuick
+import qs.modules.kit.controls
 import qs.modules.kit.core
-import qs.modules.kit.sidebar
 
 Field {
     id: root
@@ -10,7 +10,7 @@ Field {
 
     name: Lang.tr("Accent colour")
 
-    SideButton {
+    KitButton {
         text: Lang.tr("From the theme")
         lit: root.accent === ""
         onClicked: Settings.save({ accent: "" })
@@ -43,7 +43,7 @@ Field {
         }
     }
 
-    SideField {
+    KitField {
         id: field
         width: 130
         height: Style.controlHeight

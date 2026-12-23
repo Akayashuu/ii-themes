@@ -1,4 +1,5 @@
 import QtQuick
+import qs.modules.kit.controls
 import qs.modules.kit.core
 import qs.modules.kit.sidebar
 
@@ -6,6 +7,8 @@ Sheet {
     id: root
     readonly property var values: Settings.values
     readonly property var inks: ["#df633a", "#ff5f6d", "#ff8ac4", "#b48cff", "#5b9dff", "#3fd0d4", "#3ecf6e", "#e8c547"]
+
+    readonly property var looks: [{ value: "theme", text: Lang.tr("From the theme") }, { value: "ii", text: Lang.tr("Original") }]
 
     function toggleMetric(name) {
         const next = ["ram", "swap", "cpu", "disk"].filter(other => values.metrics.includes(other) !== (other === name));
@@ -34,13 +37,13 @@ Sheet {
         PickRow {
             name: Lang.tr("Vertical bar")
             value: root.values.barLook
-            options: [{ value: "theme", text: Lang.tr("From the theme") }, { value: "ii", text: Lang.tr("Original") }]
+            options: root.looks
             onPicked: barLook => Settings.save({ barLook })
         }
         PickRow {
             name: Lang.tr("Right panel")
             value: root.values.sidebar
-            options: [{ value: "theme", text: Lang.tr("From the theme") }, { value: "ii", text: Lang.tr("Original") }]
+            options: root.looks
             onPicked: sidebar => Settings.save({ sidebar })
         }
         PickRow {
@@ -57,6 +60,16 @@ Sheet {
                 { value: "ii", text: Lang.tr("Original") }
             ]
             onPicked: overview => Settings.save({ overview })
+        }
+        Repeater {
+            model: Surfaces.declared
+            delegate: PickRow {
+                required property var modelData
+                name: Lang.tr(modelData.title)
+                value: Surfaces.lookOf(modelData.name)
+                options: root.looks
+                onPicked: look => Surfaces.choose(modelData.name, look)
+            }
         }
         PickRow {
             name: Lang.tr("This window")
@@ -89,8 +102,8 @@ Sheet {
         enabled: !Settings.invalid
         title: Lang.tr("Bar")
 
-        SideGauge {
-            visible: Style.dressed
+        KitSlider {
+            visible: Style.dressed && Style.vertical
             icon: "swap_horiz"
             name: Lang.tr("Width of the bar")
             value: `${root.values.barWidth} px`
@@ -123,7 +136,7 @@ Sheet {
 
             Repeater {
                 model: [{ value: "ram", text: "RAM" }, { value: "swap", text: "Swap" }, { value: "cpu", text: "CPU" }, { value: "disk", text: Lang.tr("Disks") }]
-                delegate: SideButton {
+                delegate: KitButton {
                     required property var modelData
                     text: modelData.text
                     lit: root.values.metrics.includes(modelData.value)

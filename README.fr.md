@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Des thèmes et des modules pour [illogical-impulse](https://github.com/end-4/dots-hyprland) (Quickshell). Un thème redessine la barre, les popups, le panneau de droite, la vue d'ensemble, la fenêtre Paramètres et le fond d'écran. Le kit se réinstalle tout seul après chaque mise à jour du shell.
+Des thèmes et des modules pour [illogical-impulse](https://github.com/end-4/dots-hyprland) (Quickshell). Un thème redessine tout le shell, de la barre à l'écran de verrouillage, et colore les bordures des fenêtres, le terminal et les applis. Le kit se réinstalle tout seul après chaque mise à jour du shell.
 
 ![Les thèmes animés](docs/themes.webp)
 

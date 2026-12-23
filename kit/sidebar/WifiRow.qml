@@ -1,6 +1,7 @@
 import QtQuick
 import qs
 import qs.services
+import qs.modules.kit.controls
 import qs.modules.kit.core
 
 SideRow {
@@ -53,7 +54,7 @@ SideRow {
         }
     ]
 
-    SideField {
+    KitField {
         id: field
         width: parent.width
         visible: root.asking
@@ -67,12 +68,12 @@ SideRow {
         anchors.right: parent.right
         spacing: 6
 
-        SideButton {
+        KitButton {
             visible: root.asking
             text: Lang.tr("Cancel")
             onClicked: root.abandon()
         }
-        SideButton {
+        KitButton {
             visible: root.asking
             icon: "check"
             text: Lang.tr("Connect")
@@ -80,7 +81,7 @@ SideRow {
             enabled: field.text !== ""
             onClicked: root.submit()
         }
-        SideButton {
+        KitButton {
             visible: root.network.active && !root.network.isSecure
             icon: "open_in_new"
             text: Lang.tr("Portal")
@@ -90,7 +91,7 @@ SideRow {
                 GlobalStates.sidebarRightOpen = false;
             }
         }
-        SideButton {
+        KitButton {
             visible: root.network.active
             icon: "close"
             text: Lang.tr("Disconnect")

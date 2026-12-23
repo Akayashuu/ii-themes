@@ -79,6 +79,7 @@ Theme {
     ]
 
     skin: Skin {
+        frame: ["#b3263c", "#e88a9a"]
         dusk: Qt.alpha("#cdbfa8", 0.72)
         plate: "#fffaf0"
         edge: theme.wood

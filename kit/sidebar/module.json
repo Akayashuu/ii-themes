@@ -4,7 +4,7 @@
   "layout": "promethee",
   "slots": {
     "sidebar.scene": {
-      "purpose": "animation of the right sidebar, standard look",
+      "purpose": "animation at the top of the sidebars and of the large windows, standard look",
       "receives": [
         "vitals"
       ]

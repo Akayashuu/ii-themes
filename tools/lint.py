@@ -24,6 +24,7 @@ SHELL_COMMENT = re.compile(r"^\s*#(?!!)", re.MULTILINE)
 SHELL_KEY = re.compile(r'\b(?:text|notify) "((?:\\.|[^"\\$])+)"')
 REJECTION = re.compile(r'Rejection\("([^"]+)"\)|read_json\(\w[^,]*, "([^"]+)"\)')
 TRANSLATED_BY_VARIABLE = {"Command", "Custom"}
+SURFACE = re.compile(r'\bsurface: "(\w+)"|\bSurfaces\.themed\("(\w+)"\)')
 PLACE = re.compile(r"%\d")
 LINK = re.compile(r"\]\(([^)#\s]*)(?:#[^)]*)?\)")
 
@@ -49,7 +50,7 @@ class Project:
         return [self.root / "ii-machines", *sorted(self.root.glob("cli/*.sh")), *sorted(self.root.glob("tests/**/*.sh"))]
 
     def python(self):
-        return sorted([*self.root.glob("tools/*.py"), *self.root.glob("tests/*.py")])
+        return sorted([*self.root.glob("tools/*.py"), *self.root.glob("tests/*.py"), *self.kit.rglob("*.py")])
 
     def catalogue(self, language):
         return json.loads((self.kit / "translations" / f"{language}.json").read_text())
@@ -60,8 +61,8 @@ class Project:
     def manifests(self, pattern):
         return {path: json.loads(path.read_text()) for path in sorted(self.kit.glob(pattern))}
 
-    def slots(self):
-        return {name for manifest in self.manifests("*/module.json").values() for name in manifest["slots"]}
+    def declared(self, kind):
+        return {name for manifest in self.manifests("*/module.json").values() for name in manifest.get(kind, {})}
 
     def jargon(self):
         return set((self.root / "tools" / "jargon.txt").read_text().splitlines())
@@ -83,6 +84,9 @@ def sentences(project):
     for path, manifest in project.manifests("themes/*/theme.json").items():
         for name in [manifest["title"], *manifest.get("groups", [])]:
             yield name, path, 1
+    for path, manifest in project.manifests("*/module.json").items():
+        for surface in manifest.get("surfaces", {}).values():
+            yield surface["title"], path, 1
 
 
 def every_sentence_is_translated(project):
@@ -122,7 +126,7 @@ def visible_text_is_translatable(project):
 
 
 def slots_are_declared(project):
-    declared, jargon = project.slots(), project.jargon()
+    declared, jargon = project.declared("slots"), project.jargon()
     modules = "|".join({name.partition(".")[0] for name in declared})
     looks_like_slot = re.compile(rf"(?:{modules})\.(?!js$|sh$)[a-z]+")
     for path, script in project.scripts.items():
@@ -135,16 +139,31 @@ def declared_slots_are_drawn(project):
     themes = project.kit / "themes"
     written = {literal.value for path, script in project.scripts.items() if themes not in path.parents for literal in script.literals}
     for path, manifest in project.manifests("*/module.json").items():
-        for name in manifest["slots"]:
+        for name in manifest.get("slots", {}):
             composed = name.removeprefix(path.parent.name)
             if name not in written and composed not in written:
                 yield Problem(path, 1, f'nothing draws the slot "{name}"')
 
 
+def surfaces_match_their_manifest(project):
+    declared = project.declared("surfaces")
+    used = set()
+    for path in project.scripts:
+        source = path.read_text()
+        for found in SURFACE.finditer(source):
+            name = found[1] or found[2]
+            used.add(name)
+            if name not in declared:
+                yield Problem(path, line_of(source, found.start()), f'the surface "{name}" is in no manifest')
+    for path, manifest in project.manifests("*/module.json").items():
+        for name in manifest.get("surfaces", {}).keys() - used:
+            yield Problem(path, 1, f'nothing dresses the surface "{name}"')
+
+
 def reference_is_current(project):
-    page = project.root / "docs" / "slots.md"
-    if page.read_text() != reference.rewritten(page.read_text(), reference.slot_tables(project.kit)):
-        yield Problem(page, 1, "the slot tables are outdated, run python3 tools/reference.py")
+    for page, text in reference.current_pages(project.root):
+        if page.read_text() != text:
+            yield Problem(page, 1, "the generated tables are outdated, run python3 tools/reference.py")
 
 
 def packages_are_accepted(project):
@@ -190,6 +209,7 @@ RULES = [
     visible_text_is_translatable,
     slots_are_declared,
     declared_slots_are_drawn,
+    surfaces_match_their_manifest,
     reference_is_current,
     packages_are_accepted,
     code_has_no_comment,

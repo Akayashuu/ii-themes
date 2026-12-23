@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs.services
 import qs.modules.common.widgets
+import qs.modules.kit.controls
 import qs.modules.kit.core
 
 Item {
@@ -54,7 +55,7 @@ Item {
         width: parent.width
         height: 30
 
-        SideButton {
+        KitButton {
             id: hush
             icon: Notifications.silent ? "notifications_paused" : "notifications_active"
             text: Lang.tr("Silent")
@@ -77,7 +78,7 @@ Item {
                 text: Drawer.count === 0 ? Lang.tr("No notification") : Lang.many(Drawer.count, "%1 notification", "%1 notifications")
             }
         }
-        SideButton {
+        KitButton {
             id: sweep
             anchors.right: parent.right
             enabled: Drawer.count > 0

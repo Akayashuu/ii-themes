@@ -1,0 +1,19 @@
+{
+  "api": 1,
+  "title": "Wallpaper selector",
+  "surfaces": {
+    "gallery": {
+      "title": "Wallpaper selector"
+    }
+  },
+  "slots": {
+    "gallery.frame": {
+      "purpose": "frame around one picture or folder of the wallpaper selector: declares where its content goes with an Item named opening",
+      "receives": [
+        "place",
+        "held",
+        "worn"
+      ]
+    }
+  }
+}

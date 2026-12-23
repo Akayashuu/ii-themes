@@ -12,14 +12,18 @@ MouseArea {
         { label: "CPU", ratio: ResourceUsage.cpuUsage, limit: Config.options.bar.resources.cpuWarningThreshold }
     ]
 
-    implicitHeight: column.implicitHeight
+    readonly property int breadth: Style.vertical ? width - 5 : 52
+
+    implicitWidth: strip.implicitWidth
+    implicitHeight: strip.implicitHeight
     hoverEnabled: !Config.options.bar.tooltips.clickToShow
 
-    Column {
-        id: column
+    Grid {
+        id: strip
         anchors.horizontalCenter: parent.horizontalCenter
-        width: parent.width - 5
-        spacing: 7
+        columns: Style.vertical ? 1 : root.gauges.length
+        rowSpacing: 7
+        columnSpacing: 12
 
         Repeater {
             model: root.gauges.length
@@ -30,7 +34,7 @@ MouseArea {
                 readonly property int percent: Math.round(reading.ratio * 100)
                 readonly property bool critical: percent >= reading.limit
                 readonly property color ink: critical ? Style.skin.alarm : Style.skin.ink
-                width: column.width
+                width: root.breadth
                 height: 24
 
                 BarLabel {

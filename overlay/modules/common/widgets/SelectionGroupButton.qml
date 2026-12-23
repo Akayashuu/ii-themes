@@ -1,5 +1,5 @@
 import QtQuick
-import qs.modules.kit.settings
+import qs.modules.kit.outfit
 
 UpstreamSelectionGroupButton {
     leftRadius: Outfit.corner(toggled || leftmost, height)

@@ -22,6 +22,7 @@ Theme {
     ]
 
     skin: Skin {
+        frame: theme.inks
         plate: "#14141f"
         edge: "#5a5480"
         ink: theme.text

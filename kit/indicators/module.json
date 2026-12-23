@@ -1,0 +1,17 @@
+{
+  "api": 1,
+  "title": "Indicators",
+  "surfaces": {
+    "indicators": {
+      "title": "Volume and brightness"
+    }
+  },
+  "slots": {
+    "indicators.scene": {
+      "purpose": "animation of the volume and brightness window, 270 by 78 pixels, whose level is the value",
+      "receives": [
+        "vitals"
+      ]
+    }
+  }
+}

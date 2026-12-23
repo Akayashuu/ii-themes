@@ -32,6 +32,7 @@ Theme {
     ]
 
     skin: Skin {
+        frame: theme.neons
         plate: "#2a2532"
         edge: "#554d60"
         ink: "#f2eef7"

@@ -1,0 +1,18 @@
+{
+  "api": 1,
+  "title": "Authentication",
+  "layout": "crypto",
+  "surfaces": {
+    "polkit": {
+      "title": "Administrator password"
+    }
+  },
+  "slots": {
+    "polkit.sheet": {
+      "purpose": "whole administrator password dialog: plea carries the message and prompt, plea.answer(text) submits, plea.cancel() gives up",
+      "receives": [
+        "plea"
+      ]
+    }
+  }
+}

@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs.services
 import qs.modules.common.widgets
+import qs.modules.kit.controls
 import qs.modules.kit.core
 
 Item {
@@ -26,13 +27,13 @@ Item {
         field.text = "";
     }
 
-    SideField {
+    KitField {
         id: field
         width: parent.width - add.width - 6
         label: Lang.tr("New task")
         onSubmitted: root.submit()
     }
-    SideButton {
+    KitButton {
         id: add
         anchors.right: parent.right
         implicitHeight: 28
@@ -100,7 +101,7 @@ Item {
                 color: row.done ? root.skin.dim : root.skin.ink
                 text: row.modelData.content
             }
-            SideButton {
+            KitButton {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 implicitHeight: 24

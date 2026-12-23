@@ -2,7 +2,9 @@ import QtQuick
 import Quickshell
 import qs.services
 import qs.modules.common.functions
+import qs.modules.kit.controls
 import qs.modules.kit.core
+import qs.modules.kit.notices
 
 Item {
     id: root
@@ -13,7 +15,7 @@ Item {
     readonly property var notices: (group?.notifications ?? []).slice().reverse()
     readonly property int count: notices.length
     readonly property var latest: notices[0] ?? null
-    readonly property bool critical: notices.some(Drawer.isCritical)
+    readonly property bool critical: notices.some(Notices.isCritical)
     readonly property var skin: Style.skin
 
     width: ListView.view?.width ?? 0
@@ -60,7 +62,7 @@ Item {
             width: parent.width
             height: 26
 
-            NewsIcon {
+            NoticeIcon {
                 id: emblem
                 anchors.verticalCenter: parent.verticalCenter
                 picture: root.count === 1 ? root.latest?.image ?? "" : ""
@@ -87,7 +89,7 @@ Item {
                 color: root.skin.dim
                 text: NotificationUtils.getFriendlyNotifTimeString(root.group?.time ?? 0)
             }
-            SideButton {
+            KitButton {
                 id: unfold
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
@@ -103,7 +105,7 @@ Item {
             model: ScriptModel {
                 values: root.expanded ? root.notices : root.notices.slice(0, 2)
             }
-            delegate: NewsItem {
+            delegate: NoticeSheet {
                 required property var modelData
                 required property int index
                 width: parent?.width ?? 0

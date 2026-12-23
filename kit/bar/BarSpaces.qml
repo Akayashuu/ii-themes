@@ -22,7 +22,10 @@ MouseArea {
     }
     readonly property int cell: numbers.length > 7 ? 28 : 34
 
-    implicitHeight: column.implicitHeight
+    readonly property bool vertical: Style.vertical
+
+    implicitWidth: strip.implicitWidth
+    implicitHeight: strip.implicitHeight
     acceptedButtons: Qt.RightButton | Qt.BackButton
     onPressed: event => {
         if (event.button === Qt.RightButton)
@@ -39,9 +42,9 @@ MouseArea {
         Hyprland.dispatch(`hl.dsp.focus({ workspace = ${number} })`);
     }
 
-    Column {
-        id: column
-        width: parent.width
+    Grid {
+        id: strip
+        columns: root.vertical ? 1 : root.numbers.length + 1
         spacing: 2
 
         Repeater {
@@ -53,8 +56,8 @@ MouseArea {
                 required property int modelData
                 readonly property bool current: modelData === root.current
                 readonly property var tenant: HyprlandData.biggestWindowForWorkspace(modelData)
-                width: root.width
-                height: root.cell
+                width: root.vertical ? root.width : tenant ? 54 : 28
+                height: root.vertical ? root.cell : 28
                 hoverEnabled: true
                 onClicked: root.visit(modelData)
 
@@ -85,8 +88,8 @@ MouseArea {
         }
 
         BarButton {
-            width: root.width
-            height: 24
+            width: root.vertical ? root.width : 24
+            height: root.vertical ? 24 : 28
             icon: "add"
             ink: Style.barSoft
             onClicked: root.visit(root.vacant)

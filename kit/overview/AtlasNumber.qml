@@ -1,6 +1,6 @@
 import QtQuick
+import qs.modules.kit.controls
 import qs.modules.kit.core
-import qs.modules.kit.sidebar
 
 Slab {
     id: root

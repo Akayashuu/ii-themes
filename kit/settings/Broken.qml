@@ -1,6 +1,6 @@
 import QtQuick
+import qs.modules.kit.controls
 import qs.modules.kit.core
-import qs.modules.kit.sidebar
 
 Panel {
     id: root
@@ -14,7 +14,7 @@ Panel {
         color: Style.skin.ink
         text: Lang.tr("The config.json file of ii-machines contains an error. The settings on this page are locked so that nothing gets overwritten.")
     }
-    SideButton {
+    KitButton {
         icon: "edit"
         text: Lang.tr("Open the file")
         onClicked: Qt.openUrlExternally(`file://${Settings.path}`)

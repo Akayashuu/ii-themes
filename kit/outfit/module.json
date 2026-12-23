@@ -1,0 +1,9 @@
+{
+  "api": 1,
+  "title": "Outfit",
+  "surfaces": {
+    "shell": {
+      "title": "Rest of the shell"
+    }
+  }
+}

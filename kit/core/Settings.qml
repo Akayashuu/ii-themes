@@ -25,6 +25,7 @@ Singleton {
         wallpaper: "theme",
         overview: "theme",
         settings: "theme",
+        surfaces: {},
         launcher: false,
         modules: {},
         animations: true,

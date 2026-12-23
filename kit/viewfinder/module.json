@@ -1,0 +1,18 @@
+{
+  "api": 1,
+  "title": "Screen capture",
+  "surfaces": {
+    "capture": {
+      "title": "Screen capture"
+    }
+  },
+  "slots": {
+    "capture.frame": {
+      "purpose": "frame around the area being captured",
+      "receives": [
+        "size",
+        "taken"
+      ]
+    }
+  }
+}

@@ -172,6 +172,7 @@ Theme {
 | `ink`, `dim`, `glow`, `alarm`, `rise` | text, secondary text, highlight, alert, gain |
 | `sky`, `skyDim`, `skyShade` | text laid straight on the landscape |
 | `dusk` | veil of an offline machine |
+| `frame` | colours running around the active window |
 | `gap`, `padding`, `clearing` | spacing, and height of free sky |
 | `words` | new titles for `promethee`, `level`, `apps`, `crypto`, `coins`, `portfolio`, `clock`, `day`, `calendar`, `tasks` and `music` |
 

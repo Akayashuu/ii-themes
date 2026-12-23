@@ -16,24 +16,20 @@ Item {
     implicitWidth: shown.implicitWidth
     implicitHeight: shown.implicitHeight
 
-    Loader {
+    Surface {
         id: shown
-        sourceComponent: Settings.values.overview !== "ii" ? themed : original
-    }
-
-    Component {
-        id: themed
-        Atlas {
-            screen: root.screen
-            host: root.host
-            searching: !root.visible
+        dressed: Settings.values.overview !== "ii"
+        themed: Component {
+            Atlas {
+                screen: root.screen
+                host: root.host
+                searching: !root.visible
+            }
         }
-    }
-
-    Component {
-        id: original
-        UpstreamOverviewWidget {
-            screen: root.screen
+        original: Component {
+            UpstreamOverviewWidget {
+                screen: root.screen
+            }
         }
     }
 }

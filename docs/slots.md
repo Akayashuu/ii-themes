@@ -18,6 +18,12 @@ The tables come from the `module.json` files. Run `tools/reference.py` after cha
 
 <!-- slots -->
 
+### Left sidebar
+
+| Slot | Content | Receives |
+|---|---|---|
+| `assistant.signal` | layer over the scenery of the left sidebar, from its top to the ground: shows that the assistant is answering | `vitals`, `ground` |
+
 ### Bar
 
 | Slot | Content | Receives |
@@ -25,6 +31,12 @@ The tables come from the `module.json` files. Run `tools/reference.py` after cha
 | `bar.music` | music in the bar, clicks already handled | nothing |
 | `bar.clock` | clock of the bar, horizontal or vertical | nothing |
 | `bar.world` | scenery of the vertical bar, embers by default | `vitals`, `windows` |
+
+### Keyboard shortcuts
+
+| Slot | Content | Receives |
+|---|---|---|
+| `cheatsheet.map` | map of the keyboard: every key of keys ({ names, label, x, y, breadth }, in key widths) inside a span of columns by rows, the names in lit being the chosen shortcut and those in known having one | `keys`, `span`, `lit`, `known` |
 
 ### Clock
 
@@ -42,6 +54,7 @@ The tables come from the `module.json` files. Run `tools/reference.py` after cha
 | `kit.tile` | button of the right sidebar | `place`, `lit`, `hovered`, `pressed` |
 | `kit.plate` | background of a panel | `place`, `hot`, `title` |
 | `kit.meter` | gauge | `ratio`, `ink` |
+| `kit.strand` | thin strip of landscape behind the horizontal bar and the dock, its ground at horizon | `vitals`, `horizon` |
 
 ### Crypto
 
@@ -51,6 +64,24 @@ The tables come from the `module.json` files. Run `tools/reference.py` after cha
 | `crypto.mark` | crypto coin of the vertical bar | `symbol`, `tone`, `alarmed` |
 | `crypto.popup` | whole crypto popup | nothing |
 | `crypto.scene` | animation of the crypto popup, standard look | `vitals` |
+
+### Wallpaper selector
+
+| Slot | Content | Receives |
+|---|---|---|
+| `gallery.frame` | frame around one picture or folder of the wallpaper selector: declares where its content goes with an Item named opening | `place`, `held`, `worn` |
+
+### Indicators
+
+| Slot | Content | Receives |
+|---|---|---|
+| `indicators.scene` | animation of the volume and brightness window, 270 by 78 pixels, whose level is the value | `vitals` |
+
+### Lock screen
+
+| Slot | Content | Receives |
+|---|---|---|
+| `lock.scene` | whole lock screen behind the clock: asleep until a password is typed, stormy when it is wrong, its level grows with every character | `vitals` |
 
 ### Machines
 
@@ -67,6 +98,14 @@ The tables come from the `module.json` files. Run `tools/reference.py` after cha
 |---|---|---|
 | `music.popup` | whole music popup | nothing |
 | `music.scene` | animation of the music popup, standard look | `vitals` |
+| `music.player` | one card of the media player window, with its controls | `track` |
+
+### Notifications
+
+| Slot | Content | Receives |
+|---|---|---|
+| `notices.scene` | animation beside a notification, 270 by 78 pixels, cropped to its middle | `vitals` |
+| `notices.emblem` | whole picture beside a notification, about 78 pixels high | `vitals`, `picture`, `icon`, `summary` |
 
 ### Overview
 
@@ -74,6 +113,12 @@ The tables come from the `module.json` files. Run `tools/reference.py` after cha
 |---|---|---|
 | `overview.scene` | landscape behind the `grid` layout | `vitals`, `relief` |
 | `overview.realm` | whole overview | `atlas` |
+
+### Authentication
+
+| Slot | Content | Receives |
+|---|---|---|
+| `polkit.sheet` | whole administrator password dialog: plea carries the message and prompt, plea.answer(text) submits, plea.cancel() gives up | `plea` |
 
 ### Promethee
 
@@ -84,10 +129,22 @@ The tables come from the `module.json` files. Run `tools/reference.py` after cha
 | `promethee.popup` | whole Promethee popup | nothing |
 | `promethee.scene` | animation of the Promethee popup, standard look | `vitals` |
 
+### Session menu
+
+| Slot | Content | Receives |
+|---|---|---|
+| `session.stage` | whole session menu: draws one SessionTile per entry of departure.choices, and the farewell once departure.leaving is true | `departure`, `vitals` |
+
 ### Right sidebar
 
 | Slot | Content | Receives |
 |---|---|---|
-| `sidebar.scene` | animation of the right sidebar, standard look | `vitals` |
+| `sidebar.scene` | animation at the top of the sidebars and of the large windows, standard look | `vitals` |
+
+### Screen capture
+
+| Slot | Content | Receives |
+|---|---|---|
+| `capture.frame` | frame around the area being captured | `size`, `taken` |
 
 <!-- /slots -->

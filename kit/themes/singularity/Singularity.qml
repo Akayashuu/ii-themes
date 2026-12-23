@@ -12,9 +12,10 @@ Grok {
     beam: "#ffb066"
     seam: "#4d2415"
     alert: "#ff4a3d"
+    pallor: 0
 
     readonly property var blaze: ["#3a1008", "#8a2c10", "#d9601f", "#ff9a45", "#ffd29a", "#fff6e8"]
-    readonly property var suit: ({ "#": "#8a6a58", "w": "#fff1e0", "k": "#1c0d08", "g": "#ff9a45" })
+    crew: ({ "#": "#8a6a58", "w": "#fff1e0", "k": "#1c0d08", "g": "#ff9a45" })
 
     readonly property var vesselFrames: [
         [
@@ -50,6 +51,7 @@ Grok {
     ]
 
     skin: Skin {
+        frame: ["#fff1e0", "#ffa552", "#5a2a18"]
         plate: "#e00b0605"
         edge: "#5a2a18"
         ink: "#fff1e0"
@@ -59,6 +61,11 @@ Grok {
         skyDim: "#e8c4a4"
         skyShade: "#e0100503"
         words: ({
+            locked: Lang.tr("Crew asleep"),
+            gallery: Lang.tr("Observatory"),
+            assistant: Lang.tr("Houston"),
+            session: Lang.tr("Event horizon"),
+            polkit: Lang.tr("Airlock"),
             music: Lang.tr("Gravitational waves"),
             day: Lang.tr("Dilated time"),
             tasks: Lang.tr("Trajectories"),
@@ -121,7 +128,7 @@ Grok {
                 pixelSize: 2
                 interval: 900
                 frames: theme.astronautFrames
-                inks: theme.suit
+                inks: theme.crew
                 x: Math.round(frontier.width * 0.14 + 14 * Math.sin(frontier.beat * 0.011))
                 y: Math.round(frontier.height * 0.66 + 9 * Math.sin(frontier.beat * 0.017))
             }
@@ -177,7 +184,7 @@ Grok {
                 pixelSize: 2
                 interval: 700
                 frames: theme.astronautFrames
-                inks: theme.suit
+                inks: theme.crew
                 x: rift.snap(path, 2)
                 y: rift.snap(rift.surfaceAt(path + 11) - 24 - 14 * Math.abs(Math.sin(path * 0.045)), 2)
             }
@@ -246,7 +253,7 @@ Grok {
                 }
                 const x = Math.round(centre - 5 + 7 * Math.sin(time * 0.03));
                 const y = Math.round(upper.middle - 5 + Math.min(16, upper.height / 4) * Math.sin(time * 0.021));
-                paintSprite(context, theme.astronautFrames[Math.floor(time / 9) % 2], x, y, theme.suit);
+                paintSprite(context, theme.astronautFrames[Math.floor(time / 9) % 2], x, y, theme.crew);
             }
 
             BlackHole {

@@ -1,6 +1,6 @@
 import QtQuick
-import qs.modules.kit.settings
-import qs.modules.kit.sidebar
+import qs.modules.kit.controls
+import qs.modules.kit.outfit
 
 UpstreamStyledSwitch {
     id: root
@@ -13,7 +13,7 @@ UpstreamStyledSwitch {
     Loader {
         anchors.fill: parent
         active: Outfit.worn
-        sourceComponent: SideSwitch {
+        sourceComponent: KitSwitch {
             on: root.checked
         }
     }

@@ -87,6 +87,7 @@ Theme {
     ]
 
     skin: Skin {
+        frame: ["#c8313f", "#fbf6ea", "#1f7a56"]
         plate: "#0f3a2b"
         edge: "#c8313f"
         ink: "#fbf6ea"

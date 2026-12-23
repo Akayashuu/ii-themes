@@ -13,6 +13,7 @@ QtObject {
     property color skyDim: Style.neutral
     property color skyShade: Qt.alpha("#000000", 0.5)
     property color dusk: Qt.alpha(Style.card, 0.72)
+    property var frame: [glow, Tones.blend(glow, Style.card, 0.6)]
     property real border: 1
     property real radius: 0
     property real gap: 8

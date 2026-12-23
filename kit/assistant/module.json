@@ -1,0 +1,18 @@
+{
+  "api": 1,
+  "title": "Left sidebar",
+  "surfaces": {
+    "assistant": {
+      "title": "Left sidebar"
+    }
+  },
+  "slots": {
+    "assistant.signal": {
+      "purpose": "layer over the scenery of the left sidebar, from its top to the ground: shows that the assistant is answering",
+      "receives": [
+        "vitals",
+        "ground"
+      ]
+    }
+  }
+}
