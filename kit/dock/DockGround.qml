@@ -34,7 +34,7 @@ Item {
                     readonly property vector2d extent: Qt.vector2d(width, height)
                     readonly property real flank: shore.flank
                     readonly property real grain: Style.pixelated ? 3 : 1
-                    readonly property real veil: 0.5
+                    readonly property real veil: 0.84
                     readonly property color ground: Style.barGround
                     fragmentShader: Qt.resolvedUrl("../shaders/shore.frag.qsb")
                 }

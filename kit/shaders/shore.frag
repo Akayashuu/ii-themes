@@ -18,7 +18,7 @@ layout(binding = 1) uniform sampler2D source;
 
 #include "pixels.glsl"
 
-const float CREST = 0.5;
+const float CREST = 0.3;
 
 void main() {
     vec2 cell = floor(qt_TexCoord0 * extent / grain);

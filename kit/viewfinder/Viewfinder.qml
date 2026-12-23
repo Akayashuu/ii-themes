@@ -64,7 +64,9 @@ Item {
     Component {
         id: tag
         CaptureTag {
-            lit: Style.panelForm === "strip"
+            readonly property bool railed: Style.panelForm === "strip"
+            lit: railed
+            rounding: railed ? 0 : Style.skin.radius || Style.radius
             text: `${root.extent.width} x ${root.extent.height}`
         }
     }
