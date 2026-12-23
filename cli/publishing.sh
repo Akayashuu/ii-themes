@@ -1,75 +1,73 @@
-changed_files() {
-    local from=$1 to=$2
-    rsync -rlcni --exclude='*.bak-*' --out-format='%i %n' "$from/" "$to/" |
-        awk '/^[>c][fL]/ { rank = ($1 ~ /\+\+\+/) ? 0 : 1; sub(/^[^ ]+ +/, ""); print rank "\t" $0 }' |
-        sort -n | cut -f2-
-}
-
 log_length() {
     qs -c ii log 2>/dev/null | wc -l || true
 }
 
-live_loads_since() {
-    qs -c ii log 2>/dev/null | tail -n "+$(($1 + 1))" | grep -c 'Configuration Loaded' || true
-}
-
-remove_former_files() {
-    local file
-    for file in "${former_files[@]}"; do
-        [[ -e $staging/$file ]] || rm -rf "${shell_dir:?}/${file:?}"
+live_shell_says() {
+    local message=$1 since=$2 patience=$3 deadline
+    deadline=$((SECONDS + patience))
+    while ((SECONDS <= deadline)); do
+        ! qs -c ii log 2>/dev/null | tail -n "+$((since + 1))" | grep -c "$message" >/dev/null || return 0
+        sleep 0.5
     done
-    if [[ -d $staging/$kit ]]; then
-        rsync -a --delete "$staging/$kit/" "$shell_dir/$kit/"
-    else
-        rm -rf "${shell_dir:?}/${kit:?}"
-    fi
+    return 1
 }
 
-copy_changes() {
-    local files file
-    files=$(changed_files "$staging" "$shell_dir")
-    while IFS= read -r file; do
-        [[ -n $file ]] || continue
-        mkdir -p "$(dirname "$shell_dir/$file")"
-        cp -P "$staging/$file" "$shell_dir/$file"
-    done <<<"$files"
-    remove_former_files
-    text "%1 files installed" "$(grep -c . <<<"$files" || true)"
+live_shell_reloads() {
+    local since=$1
+    live_shell_says 'Reloading configuration' "$since" 4 &&
+        live_shell_says 'Configuration Loaded\|Failed to load configuration' "$since" 15 &&
+        live_shell_says 'Configuration Loaded' "$since" 0
+}
+
+ask_live_shell() {
+    qs -c ii ipc show 2>/dev/null | grep -x "target iiThemes" >/dev/null && qs -c ii ipc call iiThemes "$1" >/dev/null 2>&1
 }
 
 reload_live_shell() {
-    local lines=$1
+    local since=$1
     qs -c ii log >/dev/null 2>&1 || return 0
-    sleep 3
-    touch "$shell_dir/shell.qml"
-    sleep 4
-    if (($(live_loads_since "$lines") == 0)); then
+    ! live_shell_reloads "$since" || return 0
+    since=$(log_length)
+    ! ask_live_shell reload || ! live_shell_reloads "$since" || return 0
+    if ask_live_shell restart; then
+        text "The shell restarts to show them"
+    else
         notify "Extensions installed, restart the shell to see them (Ctrl+Super+R)."
     fi
 }
 
+open_staging() {
+    work_dir=$(mktemp -d -p "$state_dir" work.XXXXXX)
+    trap 'rm -rf "${work_dir:?}"' EXIT
+    staging=$work_dir/staging
+    cp -a "$shell_dir" "$staging"
+    python3 -B "$source_dir/tools/publish.py" list "$staging" >"$work_dir/known"
+}
+
 publish() {
-    local lines
-    if diff -rq "$staging" "$shell_dir" >/dev/null; then
+    local since count
+    since=$(log_length)
+    count=$(python3 -B "$source_dir/tools/publish.py" publish "$staging" "$shell_dir" "$work_dir/known")
+    if ((count == 0)); then
         text "Nothing to change"
         return
     fi
-    lines=$(log_length)
-    copy_changes
-    reload_live_shell "$lines"
+    text "%1 files installed" "$count"
+    reload_live_shell "$since"
+}
+
+take_the_lock() {
+    mkdir -p "$state_dir"
+    exec 9>"$state_dir/lock"
+    flock 9
 }
 
 apply() {
     is_illogical_impulse || { text "illogical-impulse was not found in %1" "$shell_dir"; return; }
     [[ -n ${WAYLAND_DISPLAY:-} ]] || { text "No Wayland session, nothing is changed"; return; }
-    mkdir -p "$state_dir"
-    exec 9>"$state_dir/lock"
-    flock 9
+    take_the_lock
     wait_until_upgrade_settles || { notify "An upgrade is still running, run \"ii-themes apply\" afterwards."; return; }
-    work_dir=$(mktemp -d -p "$state_dir" work.XXXXXX)
-    trap 'rm -rf "${work_dir:?}"' EXIT
-    staging=$work_dir/staging
-    cp -a "$shell_dir" "$staging"
+    open_staging
     if ! compiles "$staging"; then
         notify "The shell already fails to compile without these changes, nothing is changed."
         return
