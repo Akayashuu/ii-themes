@@ -74,8 +74,8 @@ Titles, notifications, the clipboard and web pages are written by others. The ki
 |---|---|
 | `tools/lint.py` | translations, slots, outlets and surfaces declared and used, reference up to date, manifests, writing rules. Given a folder, it checks an extension |
 | `tests/run quick` | manifests, packaging, command line, colours of the applications, in a few seconds |
-| `tests/run` | the same, plus a real installation, an update of the shell, an update of the kit under a running shell, an uninstallation, the Settings window driven in English and in French, the keyboard, the player and the notifications driven by a pointer, the refusal of trapped content, and the Arch package |
-| `tests/cost.py` | share of a processor core used by the shell under each theme, against a budget |
+| `tests/run` | the same, plus a real installation, an update of the shell, an update of the kit under a running shell, an uninstallation, the Settings window driven in English and in French, the keyboard, the player and the notifications driven by a pointer, a crowded panel that opens without freezing the shell, the refusal of trapped content, and the Arch package |
+| `tests/cost.py` | processor time spent when each theme arrives, then its share of a core against a budget. `--panels` opens each panel too |
 | `tools/shaders.py` | compiles the shaders of `kit/shaders` |
 | `tools/reference.py` | rewrites the tables of [slots.md](slots.md), [extensions.md](extensions.md) and [settings.md](settings.md) from the manifests |
 
