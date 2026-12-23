@@ -47,7 +47,9 @@ Every animation shares one metronome, `Pulse`, so that things that move together
 
 A window that holds a layer (`layer.enabled`, `ClippingRectangle`, live `ShaderEffectSource`) is drawn twice per change. `BarBody` therefore uses one only for rounded corners, and the `islands` and `horizon` bars only around their scenery.
 
-The panels read their form from `Style.panelForm`. `WingPlan` turns it into the geometry shared by both sidebars, `Wing` paints the ground and the scenery, `SideStack` puts the sections in order. The other surfaces load one drawing per form: `NoticeFrame` for the notifications, `Indicator` for the volume and the brightness, `SeekerLine` for the search.
+The panels read their form from `Style.panelForm`. `WingPlan` turns it into the geometry shared by both sidebars, `Wing` paints the ground and the scenery, `SideStack` puts the sections in order. The other surfaces load one drawing per form: `NoticeFrame` for the notifications, `Indicator` for the volume and the brightness, `SeekerLine` for the search, `DockGround` for the dock and the tray of the floating widgets, `SessionLayout`, `MusicLayout`, `KeyboardGround`, `CaptureFrame` and `WidgetFrame` for the rest. A `Slot` with `shaped` ignores the drawing of the theme when `panelLook` imposes another form.
+
+The lock screen keeps a single password field, whatever the form. `LockPlan` only gives positions and `LockGround` only paints behind, in a `Loader` of its own: a broken scenery leaves the field usable.
 
 ## Foreign content
 

@@ -83,6 +83,10 @@ Cannot choose? `ii-themes theme random` draws one every time a popup opens, ever
 
 ![The four forms of the panels](docs/panel-forms.webp)
 
+**The scenes.** So do the dock, the player, the session menu, the keyboard, the capture, the floating widgets and the lock screen.
+
+![Session menu, player and keyboard in the four forms](docs/scene-forms.webp)
+
 **The popups.** The same date and the same song, told by six themes.
 
 ![Date and music popups in six themes](docs/popups.webp)

@@ -263,7 +263,7 @@ Three slots draw the scenery:
 
 ## Panels
 
-The sidebars, the notifications, the volume and the search take the form of the bar. A theme picks another one with `panels`, and [`panelLook`](settings.md#surfaces) can impose one on every theme:
+Everything the shell opens takes the form of the bar, from the sidebars to the lock screen. A theme picks another one with `panels`, and [`panelLook`](settings.md#surfaces) can impose one on every theme:
 
 ```qml
 panels: PanelLayout {
@@ -281,6 +281,26 @@ panels: PanelLayout {
 `notices.emblem` and `indicators.scene` only show in the `horizon` form.
 
 ![The four forms of the panels](panel-forms.webp)
+
+The scenes follow the same choice:
+
+| Form | Dock | Player | Session menu | Keyboard |
+|---|---|---|---|---|
+| `horizon` | the landscape fades in under the icons | record sleeve over the scenery | the scene of the theme, or a parade | scenery on the side |
+| `islands` | one plate per group of icons | a plate for the title, two for the keys | grid of tiles | keys on a plate, tools beside it |
+| `capsule` | cabinet with a small screen | console with a screen and cells | game menu beside a screen | cabinet with a marquee |
+| `strip` | flat shelf across the edge | one line, the progress underneath | band across the screen | flat shelf across the edge |
+
+| Form | Capture | Floating widgets | Lock screen |
+|---|---|---|---|
+| `horizon` | marching frame | title over a slice of scenery | clock in the landscape |
+| `islands` | thin frame with handles | title and content on two plates | three plates, stacked |
+| `capsule` | brackets, the size as a score | cabinet with a marquee | cabinet with the clock on its screen |
+| `strip` | two rails across the screen | flat sheet under a bright rail | large clock beside a rail |
+
+`session.stage`, `music.player` and `capture.frame` belong to the form the theme was drawn for. They step aside when `panelLook` imposes another one.
+
+![Session menu, player and keyboard in the four forms](scene-forms.webp)
 
 ## Terminal
 
