@@ -19,6 +19,20 @@ while it is closed.
 
 While the application is closed, any click opens it.
 
+A plain left click never ends a session, because ending is the one gesture that
+cannot be undone. Holding exists for trackpads, which have no middle button.
+
+Two gestures make two calls:
+
+- ending writes the session with `session:end`, then opens the recap window
+  where the session gets its message;
+- the dashboard is asked for on the socket, then activated through the wlr
+  foreign-toplevel protocol, so that it comes to the current workspace.
+
+The contract of the socket is
+[docs/protocol.md](https://github.com/Akayashuu/promethee-linux/blob/master/docs/protocol.md)
+of promethee-linux.
+
 ## Options
 
 In `~/.config/ii-themes/config.json`:
