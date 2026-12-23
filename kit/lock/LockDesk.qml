@@ -8,10 +8,12 @@ Plate {
     required property bool controlled
     required property bool refused
     required property bool checking
+    readonly property bool parted: Style.panelForm === "islands"
+    readonly property string verdict: refused ? Lang.tr("Incorrect password") : checking ? Lang.tr("Checking") : skin.word("locked", Lang.tr("Session locked"))
 
-    width: 470
     hot: refused
-    title: refused ? Lang.tr("Incorrect password") : checking ? Lang.tr("Checking") : skin.word("locked", Lang.tr("Session locked"))
+    bare: Style.panelForm !== "horizon"
+    title: bare ? "" : verdict
     transform: Translate {
         id: recoil
     }
@@ -49,18 +51,39 @@ Plate {
         }
     }
 
-    Row {
+    component Berth: Item {
+        default property alias content: hold.data
+        readonly property int rim: root.parted ? 14 : 0
         width: parent.width
-        spacing: 8
+        height: hold.height + rim * 2
 
+        Rectangle {
+            anchors.fill: parent
+            visible: root.parted
+            radius: root.skin.radius
+            color: Style.barGround
+            border.width: Math.max(1, root.skin.border)
+            border.color: root.refused ? Style.alert : root.skin.edge
+        }
+        Item {
+            id: hold
+            x: parent.rim
+            y: x
+            width: parent.width - x * 2
+            height: childrenRect.height
+        }
+    }
+
+    Berth {
         LockField {
             id: field
-            width: parent.width - confirm.width - parent.spacing
+            width: parent.width - confirm.width - 8
             context: root.context
             controlled: root.controlled
         }
         KitButton {
             id: confirm
+            anchors.right: parent.right
             width: 54
             implicitHeight: field.implicitHeight
             enabled: !root.checking
@@ -71,10 +94,11 @@ Plate {
             onClicked: root.context.tryUnlock()
         }
     }
-
-    LockGuard {
-        id: guard
-        width: parent.width
-        context: root.context
+    Berth {
+        LockGuard {
+            id: guard
+            width: parent.width
+            context: root.context
+        }
     }
 }

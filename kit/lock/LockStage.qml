@@ -55,18 +55,39 @@ MouseArea {
         vitals: root.vitals
     }
 
+    LockGround {
+        x: plan.sheet.x
+        y: plan.sheet.y
+        width: plan.sheet.width
+        height: plan.sheet.height
+        face: plan.face
+        verdict: desk.verdict
+        refused: root.refused
+    }
+
+    LockPlan {
+        id: plan
+        stage: root
+        clock: clock
+        outlet: outlet
+        desk: desk
+    }
+
     LockClock {
         id: clock
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.round(root.height * 0.1)
-        grain: Math.max(6, Math.round(root.height / 62))
+        x: plan.clockX
+        y: plan.clockY
+        grain: plan.grain
+        leaning: plan.sided
+        color: plan.framed ? Style.skin.ink : Style.skin.sky
+        shade: plan.framed ? "transparent" : Style.skin.skyShade
     }
 
     Outlet {
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: clock.bottom
-        anchors.topMargin: clock.grain
-        width: Math.min(parent.width * 0.6, 720)
+        id: outlet
+        x: plan.outletX
+        y: plan.outletY
+        width: plan.framed ? plan.breadth - plan.rim * 2 : Math.min(parent.width * 0.6, 720)
         spacing: clock.grain
         enabled: false
         name: "lock"
@@ -74,9 +95,9 @@ MouseArea {
 
     LockDesk {
         id: desk
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: Math.round(root.height * 0.05)
+        x: plan.deskX
+        y: plan.deskY
+        width: plan.deskWidth
         context: root.context
         controlled: root.controlled
         refused: root.refused

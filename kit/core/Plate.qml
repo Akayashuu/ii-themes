@@ -7,12 +7,15 @@ Item {
     property string aside: ""
     property bool hot: false
     property int place: 0
+    property bool bare: false
     readonly property var skin: Style.skin
+    readonly property int margin: bare ? 0 : skin.padding
 
-    implicitHeight: stack.implicitHeight + skin.padding * 2
+    implicitHeight: stack.implicitHeight + margin * 2
 
     Slot {
         anchors.fill: parent
+        visible: !root.bare
         name: "kit.plate"
         given: ({ place: root.place, hot: root.hot, title: root.title })
         fallback: Component {
@@ -30,9 +33,9 @@ Item {
 
     Column {
         id: stack
-        x: root.skin.padding
-        y: root.skin.padding
-        width: root.width - root.skin.padding * 2
+        x: root.margin
+        y: root.margin
+        width: root.width - root.margin * 2
         spacing: 7
 
         Item {
