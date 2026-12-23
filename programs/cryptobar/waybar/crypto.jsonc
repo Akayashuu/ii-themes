@@ -1,0 +1,14 @@
+{
+  "custom/crypto": {
+    "exec": "cryptobar bar",
+    "return-type": "json",
+    "interval": 30,
+    "signal": 8,
+    "tooltip": true,
+    "on-click": "cryptobar popup",
+    "on-click-right": "cryptobar chart --window",
+    "on-click-middle": "cryptobar refresh",
+    "on-scroll-up": "cryptobar next",
+    "on-scroll-down": "cryptobar prev"
+  }
+}

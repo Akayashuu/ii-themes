@@ -1,0 +1,47 @@
+name: Cryptobar release
+on:
+  push:
+    tags: ['cryptobar-v*']
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+defaults:
+  run:
+    working-directory: programs/cryptobar
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.100.1
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: programs/cryptobar
+      - run: cargo build --release --locked --no-default-features
+
+      - name: Prepare the archive
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#cryptobar-v}"
+          dir="cryptobar-${version}-x86_64-linux"
+          mkdir -p "$dir"
+          cp target/release/cryptobar README.md CHANGELOG.md LICENSE install.sh "$dir/"
+          cp -r waybar hypr "$dir/"
+          HOME="$(mktemp -d)" "./$dir/install.sh"
+          ./scripts/release-notes.sh "$version" > release-notes.md
+          tar czf "${dir}.tar.gz" "$dir"
+          sha256sum "${dir}.tar.gz" > "${dir}.tar.gz.sha256"
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            programs/cryptobar/cryptobar-*.tar.gz
+            programs/cryptobar/cryptobar-*.tar.gz.sha256
+          body_path: programs/cryptobar/release-notes.md
+          draft: false
+          make_latest: false

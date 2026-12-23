@@ -1,0 +1,65 @@
+name: Cryptobar
+on:
+  push:
+    branches: [main]
+    paths: ["programs/cryptobar/**", ".github/workflows/cryptobar.yml"]
+  pull_request:
+    paths: ["programs/cryptobar/**", ".github/workflows/cryptobar.yml"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+defaults:
+  run:
+    working-directory: programs/cryptobar
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: programs/cryptobar
+      - run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny,cargo-machete
+      - run: ./scripts/check.sh
+
+  perf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.100.1
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: programs/cryptobar
+      - run: cargo build --release --no-default-features
+      - name: Startup budget on a warm cache
+        run: |
+          set -euo pipefail
+          dir=$(mktemp -d)
+          mkdir -p "$dir/cache" "$dir/run"
+          printf 'coins = ["bitcoin"]\ncurrency = "eur"\nrefresh_interval = 3600\n' > "$dir/config.toml"
+          python3 ci/seed_cache.py "$dir/cache"
+          export CRYPTOBAR_CACHE_DIR="$dir/cache" CRYPTOBAR_RUNTIME_DIR="$dir/run"
+          export CRYPTOBAR_API_BASE=http://127.0.0.1:1
+          bin=./target/release/cryptobar
+          "$bin" --config "$dir/config.toml" bar > /dev/null
+          start=$(date +%s%N)
+          for _ in $(seq 20); do "$bin" --config "$dir/config.toml" bar > /dev/null; done
+          end=$(date +%s%N)
+          avg=$(( (end - start) / 20 / 1000000 ))
+          echo "average: ${avg} ms per tick"
+          if [ "$avg" -gt 25 ]; then
+            echo "::error::startup budget exceeded: ${avg} ms > 25 ms"
+            exit 1
+          fi
