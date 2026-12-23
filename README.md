@@ -149,6 +149,7 @@ Les pages Wi-Fi, Bluetooth, Son, Micro et Veilleuse s'ouvrent dans le même déc
 | Galerie | tous les thèmes en vignettes, filtrés par famille, thème suivant ou précédent, tirage au hasard |
 | Habillage | ce qui suit le thème (fond d'écran, barre, panneau, vue d'ensemble, cette fenêtre), couleur d'accent, animations, barre, fenêtre des machines |
 | Rapide | fond d'écran, couleurs des applications, position de la barre |
+| À propos | l'auteur du kit, illogical-impulse et la distribution, avec leurs liens |
 | Les autres | les pages d'ii, avec les mêmes réglages |
 
 Un clic s'applique tout de suite et ne touche pas aux autres clés de `config.json`. Si le fichier contient une erreur, la page le signale et n'écrit rien. `Ctrl+Page suivante` et `Ctrl+Page précédente` passent d'une page à l'autre.

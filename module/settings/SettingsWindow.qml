@@ -25,7 +25,7 @@ ApplicationWindow {
         { name: "Interface", icon: "desktop_windows", source: "InterfaceConfig", note: "Dock, verrouillage, panneaux et vue d'ensemble." },
         { name: "Services", icon: "settings", source: "ServicesConfig", note: "IA, musique, réseau et recherche." },
         { name: "Avancé", icon: "handyman", source: "AdvancedConfig", note: "Couleurs générées pour les autres applications." },
-        { name: "À propos", icon: "info", source: "About", note: "Le système et ses liens utiles." }
+        { name: "À propos", icon: "info", content: aboutPage, note: "Qui a fait quoi, et où le trouver." }
     ]
 
     visible: true
@@ -71,6 +71,10 @@ ApplicationWindow {
     Component {
         id: quickPage
         QuickPage {}
+    }
+    Component {
+        id: aboutPage
+        AboutPage {}
     }
     Component {
         id: foreignPage
