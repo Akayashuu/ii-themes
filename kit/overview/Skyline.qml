@@ -35,9 +35,15 @@ Realm {
         onDrawn: context => {
             const bands = 30;
             for (let y = 0; y < rows; y++) {
-                for (let x = 0; x < columns; x += 2) {
-                    const share = Math.min(bands, Math.floor(y / rows * bands * 1.1 + dither(x >> 1, y)));
-                    paintPixels(context, x, y, 2, blend(root.zenith, root.dusk, share / bands));
+                const reach = y / rows * bands * 1.1;
+                const inkOfBand = band => blend(root.zenith, root.dusk, Math.min(bands, band) / bands);
+                paintPixels(context, 0, y, columns + 1, inkOfBand(Math.floor(reach)));
+                for (let x = 0; x < 8; x += 2) {
+                    if (Math.floor(reach + dither(x >> 1, y)) === Math.floor(reach))
+                        continue;
+                    const ink = inkOfBand(Math.floor(reach) + 1);
+                    for (let place = x; place < columns; place += 8)
+                        paintPixels(context, place, y, 2, ink);
                 }
             }
             for (let index = 0; index < 130; index++)
