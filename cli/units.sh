@@ -5,7 +5,7 @@ watch_list() {
     echo "[Path]"
     {
         find "$settings_dir/themes" "$settings_dir/modules" -mindepth 1 -type d
-        extension_packages | xargs -r -d '\n' -I '{}' find '{}' -type d
+        added_extensions | xargs -r -d '\n' -I '{}' find '{}' -type d
     } | sort | sed 's/^/PathChanged=/'
 }
 

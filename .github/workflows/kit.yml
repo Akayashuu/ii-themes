@@ -1,0 +1,19 @@
+name: Kit
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -B tools/lint.py
+      - run: tests/run quick
+      - run: |
+          ./ii-themes extension check extensions/crypto
+          ./ii-themes extension check extensions/promethee

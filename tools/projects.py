@@ -156,3 +156,7 @@ class Extension(Project):
 
     def outdated_pages(self):
         return []
+
+
+def shipped_projects():
+    return [Kit(), *(Extension(manifest.parent) for manifest in sorted(ROOT.glob("extensions/*/module.json")))]

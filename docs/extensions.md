@@ -1,13 +1,20 @@
 # Extensions
 
-An extension brings something new to the shell: the weather, a price, a build. It lives in its own repository, says in a manifest where it plugs in, and the kit does the rest: loading, frame, colours of the theme, switch in the Settings window, failure kept apart.
+An extension brings something new to the shell: the weather, a price, a build. It says in a manifest where it plugs in, and the kit does the rest: loading, frame, colours of the theme, switch in the Settings window, failure kept apart.
 
-[cryptobar](https://github.com/Akayashuu/cryptobar/tree/main/ii-themes/crypto) is a complete one: bar, right panel, search, lock screen, settings and a costume for 26 themes.
+Two come with ii-themes and need no command to be added. They stay out of the shell until the command they show is installed:
+
+| Extension | Shows | Needs |
+|---|---|---|
+| [`extensions/crypto`](../extensions/crypto/README.md) | bar, right panel, search, lock screen and settings | `cryptobar`, from [`programs/cryptobar`](../programs/cryptobar/README.md) |
+| [`extensions/promethee`](../extensions/promethee/README.md) | bar | `promethee`, from [promethee-linux](https://github.com/Akayashuu/promethee-linux) |
+
+The others live in their own repository. `extensions/crypto` is a complete example to start from, with a costume for every animated theme.
 
 ## Use one
 
 ```sh
-ii-themes extension add https://github.com/Akayashuu/cryptobar
+ii-themes extension add https://example.org/weather
 ```
 
 | Command | Effect |
@@ -71,7 +78,7 @@ my-repository/
 | `api` | version of the contract the extension was written for, required, `2` today. `1` is still accepted |
 | `title` | name in the Settings window |
 | `icon` | Material symbol, for its tab and its switches |
-| `requires` | commands it needs. A missing one is reported, and nothing else happens |
+| `requires` | commands it needs, looked for in `~/.local/bin`, `~/.cargo/bin`, then the `PATH`. A missing one is reported. `modules.<name>.binary` in `config.json` replaces the first one, and `Commands.of(module, command, arguments)` runs it with the same rules |
 | `plugs` | where it plugs in: one QML file per [outlet](#outlets) |
 | `slots` | parts a theme can redraw, each with its `purpose` and the properties it `receives` |
 | `outlets` | places it opens to other extensions, see [Open an outlet](modules.md#open-an-outlet) |

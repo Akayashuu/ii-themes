@@ -6,7 +6,8 @@ from pathlib import Path
 
 from manifests import API, Rejection, check_translations, entry_name, read_module, read_theme
 
-SHIPPED_KIT = Path(__file__).resolve().parent.parent / "kit"
+ROOT = Path(__file__).resolve().parent.parent
+SHIPPED_HOMES = [ROOT / "kit", ROOT / "extensions"]
 IMPORT_ROOT = "qs.modules.kit"
 ROOT_TYPE = re.compile(r"^([A-Z]\w*)\s*\{", re.MULTILINE)
 HIDDEN_FILES = shutil.ignore_patterns(".*")
@@ -34,8 +35,9 @@ def collect(kit, manifests, read):
     return accepted, rejected
 
 
-def is_added(manifest):
-    return not (SHIPPED_KIT / manifest.parent.name).is_dir()
+def order_of(manifest):
+    shipped = [(home / manifest.parent.name).is_dir() for home in SHIPPED_HOMES]
+    return [*shipped, True].index(True)
 
 
 def misplaced(modules):
@@ -82,7 +84,7 @@ def link_parents(kit, themes):
 
 
 def index(kit):
-    manifests = sorted(kit.glob("*/module.json"), key=lambda manifest: (is_added(manifest), manifest))
+    manifests = sorted(kit.glob("*/module.json"), key=lambda manifest: (order_of(manifest), manifest))
     modules, rejected_modules = collect(kit, manifests, read_module)
     misplaced_modules = refuse_misplaced(kit, modules)
     slots = {slot for module in modules.values() for slot in module["slots"]}
@@ -134,7 +136,7 @@ def gather_modules(kit, folders):
 def gather(kit, personal, extensions=()):
     gather_themes(kit, personal)
     owned = sorted(manifest.parent for manifest in personal.glob("modules/*/module.json"))
-    return gather_modules(kit, [*owned, *extensions])
+    return gather_modules(kit, [*extensions, *owned])
 
 
 def drop(kit, packages):

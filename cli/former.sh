@@ -6,7 +6,8 @@ former_files=(
     modules/ii/verticalBar/{VerticalPrometheeWidget,VerticalCryptoWidget}.qml
     services/{Promethee,Crypto}.qml
 )
-former_extensions='(cryptobar/quickshell|promethee-linux/clients/quickshell)/install\.sh'
+former_extensions='(cryptobar/quickshell|promethee-linux/clients/quickshell)/install\.sh|^crypto[[:space:]].*/cryptobar(\.git)?/?$'
+former_crypto_address=https://github.com/Akayashuu/cryptobar
 
 adopt_former_popup() {
     [[ -f $former_popup ]] || return 0
@@ -17,7 +18,7 @@ adopt_former_popup() {
 drop_former_extensions() {
     if grep -qE "$former_extensions" "$extensions_list"; then
         sed -i -E "\\#$former_extensions#d" "$extensions_list"
-        text "The former installers of Promethee and cryptobar are removed from %1" "$extensions_list"
-        text "Promethee is part of the kit. For cryptobar: %1" "ii-themes extension add https://github.com/Akayashuu/cryptobar"
+        forget_checkout "$former_crypto_address"
+        text "Promethee and Crypto come with ii-themes: their former lines are removed from %1" "$extensions_list"
     fi
 }

@@ -5,6 +5,7 @@ quick=(test_sources test_packages test_commands test_extensions.ExtensionCommand
 slow=(
     test_extensions.ExtensionTest
     test_install
+    test_kit.BareKitTest
     test_kit.KitTest
     test_kit.TouchTest
     test_personal_packages

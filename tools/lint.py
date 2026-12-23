@@ -3,7 +3,7 @@ import re
 import sys
 from collections import namedtuple
 
-from projects import ROOT, Extension, Kit
+from projects import ROOT, Extension, shipped_projects
 from sources import line_of
 
 SENTENCE = re.compile(r"[^\W\d_]{2,}[ ,!?'’]+[^\W\d_]{2,}|[À-ÖØ-öø-ÿ]| min\b|\d [hjd]\b")
@@ -153,13 +153,17 @@ RULES = [
 ]
 
 
-def problems(project):
-    return [f"{path.relative_to(project.root)}:{line}: {message}" for rule in RULES for path, line, message in rule(project)]
+def problems(project, seen_from=None):
+    base = seen_from or project.root
+    return [f"{path.relative_to(base)}:{line}: {message}" for rule in RULES for path, line, message in rule(project)]
+
+
+def shipped_problems():
+    return [problem for project in shipped_projects() for problem in problems(project, ROOT)]
 
 
 def main(folders):
-    projects = [Extension(folder) for folder in folders] or [Kit(ROOT)]
-    found = [problem for project in projects for problem in problems(project)]
+    found = [problem for folder in folders for problem in problems(Extension(folder))] if folders else shipped_problems()
     print("\n".join(found), end="\n" if found else "")
     return 1 if found else 0
 

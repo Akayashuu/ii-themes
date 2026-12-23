@@ -32,6 +32,19 @@ class ExtensionCommandTest(SandboxedTest):
         self.assertEqual(self.sandbox.read_config(), {"bar": ["promethee"], "mine": 1})
         self.assertEqual(self.registered(), "")
 
+    def test_a_shipped_extension_is_listed_and_never_added_nor_removed(self):
+        self.sandbox.write_config({"modules": {"crypto": {"binary": "/nowhere/cryptobar"}}})
+        listed = self.sandbox.kit("extension").stdout
+        self.assertIn("promethee  comes with ii-themes\n", listed)
+        self.assertIn("crypto needs the /nowhere/cryptobar command", listed)
+        copy = self.sandbox.write_extension("crypto", {"api": 2}, {})
+        for arguments, reason in ((("add", str(copy)), "already comes with"), (("new", "crypto"), ""), (("remove", "crypto"), "the Extensions page")):
+            with self.subTest(arguments):
+                refused = self.sandbox.kit("extension", *arguments)
+                self.assertEqual(refused.returncode, 2)
+                self.assertIn(reason, refused.stderr)
+        self.assertFalse((self.sandbox.settings / "extensions").exists() and self.registered())
+
     def test_an_extension_out_of_the_bar_leaves_it_alone(self):
         self.sandbox.write_config({"bar": []})
         self.add("sidebar.right")
