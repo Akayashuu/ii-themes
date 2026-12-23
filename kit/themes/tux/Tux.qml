@@ -9,6 +9,9 @@ Theme {
     accent: "#5fe0c0"
     text: "#eaf2f7"
     focalHeight: 150
+    bar: BarLayout {
+        form: "islands"
+    }
     skyline: 0.8
 
     readonly property var penguinFrames: [

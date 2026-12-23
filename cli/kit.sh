@@ -13,10 +13,22 @@ upstream_copy() {
     echo "$(dirname "$1")/Upstream$(basename "$1")"
 }
 
+restore_retired_windows() {
+    local target=$1 file copy
+    [[ -d $upstream_dir ]] || return 0
+    while IFS= read -r file; do
+        [[ ! -f $source_dir/overlay/$file ]] || continue
+        ! is_ours "$target/$file" || cp "$upstream_dir/$file" "$target/$file"
+        copy=$(upstream_copy "$file")
+        rm -f "${target:?}/${copy:?}"
+    done < <(cd "$upstream_dir" && find . -name '*.qml' -printf '%P\n')
+}
+
 restore_upstream() {
     local target=$1 file copy
     adopt_former_popup
     python3 "$source_dir/tools/wire.py" remove "$target" || return 1
+    restore_retired_windows "$target"
     while IFS= read -r file; do
         if is_ours "$target/$file"; then
             cp "$upstream_dir/$file" "$target/$file"

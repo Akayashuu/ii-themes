@@ -9,6 +9,9 @@ Theme {
     accent: "#b36bff"
     text: "#ebe9f5"
     focalHeight: 190
+    bar: BarLayout {
+        form: "capsule"
+    }
 
     readonly property var inks: ["#4fd8f0", "#f5d547", "#b36bff", "#62d66b", "#ff5f6d", "#5b7cff", "#ff9f43"]
     readonly property var pieces: [

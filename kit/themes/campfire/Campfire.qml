@@ -8,6 +8,9 @@ Theme {
     card: "#14100d"
     accent: "#ff9a3c"
     text: "#f3e6d8"
+    bar: BarLayout {
+        form: "horizon"
+    }
     skyline: 0.78
 
     skin: Skin {

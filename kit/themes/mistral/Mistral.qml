@@ -8,6 +8,9 @@ Theme {
     card: "#170f0a"
     accent: "#ff8205"
     text: "#fff0c3"
+    bar: BarLayout {
+        form: "islands"
+    }
     skyline: 0.68
 
     readonly property var mistralFrames: [

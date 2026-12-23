@@ -14,7 +14,10 @@ Singleton {
     readonly property bool panoramic: theme.panoramic
     readonly property Skin skin: theme.skin
     readonly property bool vertical: Config.options.bar.vertical
+    readonly property int edge: (vertical ? 0 : 2) + (Config.options.bar.bottom ? 1 : 0)
     readonly property bool dressed: Settings.values.barLook !== "ii"
+    readonly property var barForms: ["strip", "islands", "horizon", "capsule"]
+    readonly property string barForm: barForms.includes(Settings.values.barLook) ? Settings.values.barLook : theme.bar.form
     readonly property color barGround: Qt.tint(card, skin.plate)
     readonly property color barInk: dressed ? skin.ink : Appearance.colors.colOnLayer1
     readonly property color barGlow: dressed ? skin.glow : Appearance.m3colors.m3primary

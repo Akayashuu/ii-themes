@@ -10,6 +10,9 @@ Theme {
     text: "#f3f4fa"
     focalHeight: 140
     alert: "#ff7480"
+    bar: BarLayout {
+        form: "islands"
+    }
     positive: "#5be58a"
 
     readonly property var tricolour: ["#2f55e8", "#e8ecff", "#ef4135"]

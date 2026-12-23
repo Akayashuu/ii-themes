@@ -11,6 +11,9 @@ Theme {
     accent: "#3ddc6a"
     text: "#d3f5da"
     focalHeight: 120
+    bar: BarLayout {
+        form: "horizon"
+    }
 
     readonly property string alphabet: "01<>[]{}#$%&*+=/;:?ABCDEF"
     readonly property var rabbitFrames: [

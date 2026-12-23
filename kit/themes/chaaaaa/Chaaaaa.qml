@@ -15,6 +15,9 @@ Theme {
     pixelated: false
     positive: dusk ? "#17a67c" : "#0b7a55"
     alert: "#e5365b"
+    bar: BarLayout {
+        form: "islands"
+    }
     family: Appearance.font.family.main
 
     readonly property var coats: ({

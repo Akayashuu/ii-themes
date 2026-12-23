@@ -11,6 +11,9 @@ Theme {
     focalHeight: 120
     outlook: "promethee"
     alert: "#d42a40"
+    bar: BarLayout {
+        form: "horizon"
+    }
     positive: "#26824a"
 
     readonly property color paper: "#f2e6d0"

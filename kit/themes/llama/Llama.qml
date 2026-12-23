@@ -9,6 +9,9 @@ Theme {
     accent: "#6fa8ff"
     text: "#e8ecf5"
     focalHeight: 135
+    bar: BarLayout {
+        form: "islands"
+    }
     skyline: 0.52
 
     readonly property var llamaFrames: [

@@ -45,16 +45,10 @@ GridLayout {
 
             Component {
                 id: panelled
-                Item {
-                    implicitHeight: panel.implicitHeight
-
-                    BarPanel {
-                        id: panel
-                        Plug {
-                            width: parent.width
-                            module: berth.modelData
-                            outlet: "bar"
-                        }
+                BarPanel {
+                    Plug {
+                        module: berth.modelData
+                        outlet: "bar"
                     }
                 }
             }

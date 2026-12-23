@@ -10,6 +10,9 @@ Theme {
     text: "#f6e6cf"
     alert: "#ff3b6b"
     focalHeight: 150
+    bar: BarLayout {
+        form: "horizon"
+    }
 
     property bool possessed: false
     property var blaze: ["#080306", "#2a0a10", "#7a1418", "#d8401c", "#ffb338", "#fff3c8"]

@@ -16,6 +16,14 @@ class InstallTest(ShellTest):
     def installed(self, path):
         return (self.sandbox.shell / path).exists()
 
+    def dress_a_window_this_version_no_longer_dresses(self, pristine):
+        retired = "modules/ii/bar/Workspaces.qml"
+        original = self.sandbox.home / "state" / "ii-themes" / "upstream" / retired
+        shutil.copy(pristine / retired, original)
+        shutil.copy(pristine / retired, self.sandbox.shell / "modules/ii/bar/UpstreamWorkspaces.qml")
+        (self.sandbox.shell / retired).write_text("import qs.modules.kit.core\nUpstreamWorkspaces {}\n")
+        self.sandbox.settle()
+
     def test_the_kit_survives_upgrades_and_leaves_no_trace(self):
         pristine = self.sandbox.home / "pristine"
         shutil.copytree(self.sandbox.shell, pristine, symlinks=True)
@@ -34,7 +42,10 @@ class InstallTest(ShellTest):
         self.sandbox.run("rsync", "-a", "--delete", "--exclude=/modules/kit", f"{pristine}/", f"{self.sandbox.shell}/")
         self.sandbox.settle()
         self.assertIn("kit: ready", self.sandbox.kit("apply").stdout)
-        self.assertTrue(self.installed("modules/ii/verticalBar/UpstreamVerticalBarContent.qml"))
+        self.assertTrue(self.installed("modules/ii/verticalBar/UpstreamVerticalBar.qml"))
+
+        self.dress_a_window_this_version_no_longer_dresses(pristine)
+        self.assertIn("kit: ready", self.sandbox.kit("apply").stdout)
 
         self.sandbox.kit("uninstall")
         self.assertEqual(differences(pristine, self.sandbox.shell), [])

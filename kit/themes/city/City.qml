@@ -9,6 +9,9 @@ Theme {
     accent: "#c084ff"
     text: "#f0e6fa"
     focalHeight: 135
+    bar: BarLayout {
+        form: "horizon"
+    }
     skyline: 0.74
 
     readonly property var carFrames: [

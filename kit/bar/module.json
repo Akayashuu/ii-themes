@@ -16,6 +16,13 @@
         "vitals",
         "windows"
       ]
+    },
+    "bar.horizon": {
+      "purpose": "scenery of the bar melted into the screen, bar.world by default",
+      "receives": [
+        "vitals",
+        "clusters"
+      ]
     }
   },
   "outlets": {

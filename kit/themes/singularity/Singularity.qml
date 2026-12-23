@@ -11,6 +11,7 @@ Grok {
     focalHeight: 92
     beam: "#ffb066"
     seam: "#4d2415"
+    dusk: "#e0561c"
     alert: "#ff4a3d"
     pallor: 0
 
