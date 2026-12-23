@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/hero.webp" alt="Six of the themes side by side, all moving"></p>
 
-<h1 align="center">ii-machines</h1>
+<h1 align="center">ii-themes</h1>
 
 <p align="center">
 27 animated themes for <a href="https://github.com/end-4/dots-hyprland">illogical-impulse</a>, the Quickshell desktop for Hyprland.<br>
@@ -67,7 +67,7 @@ Everything below is drawn live by the shell, pixel by pixel. There is no video a
 
 <!-- /gallery -->
 
-Cannot choose? `ii-machines theme random` draws one every time a popup opens, every hour or every day.
+Cannot choose? `ii-themes theme random` draws one every time a popup opens, every hour or every day.
 
 ## What a theme changes
 
@@ -90,18 +90,18 @@ The sidebars, the search, the notifications, the lock screen, the session menu, 
 You need a working [illogical-impulse](https://github.com/end-4/dots-hyprland), `jq`, `python3` and `rsync`.
 
 ```sh
-git clone https://github.com/Akayashuu/ii-machines ~/.local/share/ii-machines
+git clone https://github.com/Akayashuu/ii-themes ~/.local/share/ii-themes
 mkdir -p ~/.local/bin
-ln -s ~/.local/share/ii-machines/ii-machines ~/.local/bin/
-ii-machines install
+ln -s ~/.local/share/ii-themes/ii-themes ~/.local/bin/
+ii-themes install
 ```
 
 The kit is compiled in a copy of your shell before anything is published. What does not work with your version is left out, and the rest keeps running. It also reinstalls itself after every update of illogical-impulse.
 
 | To | Run |
 |---|---|
-| update the kit | `git -C ~/.local/share/ii-machines pull && ii-machines apply` |
-| put every original file back | `ii-machines uninstall` |
+| update the kit | `git -C ~/.local/share/ii-themes pull && ii-themes apply` |
+| put every original file back | `ii-themes uninstall` |
 
 ## Use
 
@@ -109,12 +109,12 @@ The kit is compiled in a copy of your shell before anything is published. What d
 
 | Command | Effect |
 |---|---|
-| `ii-machines theme` | lists the themes; `theme city` picks one, `theme next` moves on |
-| `ii-machines theme random` | draws a theme; `theme random space japan hour` draws among two, every hour |
-| `ii-machines new aurora` | creates the `aurora` theme and prints its folder |
-| `ii-machines edit` | opens the settings file, applied when saved |
-| `ii-machines extensions` | opens the list of other extensions to reinstall |
-| `ii-machines apply` | reinstalls what is missing, does nothing otherwise |
+| `ii-themes theme` | lists the themes; `theme city` picks one, `theme next` moves on |
+| `ii-themes theme random` | draws a theme; `theme random space japan hour` draws among two, every hour |
+| `ii-themes new aurora` | creates the `aurora` theme and prints its folder |
+| `ii-themes edit` | opens the settings file, applied when saved |
+| `ii-themes extensions` | opens the list of other extensions to reinstall |
+| `ii-themes apply` | reinstalls what is missing, does nothing otherwise |
 
 The resources popup can follow several machines, for example a desktop and a laptop reached by `ssh`. The interface speaks English and French.
 
@@ -129,7 +129,7 @@ Two modules bring other applications into the bar. Install the application, then
 
 ## Extend
 
-A theme or a module is a folder with a JSON manifest. Drop it in `~/.config/ii-machines`, and it is checked, compiled apart, then published. A package that fails is left out with a notification, the rest keeps working.
+A theme or a module is a folder with a JSON manifest. Drop it in `~/.config/ii-themes`, and it is checked, compiled apart, then published. A package that fails is left out with a notification, the rest keeps working.
 
 | Page | Content |
 |---|---|
@@ -144,6 +144,6 @@ Before sending a change, run `tools/lint.py` and `tests/run`. The tests start a 
 
 ## Credits and licence
 
-ii-machines runs inside [illogical-impulse](https://github.com/end-4/dots-hyprland) by end-4 and is published under the same licence, [GPL-3.0](LICENSE).
+ii-themes runs inside [illogical-impulse](https://github.com/end-4/dots-hyprland) by end-4 and is published under the same licence, [GPL-3.0](LICENSE).
 
 The themes are fan art. The products, games and characters they refer to belong to their owners, who have no part in this project.

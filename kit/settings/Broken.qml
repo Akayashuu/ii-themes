@@ -12,7 +12,7 @@ Panel {
         width: parent.width
         wrapMode: Text.Wrap
         color: Style.skin.ink
-        text: Lang.tr("The config.json file of ii-machines contains an error. The settings on this page are locked so that nothing gets overwritten.")
+        text: Lang.tr("The config.json file of ii-themes contains an error. The settings on this page are locked so that nothing gets overwritten.")
     }
     KitButton {
         icon: "edit"

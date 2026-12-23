@@ -11,7 +11,7 @@ Singleton {
     property var values: defaults
     property string written: "{}"
     property var pending: ({})
-    readonly property string folder: `${Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"}/ii-machines`
+    readonly property string folder: `${Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"}/ii-themes`
     readonly property alias path: file.path
 
     readonly property var defaults: ({
@@ -50,7 +50,7 @@ Singleton {
             values = Object.assign({}, defaults, parsed, { warnings, random });
             invalid = false;
         } catch (error) {
-            console.warn("[ii-machines] invalid config:", error);
+            console.warn("[ii-themes] invalid config:", error);
             invalid = true;
         }
     }

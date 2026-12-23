@@ -21,7 +21,7 @@ QtObject {
         try {
             return JSON.parse(text);
         } catch (error) {
-            console.warn(`[ii-machines] translations ignored in ${file.path}:`, error);
+            console.warn(`[ii-themes] translations ignored in ${file.path}:`, error);
             return {};
         }
     }

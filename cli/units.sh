@@ -1,4 +1,4 @@
-watched_packages=$units_dir/ii-machines.path.d/packages.conf
+watched_packages=$units_dir/ii-themes.path.d/packages.conf
 
 watch_list() {
     mkdir -p "$settings_dir"/{themes,modules}
@@ -8,13 +8,13 @@ watch_list() {
 
 watch_packages() {
     local wanted
-    [[ -f $units_dir/ii-machines.path ]] || return 0
+    [[ -f $units_dir/ii-themes.path ]] || return 0
     wanted=$(watch_list)
     [[ $wanted != "$(cat "$watched_packages" 2>/dev/null || echo "[Path]")" ]] || return 0
     mkdir -p "$(dirname "$watched_packages")"
     printf '%s\n' "$wanted" >"$watched_packages"
     systemctl --user daemon-reload
-    systemctl --user restart ii-machines.path
+    systemctl --user restart ii-themes.path
 }
 
 install_units() {
@@ -24,15 +24,15 @@ install_units() {
         sed "s|@SOURCE@|$source_dir|" "$source_dir/systemd/$unit" >"$units_dir/$unit"
     done
     systemctl --user daemon-reload
-    systemctl --user enable --now ii-machines.path
-    systemctl --user enable ii-machines.service
+    systemctl --user enable --now ii-themes.path
+    systemctl --user enable ii-themes.service
     watch_packages
 }
 
 remove_units() {
     local unit
     systemctl --user disable --now "${units[@]}" || true
-    for unit in "${units[@]}" ii-machines.path.d/packages.conf; do
+    for unit in "${units[@]}" ii-themes.path.d/packages.conf; do
         rm -f "${units_dir:?}/${unit:?}"
     done
     systemctl --user daemon-reload

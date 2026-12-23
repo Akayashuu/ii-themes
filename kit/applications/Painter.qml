@@ -38,7 +38,7 @@ Scope {
         stderr: StdioCollector {
             onStreamFinished: {
                 if (text)
-                    console.warn("[ii-machines] applications:", text);
+                    console.warn("[ii-themes] applications:", text);
             }
         }
     }

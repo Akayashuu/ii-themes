@@ -14,6 +14,6 @@ Item {
         if (made)
             made.anchors.fill = root;
         else
-            console.warn("[ii-machines] overview piece ignored:", piece.errorString());
+            console.warn("[ii-themes] overview piece ignored:", piece.errorString());
     }
 }

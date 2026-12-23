@@ -4,7 +4,7 @@
 
 | Folder | Content |
 |---|---|
-| `ii-machines`, `cli/` | command line, one file per responsibility |
+| `ii-themes`, `cli/` | command line, one file per responsibility |
 | `kit/core` | contract of the themes (`Theme`, `Override`, `Slot`, `Skin`), drawing base, `Surface`, `Lang`, `Settings` |
 | `kit/controls` | buttons, fields, sliders, switches and tabs in the colours of the theme |
 | `kit/outfit` | colours of the theme handed to the parts of the shell that keep their own drawing |
@@ -14,7 +14,7 @@
 | `kit/translations` | catalogues |
 | `overlay/` | files that replace those of the shell |
 | `systemd/` | units that apply the kit after an update |
-| `templates/` | starting point of `ii-machines new` |
+| `templates/` | starting point of `ii-themes new` |
 | `tools/` | packaging, compilation check, lint, reference |
 | `tests/` | tests, run in a sandbox |
 

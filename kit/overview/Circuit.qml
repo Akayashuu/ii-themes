@@ -11,7 +11,7 @@ Realm {
     property var mascot: null
     property var mascotInks: ({})
     property color mascotColor: Style.accent
-    property string silkscreen: "II-MACHINES REV 5"
+    property string silkscreen: "II-THEMES REV 5"
     readonly property int decks: Math.max(1, Math.round(atlas.capacity / 5))
     readonly property int perDeck: Math.ceil(atlas.capacity / decks)
     readonly property bool mirroredDecks: decks === 2

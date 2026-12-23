@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/hero.webp" alt="Six thèmes côte à côte, tous animés"></p>
 
-<h1 align="center">ii-machines</h1>
+<h1 align="center">ii-themes</h1>
 
 <p align="center">
 27 thèmes animés pour <a href="https://github.com/end-4/dots-hyprland">illogical-impulse</a>, le bureau Quickshell pour Hyprland.<br>
@@ -67,7 +67,7 @@ Tout ce qui suit est dessiné en direct par le shell, pixel par pixel, sans vid�
 
 <!-- /gallery -->
 
-Tu hésites ? `ii-machines theme random` en tire un à chaque ouverture d'un popup, toutes les heures ou tous les jours.
+Tu hésites ? `ii-themes theme random` en tire un à chaque ouverture d'un popup, toutes les heures ou tous les jours.
 
 ## Ce qu'un thème change
 
@@ -90,18 +90,18 @@ Les panneaux latéraux, la recherche, les notifications, l'écran de verrouillag
 Il faut un [illogical-impulse](https://github.com/end-4/dots-hyprland) qui fonctionne, `jq`, `python3` et `rsync`.
 
 ```sh
-git clone https://github.com/Akayashuu/ii-machines ~/.local/share/ii-machines
+git clone https://github.com/Akayashuu/ii-themes ~/.local/share/ii-themes
 mkdir -p ~/.local/bin
-ln -s ~/.local/share/ii-machines/ii-machines ~/.local/bin/
-ii-machines install
+ln -s ~/.local/share/ii-themes/ii-themes ~/.local/bin/
+ii-themes install
 ```
 
 Le kit est compilé dans une copie de ton shell avant d'être publié. Ce qui ne marche pas avec ta version est laissé de côté, le reste continue de tourner. Il se réinstalle aussi tout seul après chaque mise à jour d'illogical-impulse.
 
 | Pour | Lance |
 |---|---|
-| mettre le kit à jour | `git -C ~/.local/share/ii-machines pull && ii-machines apply` |
-| remettre tous les fichiers d'origine | `ii-machines uninstall` |
+| mettre le kit à jour | `git -C ~/.local/share/ii-themes pull && ii-themes apply` |
+| remettre tous les fichiers d'origine | `ii-themes uninstall` |
 
 ## Utilisation
 
@@ -109,12 +109,12 @@ Le kit est compilé dans une copie de ton shell avant d'être publié. Ce qui ne
 
 | Commande | Effet |
 |---|---|
-| `ii-machines theme` | liste les thèmes ; `theme city` en choisit un, `theme next` passe au suivant |
-| `ii-machines theme random` | tire un thème ; `theme random space japan hour` tire entre deux, toutes les heures |
-| `ii-machines new aurora` | crée le thème `aurora` et affiche son dossier |
-| `ii-machines edit` | ouvre le fichier de réglages, appliqué à la sauvegarde |
-| `ii-machines extensions` | ouvre la liste des autres extensions à réinstaller |
-| `ii-machines apply` | réinstalle ce qui manque, ne fait rien sinon |
+| `ii-themes theme` | liste les thèmes ; `theme city` en choisit un, `theme next` passe au suivant |
+| `ii-themes theme random` | tire un thème ; `theme random space japan hour` tire entre deux, toutes les heures |
+| `ii-themes new aurora` | crée le thème `aurora` et affiche son dossier |
+| `ii-themes edit` | ouvre le fichier de réglages, appliqué à la sauvegarde |
+| `ii-themes extensions` | ouvre la liste des autres extensions à réinstaller |
+| `ii-themes apply` | réinstalle ce qui manque, ne fait rien sinon |
 
 Le popup des ressources peut suivre plusieurs machines, par exemple un fixe et un portable joint en `ssh`. L'interface parle français et anglais.
 
@@ -129,7 +129,7 @@ Deux modules amènent d'autres applis dans la barre. Installe l'appli, puis ajou
 
 ## Étendre le kit
 
-Un thème ou un module est un dossier avec un manifeste JSON. Déposé dans `~/.config/ii-machines`, il est vérifié, compilé à part, puis publié. Un paquet qui échoue est laissé de côté avec une notification, le reste continue de marcher.
+Un thème ou un module est un dossier avec un manifeste JSON. Déposé dans `~/.config/ii-themes`, il est vérifié, compilé à part, puis publié. Un paquet qui échoue est laissé de côté avec une notification, le reste continue de marcher.
 
 Les pages détaillées sont en anglais : [thèmes](docs/themes.md), [emplacements](docs/slots.md), [modules](docs/modules.md), [traductions](docs/translations.md), [réglages](docs/settings.md) et [architecture](docs/architecture.md).
 
@@ -137,6 +137,6 @@ Avant de proposer une modification, lance `tools/lint.py` et `tests/run`. Les te
 
 ## Crédits et licence
 
-ii-machines tourne dans [illogical-impulse](https://github.com/end-4/dots-hyprland), de end-4, et est publié sous la même licence, la [GPL-3.0](LICENSE).
+ii-themes tourne dans [illogical-impulse](https://github.com/end-4/dots-hyprland), de end-4, et est publié sous la même licence, la [GPL-3.0](LICENSE).
 
 Les thèmes sont des hommages de fan. Les produits, les jeux et les personnages évoqués appartiennent à leurs propriétaires, qui n'ont aucune part dans ce projet.

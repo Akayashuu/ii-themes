@@ -65,7 +65,7 @@ apply() {
     mkdir -p "$state_dir"
     exec 9>"$state_dir/lock"
     flock 9
-    wait_until_upgrade_settles || { notify "An upgrade is still running, run \"ii-machines apply\" afterwards."; return; }
+    wait_until_upgrade_settles || { notify "An upgrade is still running, run \"ii-themes apply\" afterwards."; return; }
     work_dir=$(mktemp -d -p "$state_dir" work.XXXXXX)
     trap 'rm -rf "${work_dir:?}"' EXIT
     staging=$work_dir/staging

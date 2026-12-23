@@ -54,12 +54,12 @@ A machine that is offline falls asleep under a veil. When all of them are, the l
 ## Write a theme
 
 ```sh
-ii-machines new aurora
-ii-machines apply
-ii-machines theme aurora
+ii-themes new aurora
+ii-themes apply
+ii-themes theme aurora
 ```
 
-`new` copies [the template](../templates/theme) to `~/.config/ii-machines/themes/aurora`. The folder is watched: saving its manifest or its files applies it again.
+`new` copies [the template](../templates/theme) to `~/.config/ii-themes/themes/aurora`. The folder is watched: saving its manifest or its files applies it again.
 
 ```
 aurora/
@@ -264,4 +264,4 @@ Grok {
 }
 ```
 
-A theme written as a single file in `~/.config/ii-machines/themes` still works. The kit wraps it in a folder while installing.
+A theme written as a single file in `~/.config/ii-themes/themes` still works. The kit wraps it in a folder while installing.

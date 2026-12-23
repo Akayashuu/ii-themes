@@ -76,7 +76,7 @@ Sheet {
             value: root.values.settings
             options: [
                 { value: "theme", text: Lang.tr("From the theme") },
-                { value: "ii", text: Lang.tr("Original"), hint: Lang.tr("To come back: remove \"settings\" from config.json\nwith the command ii-machines edit") }
+                { value: "ii", text: Lang.tr("Original"), hint: Lang.tr("To come back: remove \"settings\" from config.json\nwith the command ii-themes edit") }
             ]
             onPicked: settings => Settings.save({ settings })
         }

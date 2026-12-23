@@ -14,7 +14,7 @@ case ${1:-} in
     edit) "${EDITOR:-nano}" "$config_file" ;;
     extensions) "${EDITOR:-nano}" "$settings_dir/extensions" ;;
     *)
-        text "Usage: ii-machines install | apply | uninstall | theme [name | next | random [names… | all] [popup | hour | day]] | new name | edit | extensions" >&2
+        text "Usage: ii-themes install | apply | uninstall | theme [name | next | random [names… | all] [popup | hour | day]] | new name | edit | extensions" >&2
         exit 2
         ;;
 esac

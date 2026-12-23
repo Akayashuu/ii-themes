@@ -6,7 +6,7 @@ Sheet {
     id: root
     readonly property string author: "Akayashuu"
     readonly property string profile: `https://github.com/${author}`
-    readonly property string repository: `${profile}/ii-machines`
+    readonly property string repository: `${profile}/ii-themes`
     readonly property string upstream: "https://github.com/end-4/dots-hyprland"
 
     Panel {
@@ -23,7 +23,7 @@ Sheet {
                 font.pixelSize: 20
                 font.weight: Font.Bold
                 color: Style.skin.ink
-                text: Lang.tr("Author of ii-machines")
+                text: Lang.tr("Author of ii-themes")
             }
             KitLabel {
                 width: parent.width

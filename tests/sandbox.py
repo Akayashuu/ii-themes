@@ -23,7 +23,7 @@ ENGLISH = "en_US.UTF-8"
 class Sandbox:
     def __init__(self, folder, language):
         self.home = Path(folder)
-        self.settings = self.home / "config" / "ii-machines"
+        self.settings = self.home / "config" / "ii-themes"
         self.config = self.settings / "config.json"
         self.shell = self.home / "config" / "quickshell" / "ii"
         self.calls = self.home / "calls.log"
@@ -39,7 +39,7 @@ class Sandbox:
             "XDG_STATE_HOME": str(self.home / "state"),
             "XDG_CACHE_HOME": str(self.home / "cache"),
             "FAKE_LOG": str(self.calls),
-            "II_MACHINES_TERMINALS": str(self.terminals),
+            "II_THEMES_TERMINALS": str(self.terminals),
         }
         self.write_config({"theme": "grok", "machines": []})
 
@@ -65,7 +65,7 @@ class Sandbox:
         return subprocess.run(command, env=self.environment, capture_output=True, text=True, timeout=120, **options)
 
     def kit(self, *arguments):
-        return self.run(str(ROOT / "ii-machines"), *arguments)
+        return self.run(str(ROOT / "ii-themes"), *arguments)
 
     def write_theme(self, name, source, manifest=None):
         folder = self.settings / "themes" / name
@@ -82,9 +82,9 @@ class Sandbox:
 
     def copy_shell(self):
         shutil.copytree(INSTALLED_SHELL, self.shell, symlinks=True)
-        upstream = Path.home() / ".local" / "state" / "ii-machines" / "upstream"
+        upstream = Path.home() / ".local" / "state" / "ii-themes" / "upstream"
         if upstream.is_dir():
-            shutil.copytree(upstream, self.home / "state" / "ii-machines" / "upstream")
+            shutil.copytree(upstream, self.home / "state" / "ii-themes" / "upstream")
         self.kit("uninstall")
         self.settle()
 

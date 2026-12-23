@@ -92,7 +92,7 @@ choose_theme() {
 new_theme() {
     local name=${1:-} folder
     if [[ ! $name =~ ^[a-zA-Z][a-zA-Z0-9_]*$ || ${name,} == random ]]; then
-        text "Give a name made of letters and digits: %1" "ii-machines new aurora" >&2
+        text "Give a name made of letters and digits: %1" "ii-themes new aurora" >&2
         return 2
     fi
     folder=$user_themes/${name,}

@@ -32,7 +32,7 @@ Item {
         if (created)
             created.anchors.fill = root;
         else
-            console.warn(`[ii-machines] slot "${name}" ignored:`, component.errorString());
+            console.warn(`[ii-themes] slot "${name}" ignored:`, component.errorString());
         return created;
     }
 

@@ -33,5 +33,5 @@ notify() {
     local sentence
     sentence=$(text "$@")
     echo "$sentence"
-    notify-send -a ii-machines "$(text "illogical-impulse extensions")" "$sentence" 2>/dev/null || true
+    notify-send -a ii-themes "$(text "illogical-impulse extensions")" "$sentence" 2>/dev/null || true
 }

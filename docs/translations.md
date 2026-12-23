@@ -6,7 +6,7 @@ The language is the one chosen in the shell (`language.ui`), or the one of the s
 
 ## Add or correct a language
 
-Create `~/.config/ii-machines/translations/es.json`, or `kit/translations/es.json` to contribute it:
+Create `~/.config/ii-themes/translations/es.json`, or `kit/translations/es.json` to contribute it:
 
 ```json
 {

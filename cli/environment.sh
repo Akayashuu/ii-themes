@@ -1,11 +1,11 @@
 config_home=${XDG_CONFIG_HOME:-$HOME/.config}
-settings_dir=$config_home/ii-machines
+settings_dir=$config_home/ii-themes
 config_file=$settings_dir/config.json
-state_dir=${XDG_STATE_HOME:-$HOME/.local/state}/ii-machines
+state_dir=${XDG_STATE_HOME:-$HOME/.local/state}/ii-themes
 shell_dir=$config_home/quickshell/ii
 kit=modules/kit
 upstream_dir=$state_dir/upstream
 units_dir=$config_home/systemd/user
-units=(ii-machines.path ii-machines.service)
+units=(ii-themes.path ii-themes.service)
 work_dir=
 staging=

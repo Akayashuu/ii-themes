@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 REFERENCE_LANGUAGE = "fr"
 TEXT_FILES = {".qml", ".sh", ".py", ".md", ".json", ".js", ".frag", ".service", ".path", ""}
 SENTENCE = re.compile(r"[^\W\d_]{2,}[ ,!?'’]+[^\W\d_]{2,}|[À-ÖØ-öø-ÿ]| min\b|\d [hjd]\b")
-LOG_PREFIX = "[ii-machines]"
+LOG_PREFIX = "[ii-themes]"
 CODE_PREFIXES = ("hl.dsp.", "https://", "bold ")
 DASHES = re.compile("[\u2013\u2014]")
 FUNCTIONAL_COMMENT = re.compile(r"//@ pragma |#!|#version |//@ ")
@@ -47,7 +47,7 @@ class Project:
         return [path for path in paths if path.is_file() and path.suffix in TEXT_FILES]
 
     def shell(self):
-        return [self.root / "ii-machines", *sorted(self.root.glob("cli/*.sh")), *sorted(self.root.glob("tests/**/*.sh"))]
+        return [self.root / "ii-themes", *sorted(self.root.glob("cli/*.sh")), *sorted(self.root.glob("tests/**/*.sh"))]
 
     def python(self):
         return sorted([*self.root.glob("tools/*.py"), *self.root.glob("tests/*.py"), *self.kit.rglob("*.py")])

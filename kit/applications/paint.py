@@ -35,12 +35,12 @@ def targets(vault):
         (PaintedFile(vault, "fuzzel", CONFIG / "fuzzel" / "fuzzel_theme.ini", documents.fuzzel), applications),
         (PaintedFile(vault, "gtk-3", CONFIG / "gtk-3.0" / "gtk.css", documents.gtk), applications),
         (PaintedFile(vault, "gtk-4", CONFIG / "gtk-4.0" / "gtk.css", documents.gtk), applications),
-        (Terminals(*generated.values(), os.environ.get("II_MACHINES_TERMINALS", "/dev/pts")), terminals),
+        (Terminals(*generated.values(), os.environ.get("II_THEMES_TERMINALS", "/dev/pts")), terminals),
     ]
 
 
 def main(action, palette="{}"):
-    folder = STATE / "ii-machines" / "applications"
+    folder = STATE / "ii-themes" / "applications"
     folder.mkdir(parents=True, exist_ok=True)
     colours = json.loads(palette)
     with open(folder / "lock", "w") as lock:

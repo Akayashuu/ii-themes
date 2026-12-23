@@ -5,7 +5,7 @@ A module brings data, a popup and, if it wants one, a widget in the bar. Every p
 ## Add a module
 
 ```
-~/.config/ii-machines/modules/weather/
+~/.config/ii-themes/modules/weather/
 ├── module.json
 ├── Weather.qml
 ├── WeatherWidget.qml
@@ -93,7 +93,7 @@ An overlay must import something from `qs.modules.kit`. This is how the kit reco
 
 ## Reinstall something else
 
-`~/.config/ii-machines/extensions` lists extensions from outside the kit, one per line: a name, then the path of the installer.
+`~/.config/ii-themes/extensions` lists extensions from outside the kit, one per line: a name, then the path of the installer.
 
 ```
 weather ~/dev/weather/install.sh

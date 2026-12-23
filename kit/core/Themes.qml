@@ -51,7 +51,7 @@ Singleton {
         const component = Qt.createComponent(urlOf(manifests[name].entry), Component.PreferSynchronous);
         const created = component.status === Component.Ready ? component.createObject(root) : null;
         if (!created)
-            console.warn(`[ii-machines] theme "${name}" ignored:`, component.errorString());
+            console.warn(`[ii-themes] theme "${name}" ignored:`, component.errorString());
         return created;
     }
 

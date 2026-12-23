@@ -1,6 +1,6 @@
 # Settings
 
-`~/.config/ii-machines/config.json`, see [`config.example.json`](../config.example.json). The Settings window (`Super+I`) writes the same file and leaves the other keys alone. If the file holds an error, the window says so and writes nothing.
+`~/.config/ii-themes/config.json`, see [`config.example.json`](../config.example.json). The Settings window (`Super+I`) writes the same file and leaves the other keys alone. If the file holds an error, the window says so and writes nothing.
 
 ## Look
 
@@ -58,9 +58,9 @@
 
 `assistant` keeps the conversation of the shell, so it needs `shell` on `theme` too.
 
-`applications` goes beyond the shell. It colours the window borders, kitty and the terminals that read the sequences of the shell, fuzzel and GTK. The originals are kept in `~/.local/state/ii-machines/applications` and come back with `ii` or `ii-machines uninstall`. A file changed by something else in the meantime is left alone. The switches of the shell for applications and terminals are followed. An open GTK application changes when it restarts, and Qt applications keep the colours of the wallpaper.
+`applications` goes beyond the shell. It colours the window borders, kitty and the terminals that read the sequences of the shell, fuzzel and GTK. The originals are kept in `~/.local/state/ii-themes/applications` and come back with `ii` or `ii-themes uninstall`. A file changed by something else in the meantime is left alone. The switches of the shell for applications and terminals are followed. An open GTK application changes when it restarts, and Qt applications keep the colours of the wallpaper.
 
-If the Settings window is on `ii`, `ii-machines edit` opens the file to go back.
+If the Settings window is on `ii`, `ii-themes edit` opens the file to go back.
 
 ## Modules
 
