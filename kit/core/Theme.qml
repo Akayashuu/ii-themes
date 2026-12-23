@@ -1,10 +1,9 @@
 import QtQuick
 
-QtObject {
+Dress {
     property Component scene: null
     property bool pixelated: scene !== null
     property bool followsShell: false
-    default property list<Override> overrides
     property Skin skin: Skin {}
     property string outlook: "machines"
     property real skyline: 0.7
@@ -26,8 +25,4 @@ QtObject {
     property color alert: "#ff5f6d"
     property color positive: "#3ecf6e"
     property string family: ""
-
-    function component(slot) {
-        return Array.from(overrides).reverse().find(override => override.slot === slot)?.content ?? null;
-    }
 }

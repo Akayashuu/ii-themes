@@ -1,5 +1,5 @@
 {
-  "api": 1,
+  "api": 2,
   "title": "Bar",
   "slots": {
     "bar.music": {
@@ -16,6 +16,13 @@
         "vitals",
         "windows"
       ]
+    }
+  },
+  "outlets": {
+    "bar": {
+      "title": "Bar",
+      "purpose": "widget of the bar, horizontal or vertical, which opens its own popup",
+      "receives": []
     }
   }
 }

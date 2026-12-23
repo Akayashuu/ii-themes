@@ -36,6 +36,7 @@ class Sandbox:
             "LANG": language,
             "HOME": str(self.home),
             "XDG_CONFIG_HOME": str(self.home / "config"),
+            "XDG_DATA_HOME": str(self.home / "data"),
             "XDG_STATE_HOME": str(self.home / "state"),
             "XDG_CACHE_HOME": str(self.home / "cache"),
             "FAKE_LOG": str(self.calls),
@@ -79,6 +80,14 @@ class Sandbox:
         entry = f"{name[0].upper()}{name[1:]}Widget.qml"
         (folder / entry).write_text(widget)
         (folder / "module.json").write_text(json.dumps({"api": 1, "widget": entry, "slots": slots}))
+
+    def write_extension(self, name, manifest, files):
+        repository = self.home / f"{name}-repository"
+        folder = repository / "ii-themes" / name
+        for path, content in {"module.json": json.dumps(manifest), **files}.items():
+            (folder / path).parent.mkdir(parents=True, exist_ok=True)
+            (folder / path).write_text(content)
+        return repository
 
     def copy_shell(self):
         shutil.copytree(INSTALLED_SHELL, self.shell, symlinks=True)

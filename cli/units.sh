@@ -3,7 +3,10 @@ watched_packages=$units_dir/ii-themes.path.d/packages.conf
 watch_list() {
     mkdir -p "$settings_dir"/{themes,modules}
     echo "[Path]"
-    find "$settings_dir/themes" "$settings_dir/modules" -mindepth 1 -type d -printf 'PathChanged=%p\n' | sort
+    {
+        find "$settings_dir/themes" "$settings_dir/modules" -mindepth 1 -type d
+        extension_packages | xargs -r -d '\n' -I '{}' find '{}' -type d
+    } | sort | sed 's/^/PathChanged=/'
 }
 
 watch_packages() {
@@ -41,7 +44,7 @@ remove_units() {
 install() {
     mkdir -p "$settings_dir"/{themes,modules,translations}
     [[ -f $config_file ]] || cp "$source_dir/config.example.json" "$config_file"
-    [[ -f $settings_dir/extensions ]] || touch "$settings_dir/extensions"
+    [[ -f $extensions_list ]] || touch "$extensions_list"
     apply
     install_units
 }

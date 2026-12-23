@@ -12,8 +12,10 @@ Plate {
     readonly property var tabs: [
         { icon: "calendar_month", name: Lang.tr("Calendar"), page: calendar },
         { icon: "done_outline", name: Lang.tr("To do"), page: tasks },
-        { icon: "schedule", name: Lang.tr("Timer"), page: timer }
+        { icon: "schedule", name: Lang.tr("Timer"), page: timer },
+        ...Plugs.into("sidebar.right").map(module => ({ icon: Modules.iconOf(module), name: Modules.titleOf(module), page: extension, module }))
     ]
+    readonly property bool crowded: tabs.length > 4
 
     clip: true
 
@@ -43,7 +45,8 @@ Plate {
                     required property int index
                     implicitHeight: 28
                     icon: modelData.icon
-                    text: modelData.name
+                    text: root.crowded && !lit ? "" : modelData.name
+                    hint: root.crowded ? modelData.name : ""
                     lit: index === root.tab
                     onClicked: root.memory.tab = index
                 }
@@ -85,5 +88,16 @@ Plate {
     Component {
         id: timer
         BoardTimer {}
+    }
+    Component {
+        id: extension
+        Plug {
+            module: root.tabs[root.tab].module ?? ""
+            outlet: "sidebar.right"
+
+            function handle(event) {
+                return item?.handle?.(event) ?? false;
+            }
+        }
     }
 }

@@ -10,10 +10,15 @@ OUTCOME = re.compile(r"scenario-(holds|breaks) (.+)")
 class ScenarioTest(ShellTest):
     def setUp(self):
         super().setUp()
-        self.sandbox.kit("apply")
+        self.prepare()
+        applied = self.sandbox.kit("apply")
+        self.assertTrue((self.sandbox.shell / "modules" / "kit").is_dir(), applied.stdout)
         for script in (self.sandbox.shell / "scripts" / "colors").rglob("*.sh"):
             script.unlink()
             script.symlink_to(FAKE)
+
+    def prepare(self):
+        pass
 
     def play(self, name):
         entry = self.sandbox.shell / f"{name}Shell.qml"

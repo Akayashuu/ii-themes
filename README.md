@@ -113,29 +113,35 @@ The kit is compiled in a copy of your shell before anything is published. What d
 | `ii-themes theme random` | draws a theme; `theme random space japan hour` draws among two, every hour |
 | `ii-themes new aurora` | creates the `aurora` theme and prints its folder |
 | `ii-themes edit` | opens the settings file, applied when saved |
-| `ii-themes extensions` | opens the list of other extensions to reinstall |
+| `ii-themes extension` | lists the extensions; `extension add <address>` brings a new one |
 | `ii-themes apply` | reinstalls what is missing, does nothing otherwise |
 
 The resources popup can follow several machines, for example a desktop and a laptop reached by `ssh`. The interface speaks English and French.
 
-### Optional modules
+### Extensions
 
-Two modules bring other applications into the bar. Install the application, then add its module to `bar` in the settings file: `"bar": ["promethee", "crypto"]`.
+An extension brings another application into the shell, and plugs in where it wants: bar, right panel, search, date window, lock screen, desktop. It follows the theme, and the Settings window chooses where it shows.
 
-| Module | Application |
+```sh
+ii-themes extension add https://github.com/Akayashuu/cryptobar
+```
+
+| Extension | Content |
 |---|---|
-| `promethee` | focus sessions, with [promethee-linux](https://github.com/Akayashuu/promethee-linux) |
-| `crypto` | prices and charts, with [cryptobar](https://github.com/Akayashuu/cryptobar) |
+| [cryptobar](https://github.com/Akayashuu/cryptobar) | prices, charts, portfolio and alerts, with its own drawing for every animated theme |
+
+[Writing one](docs/extensions.md) takes a manifest and a QML file. The kit also shows the focus sessions of [promethee-linux](https://github.com/Akayashuu/promethee-linux): switch it on in the Extensions page.
 
 ## Extend
 
-A theme or a module is a folder with a JSON manifest. Drop it in `~/.config/ii-themes`, and it is checked, compiled apart, then published. A package that fails is left out with a notification, the rest keeps working.
+A theme or an extension is a folder with a JSON manifest. Drop it in `~/.config/ii-themes`, and it is checked, compiled apart, then published. A package that fails is left out with a notification, the rest keeps working.
 
 | Page | Content |
 |---|---|
 | [Themes](docs/themes.md) | what each theme draws, and how to write one |
 | [Slots](docs/slots.md) | every part a theme can redraw |
-| [Modules](docs/modules.md) | adding a module, replacing a piece of the shell |
+| [Extensions](docs/extensions.md) | adding one, writing one, the places it can plug into |
+| [Modules](docs/modules.md) | opening a place to extensions, replacing a piece of the shell |
 | [Translations](docs/translations.md) | adding or correcting a language |
 | [Settings](docs/settings.md) | every key of `config.json`, and what each surface does |
 | [Architecture](docs/architecture.md) | folders, installation, checks and tests |

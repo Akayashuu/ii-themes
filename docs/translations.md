@@ -19,7 +19,7 @@ Create `~/.config/ii-themes/translations/es.json`, or `kit/translations/es.json`
 
 [`kit/translations/fr.json`](../kit/translations/fr.json) holds every sentence and is a good starting point. The command line reads the same files.
 
-## Translate a theme or a module
+## Translate a theme or an extension
 
 Its `translations` folder has the same format. If the kit already translates a sentence, the version of the kit is used.
 

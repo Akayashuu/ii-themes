@@ -1,5 +1,5 @@
 {
-  "api": 1,
+  "api": 2,
   "title": "Overview",
   "slots": {
     "overview.scene": {
@@ -13,6 +13,15 @@
       "purpose": "whole overview",
       "receives": [
         "atlas"
+      ]
+    }
+  },
+  "outlets": {
+    "overview": {
+      "title": "Search",
+      "purpose": "strip under the search field of the overview",
+      "receives": [
+        "query"
       ]
     }
   }

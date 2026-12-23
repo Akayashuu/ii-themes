@@ -81,7 +81,7 @@ Item {
         x: root.margin
         y: root.margin
         width: line.implicitWidth + depth * 2
-        height: line.height + depth * 2 + (root.searching ? results.height + footer.height + 18 : 0)
+        height: strip.reach + depth + (root.searching ? results.height + footer.height + 18 : 0)
 
         Behavior on height {
             enabled: GlobalStates.overviewOpen && root.searching
@@ -105,9 +105,19 @@ Item {
             }
         }
 
-        Item {
+        Outlet {
+            id: strip
+            readonly property int reach: implicitHeight > 0 ? y + implicitHeight : line.y + line.height
             x: panel.depth
             y: line.y + line.height + 10
+            width: line.width
+            name: "overview"
+            given: ({ query: root.searchingText })
+        }
+
+        Item {
+            x: panel.depth
+            y: strip.reach + 10
             width: line.width
             height: panel.height - y - panel.depth
             clip: true

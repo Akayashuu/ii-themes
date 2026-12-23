@@ -1,5 +1,5 @@
 {
-  "api": 1,
+  "api": 2,
   "title": "Kit",
   "slots": {
     "kit.backdrop": {
@@ -49,6 +49,12 @@
         "vitals",
         "horizon"
       ]
+    }
+  },
+  "outlets": {
+    "shell": {
+      "purpose": "service without a place of its own: started with the shell, it opens its own windows if it has any",
+      "receives": []
     }
   }
 }

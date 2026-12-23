@@ -1,0 +1,10 @@
+{
+  "api": 2,
+  "title": "Settings",
+  "outlets": {
+    "settings": {
+      "purpose": "settings of the module, in its panel of the Extensions page",
+      "receives": []
+    }
+  }
+}

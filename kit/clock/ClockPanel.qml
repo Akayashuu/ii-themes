@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.modules.kit.core
 
 KitPanel {
@@ -89,6 +90,30 @@ KitPanel {
                     elide: Text.ElideRight
                     color: Clock.tasks.length > 0 ? Style.text : Style.muted
                     text: modelData
+                }
+            }
+        }
+
+        Repeater {
+            model: ScriptModel {
+                values: Plugs.into("clock")
+            }
+            delegate: KitBox {
+                id: block
+                required property string modelData
+                Layout.fillWidth: true
+                visible: plug.filled
+                spacing: 6
+
+                KitLabel {
+                    caps: true
+                    text: Modules.titleOf(block.modelData)
+                }
+                Plug {
+                    id: plug
+                    Layout.fillWidth: true
+                    module: block.modelData
+                    outlet: "clock"
                 }
             }
         }

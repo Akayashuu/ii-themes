@@ -2,7 +2,6 @@ import QtQuick
 import qs.modules.common
 import qs.modules.kit.clock
 import qs.modules.kit.core
-import qs.modules.kit.crypto
 import qs.modules.kit.machines
 import qs.modules.kit.music
 import qs.modules.kit.overview
@@ -107,187 +106,12 @@ Theme {
         })
     }
 
-    component Critter: PixelSprite {
-        property bool resting: false
-        color: resting ? Style.muted : "#d97757"
-        inks: ({ "e": "#1f1e1b" })
-    }
-
-    component Welcome: Item {
-        property string name
-        property string figure
-        property string remark
-        property string status
-        property bool resting: false
-        property color ink: Style.accent
-        property int figureSize: 27
-        property real inset: 114
-        property var poses: []
-        property int stride: 420
-        width: parent.width
-        height: 100
-        Critter {
-            x: 16
-            anchors.verticalCenter: parent.verticalCenter
-            pixelSize: 5
-            resting: parent.resting
-            interval: stride
-            frames: poses
-        }
-        Column {
-            x: 102
-            width: parent.width - inset
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 2
-            KitLabel {
-                font.weight: Font.Bold
-                text: name
-            }
-            KitLabel {
-                width: parent.width
-                elide: Text.ElideRight
-                font.pixelSize: figureSize
-                font.weight: Font.Bold
-                color: resting ? Style.muted : ink
-                text: figure
-            }
-            KitLabel {
-                width: parent.width
-                elide: Text.ElideRight
-                font.pixelSize: 11
-                color: Style.muted
-                text: remark
-            }
-        }
-        KitLabel {
-            anchors.right: parent.right
-            anchors.rightMargin: 12
-            y: 9
-            font.pixelSize: 11
-            color: Style.muted
-            text: status
-        }
-    }
-
     component Frame: Rectangle {
         property bool hot: false
         radius: 8
         color: "transparent"
         border.width: 1
         border.color: hot ? Style.alert : Style.accent
-    }
-
-    component Request: KitLabel {
-        color: Style.neutral
-    }
-
-    component Call: Column {
-        id: call
-        property string tool
-        property string argument
-        property color light: Style.positive
-        default property alias output: lines.data
-        width: parent.width
-        spacing: 3
-        Row {
-            spacing: 7
-            KitLabel {
-                color: call.light
-                text: "●"
-            }
-            KitLabel {
-                font.weight: Font.Bold
-                text: call.tool
-            }
-            KitLabel {
-                color: Style.neutral
-                text: `(${call.argument})`
-            }
-        }
-        Item {
-            width: call.width
-            height: lines.implicitHeight
-            KitLabel {
-                x: 15
-                color: Style.muted
-                text: "⎿"
-            }
-            Column {
-                id: lines
-                x: 32
-                width: parent.width - 32
-                spacing: 2
-            }
-        }
-    }
-
-    component Result: Item {
-        property string label
-        property string value
-        property real ratio
-        property color ink: Style.accent
-        property color valueInk: Style.neutral
-        width: parent?.width ?? 0
-        height: 17
-        KitLabel {
-            width: 72
-            elide: Text.ElideMiddle
-            text: label
-        }
-        GaugeBar {
-            x: 75
-            y: 1
-            width: Math.max(36, Math.min(90, parent.width - 83 - amount.implicitWidth))
-            ratio: parent.ratio
-            fillColor: ink
-        }
-        KitLabel {
-            id: amount
-            anchors.right: parent.right
-            font.pixelSize: 11
-            color: valueInk
-            text: value
-        }
-    }
-
-    component Thinking: Row {
-        property int beat: 0
-        property bool broken: false
-        property string verb
-        property string aside
-        readonly property color ink: broken ? Style.alert : Style.accent
-        spacing: 7
-        KitLabel {
-            width: 9
-            color: ink
-            text: broken ? "✗" : theme.spinner[Math.floor(beat / 2) % theme.spinner.length]
-        }
-        KitLabel {
-            color: ink
-            text: verb
-        }
-        KitLabel {
-            color: Style.muted
-            text: aside
-        }
-    }
-
-    component Shortcuts: Item {
-        property string hint
-        property string action
-        width: parent.width
-        height: 15
-        KitLabel {
-            font.pixelSize: 11
-            color: Style.muted
-            text: hint
-        }
-        KitLabel {
-            anchors.right: parent.right
-            font.pixelSize: 11
-            color: Style.accent
-            text: action
-        }
     }
 
     Override {
@@ -680,6 +504,10 @@ Theme {
                         value: Lang.tr("up %1", Clock.uptimeLabel)
                     }
                 }
+                ClockPlugs {
+                    width: parent.width
+                    visible: implicitHeight > 0
+                }
                 Thinking {
                     beat: agenda.land?.beat ?? 0
                     verb: "Ticking…"
@@ -784,158 +612,6 @@ Theme {
                 width: parent.width - 36
                 hint: Music.hint
                 action: Lang.tr("Next →")
-            }
-        }
-    }
-
-    Override {
-        slot: "crypto.popup"
-
-        Panorama {
-            id: market
-            readonly property var holdings: Crypto.portfolio
-            implicitWidth: 420
-            implicitHeight: transcript.implicitHeight + 16 + 122
-            radius: 10
-            vitals: Crypto.vitals
-            module: "crypto"
-
-            Column {
-                id: transcript
-                x: 16
-                y: 16
-                width: parent.width - 32
-                spacing: 12
-
-                Welcome {
-                    name: Crypto.active?.name ?? Crypto.symbol
-                    figure: Crypto.loading ? "…" : Crypto.price
-                    remark: Crypto.stale ? Lang.tr("Offline") : Style.skin.words.crypto
-                    resting: Crypto.stale
-                    poses: Crypto.stale ? critterFrames.slice(2) : critterFrames.slice(0, 2)
-                    KitLabel {
-                        anchors.right: parent.right
-                        anchors.rightMargin: 14
-                        y: 39
-                        font.pixelSize: 17
-                        font.weight: Font.Bold
-                        color: Style.trendColor(Crypto.trend)
-                        text: Crypto.percent
-                    }
-                }
-                Request {
-                    text: Lang.tr("> do I sell or do I hold?")
-                }
-                Repeater {
-                    model: Crypto.alerts
-                    delegate: Call {
-                        id: warning
-                        required property var modelData
-                        tool: "Alert"
-                        argument: modelData.kind === "below" ? "▼" : "▲"
-                        light: Style.alert
-                        KitLabel {
-                            width: parent.width
-                            elide: Text.ElideRight
-                            color: Style.alert
-                            text: warning.modelData.title
-                        }
-                    }
-                }
-                Call {
-                    visible: Crypto.series.length > 1
-                    tool: "Plot"
-                    argument: `${Crypto.symbol}, "${Lang.tr("24 h")}"`
-                    light: Style.trendColor(Crypto.trend)
-                    CryptoSparkline {
-                        width: parent.width
-                        height: 60
-                        series: Crypto.series
-                        stroke: Style.trendColor(Crypto.trend)
-                        stepped: true
-                    }
-                }
-                Call {
-                    visible: Crypto.coins.length > 0
-                    tool: "WebFetch"
-                    argument: Crypto.periods.join(", ")
-                    Repeater {
-                        model: Crypto.coins
-                        delegate: Item {
-                            id: quote
-                            required property var modelData
-                            width: parent.width
-                            height: 19
-                            CryptoCoinIcon {
-                                coin: quote.modelData
-                                size: 16
-                            }
-                            KitLabel {
-                                x: 24
-                                font.weight: quote.modelData.active ? Font.Bold : Font.Normal
-                                color: quote.modelData.active ? Style.accent : Style.text
-                                text: quote.modelData.symbol
-                            }
-                            KitLabel {
-                                anchors.right: changes.left
-                                text: quote.modelData.price
-                            }
-                            CryptoCells {
-                                id: changes
-                                anchors.right: parent.right
-                                y: 1
-                                labels: [quote.modelData.change_1h, quote.modelData.change_24h, quote.modelData.change_7d]
-                                tones: labels.map(label => Crypto.toneOf(label))
-                            }
-                        }
-                    }
-                }
-                Call {
-                    visible: market.holdings !== null
-                    tool: "Read"
-                    argument: Lang.tr("portfolio.json · %1", market.holdings?.total ?? "")
-                    Repeater {
-                        model: market.holdings?.positions ?? []
-                        delegate: Result {
-                            required property var modelData
-                            label: modelData.symbol
-                            value: `${modelData.quantity}  ${modelData.value}`
-                            ratio: modelData.share ?? 0
-                            ink: modelData.color
-                        }
-                    }
-                }
-                Thinking {
-                    beat: market.land?.beat ?? 0
-                    broken: Crypto.stale
-                    verb: Crypto.stale ? Lang.tr("Connection error") : "Hodling…"
-                    aside: Crypto.stale ? "Retrying…" : Lang.tr("(this is not advice)")
-                }
-            }
-            Shortcuts {
-                x: 18
-                y: parent.height - 28
-                width: parent.width - 36
-                hint: Lang.tr("Wheel: next")
-                action: Lang.tr("Right click: chart →")
-            }
-        }
-    }
-
-    Override {
-        slot: "crypto.mark"
-
-        BarMark {
-            onDrawn: context => {
-                const breath = time % 20 < 10 ? 0 : 1;
-                paintBlock(context, centre - 1, middle - 8 - breath, 3, 17 + breath * 2, "#d97757");
-                paintBlock(context, centre - 8 - breath, middle - 1, 17 + breath * 2, 3, "#d97757");
-                for (const [across, down] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-                    for (let step = 4; step <= 6; step++)
-                        paintBlock(context, centre + across * step - 1, middle + down * step - 1, 3, 3, "#d97757");
-                }
-                disc(context, 6, () => "#d97757");
-                engrave(context, "#fff5ea");
             }
         }
     }

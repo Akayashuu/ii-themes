@@ -1,109 +1,41 @@
 #!/usr/bin/env -S python3 -B
-import json
 import re
-import shutil
-import subprocess
 import sys
-import tempfile
 from collections import namedtuple
-from pathlib import Path
 
-import packages
-import reference
-from sources import Script, line_of, unescape
+from projects import ROOT, Extension, Kit
+from sources import line_of
 
-ROOT = Path(__file__).resolve().parent.parent
-REFERENCE_LANGUAGE = "fr"
-TEXT_FILES = {".qml", ".sh", ".py", ".md", ".json", ".js", ".frag", ".service", ".path", ""}
 SENTENCE = re.compile(r"[^\W\d_]{2,}[ ,!?'’]+[^\W\d_]{2,}|[À-ÖØ-öø-ÿ]| min\b|\d [hjd]\b")
 LOG_PREFIX = "[ii-themes]"
-CODE_PREFIXES = ("hl.dsp.", "https://", "bold ")
+CODE_PREFIXES = ("hl.dsp.", "https://", "bold ", "ii-themes extension ")
 DASHES = re.compile("[\u2013\u2014]")
 FUNCTIONAL_COMMENT = re.compile(r"//@ pragma |#!|#version |//@ ")
 SHELL_COMMENT = re.compile(r"^\s*#(?!!)", re.MULTILINE)
-SHELL_KEY = re.compile(r'\b(?:text|notify) "((?:\\.|[^"\\$])+)"')
-REJECTION = re.compile(r'Rejection\("([^"]+)"\)|read_json\(\w[^,]*, "([^"]+)"\)')
-TRANSLATED_BY_VARIABLE = {"Command", "Custom", "Now", "Yesterday"}
 SURFACE = re.compile(r'\bsurface: "(\w+)"|\bSurfaces\.themed\("(\w+)"\)')
+OUTLET = re.compile(r'\boutlet: "([\w.]+)"|\bPlugs\.into\("([\w.]+)"\)|\bOutlet \{[^{}]*?\bname: "([\w.]+)"')
 PLACE = re.compile(r"%\d")
+LETTER = re.compile(r"[^\W\d_]")
 LINK = re.compile(r'(?:\]\(|\b(?:src|href)=")([^)"#\s]*)(?:#[^)"]*)?[)"]')
 
 Problem = namedtuple("Problem", "path line message")
 
 
-class Project:
-    def __init__(self, root):
-        self.root = Path(root)
-        self.kit = self.root / "kit"
-        self.scripts = {path: Script(path.read_text()) for path in self._qml()}
-
-    def _qml(self):
-        return sorted(path for folder in ("kit", "overlay", "templates", "tools") for path in (self.root / folder).rglob("*.qml"))
-
-    def tracked(self):
-        command = ["git", "-C", self.root, "ls-files", "--cached", "--others", "--exclude-standard", "-z"]
-        listed = subprocess.run(command, capture_output=True, text=True, check=True).stdout.split("\0")
-        paths = [self.root / name for name in listed if name]
-        return [path for path in paths if path.is_file() and path.suffix in TEXT_FILES]
-
-    def shell(self):
-        return [self.root / "ii-themes", *sorted(self.root.glob("cli/*.sh")), *sorted(self.root.glob("tests/**/*.sh"))]
-
-    def python(self):
-        return sorted([*self.root.glob("tools/*.py"), *self.root.glob("tests/*.py"), *self.kit.rglob("*.py")])
-
-    def catalogue(self, language):
-        return json.loads((self.kit / "translations" / f"{language}.json").read_text())
-
-    def languages(self):
-        return sorted(path.stem for path in self.kit.glob("translations/*.json"))
-
-    def manifests(self, pattern):
-        return {path: json.loads(path.read_text()) for path in sorted(self.kit.glob(pattern))}
-
-    def declared(self, kind):
-        return {name for manifest in self.manifests("*/module.json").values() for name in manifest.get(kind, {})}
-
-    def jargon(self):
-        return set((self.root / "tools" / "jargon.txt").read_text().splitlines())
-
-
-def sentences(project):
-    for path, script in project.scripts.items():
-        for literal in script.keys():
-            if literal.value:
-                yield literal.value, path, literal.line
-    for path in project.shell():
-        source = path.read_text()
-        for found in SHELL_KEY.finditer(source):
-            yield unescape(found[1]), path, line_of(source, found.start())
-    rejections = project.root / "tools" / "packages.py"
-    source = rejections.read_text()
-    for found in REJECTION.finditer(source):
-        yield found[1] or found[2], rejections, line_of(source, found.start())
-    for path, manifest in project.manifests("themes/*/theme.json").items():
-        for name in [manifest["title"], *manifest.get("groups", [])]:
-            yield name, path, 1
-    for path, manifest in project.manifests("*/module.json").items():
-        for surface in manifest.get("surfaces", {}).values():
-            yield surface["title"], path, 1
-
-
 def every_sentence_is_translated(project):
-    known = project.catalogue(REFERENCE_LANGUAGE)
-    reported = set()
-    for sentence, path, line in sentences(project):
-        if sentence not in known and sentence not in reported and re.search(r"[^\W\d_]", PLACE.sub("", sentence)):
-            reported.add(sentence)
-            yield Problem(path, line, f'"{sentence}" has no {REFERENCE_LANGUAGE} translation')
+    for language in project.required_languages:
+        settled = set(project.known_sentences(language))
+        for sentence, path, line in project.sentences():
+            if sentence not in settled and LETTER.search(PLACE.sub("", sentence)):
+                settled.add(sentence)
+                yield Problem(path, line, f'"{sentence}" has no {language} translation')
 
 
 def every_translation_is_used(project):
-    used = TRANSLATED_BY_VARIABLE | {sentence for sentence, *_ in sentences(project)}
+    used = project.translated_by_variable | {sentence for sentence, *_ in project.sentences()}
     for language in project.languages():
         for sentence in project.catalogue(language):
             if sentence not in used:
-                yield Problem(project.kit / "translations" / f"{language}.json", 1, f'"{sentence}" is not used any more')
+                yield Problem(project.translations / f"{language}.json", 1, f'"{sentence}" is not used any more')
 
 
 def translations_keep_their_values(project):
@@ -111,7 +43,7 @@ def translations_keep_their_values(project):
         for sentence, translated in project.catalogue(language).items():
             longest = translated[-1] if isinstance(translated, list) else translated
             if set(PLACE.findall(sentence)) != set(PLACE.findall(longest)):
-                yield Problem(project.kit / "translations" / f"{language}.json", 1, f'"{sentence}" loses or gains a value')
+                yield Problem(project.translations / f"{language}.json", 1, f'"{sentence}" loses or gains a value')
 
 
 def visible_text_is_translatable(project):
@@ -126,52 +58,54 @@ def visible_text_is_translatable(project):
 
 
 def slots_are_declared(project):
-    declared, jargon = project.declared("slots"), project.jargon()
-    modules = "|".join({name.partition(".")[0] for name in declared})
+    slots = project.known("slots")
+    accepted = slots | project.known("outlets") | project.jargon()
+    modules = "|".join({name.partition(".")[0] for name in slots})
     looks_like_slot = re.compile(rf"(?:{modules})\.(?!js$|sh$)[a-z]+")
     for path, script in project.scripts.items():
         for literal in script.literals:
-            if looks_like_slot.fullmatch(literal.value) and literal.value not in declared | jargon:
+            if looks_like_slot.fullmatch(literal.value) and literal.value not in accepted:
                 yield Problem(path, literal.line, f'the slot "{literal.value}" is in no manifest')
 
 
 def declared_slots_are_drawn(project):
-    themes = project.kit / "themes"
-    written = {literal.value for path, script in project.scripts.items() if themes not in path.parents for literal in script.literals}
-    for path, manifest in project.manifests("*/module.json").items():
+    drawn = project.drawings()
+    for path, manifest in project.modules().items():
         for name in manifest.get("slots", {}):
-            composed = name.removeprefix(path.parent.name)
-            if name not in written and composed not in written:
+            if name not in drawn and name.removeprefix(path.parent.name) not in drawn:
                 yield Problem(path, 1, f'nothing draws the slot "{name}"')
 
 
-def surfaces_match_their_manifest(project):
-    declared = project.declared("surfaces")
-    used = set()
+def places_match_their_manifest(project, kind, pattern, complaint):
+    known, used = project.known(kind), set()
     for path in project.scripts:
         source = path.read_text()
-        for found in SURFACE.finditer(source):
-            name = found[1] or found[2]
+        for found in pattern.finditer(source):
+            name = found[found.lastindex]
             used.add(name)
-            if name not in declared:
-                yield Problem(path, line_of(source, found.start()), f'the surface "{name}" is in no manifest')
-    for path, manifest in project.manifests("*/module.json").items():
-        for name in manifest.get("surfaces", {}).keys() - used:
-            yield Problem(path, 1, f'nothing dresses the surface "{name}"')
+            if name not in known:
+                yield Problem(path, line_of(source, found.start()), f'"{name}" is not one of the {kind} of a manifest')
+    for path, manifest in project.modules().items():
+        for name in manifest.get(kind, {}).keys() - used:
+            yield Problem(path, 1, f'{complaint} "{name}"')
+
+
+def surfaces_match_their_manifest(project):
+    return places_match_their_manifest(project, "surfaces", SURFACE, "nothing dresses the surface")
+
+
+def outlets_match_their_manifest(project):
+    return places_match_their_manifest(project, "outlets", OUTLET, "nothing opens the outlet")
 
 
 def reference_is_current(project):
-    for page, text in reference.current_pages(project.root):
-        if page.read_text() != text:
-            yield Problem(page, 1, "the generated tables are outdated, run python3 tools/reference.py")
+    for page in project.outdated_pages():
+        yield Problem(page, 1, "the generated tables are outdated, run python3 tools/reference.py")
 
 
 def packages_are_accepted(project):
-    with tempfile.TemporaryDirectory() as folder:
-        kit = Path(folder) / "kit"
-        shutil.copytree(project.kit, kit)
-        for path, reason in packages.index(kit):
-            yield Problem(project.kit / path, 1, f"rejected: {reason}")
+    for path, reason in project.rejections():
+        yield Problem(path, 1, f"rejected: {reason}")
 
 
 def code_has_no_comment(project):
@@ -186,14 +120,14 @@ def code_has_no_comment(project):
 
 
 def prose_has_no_dash(project):
-    for path in project.tracked():
+    for path in project.texts():
         source = path.read_text()
         for found in DASHES.finditer(source):
             yield Problem(path, line_of(source, found.start()), "dash used as punctuation")
 
 
 def links_lead_somewhere(project):
-    for path in project.tracked():
+    for path in project.texts():
         if path.suffix != ".md":
             continue
         source = path.read_text()
@@ -210,6 +144,7 @@ RULES = [
     slots_are_declared,
     declared_slots_are_drawn,
     surfaces_match_their_manifest,
+    outlets_match_their_manifest,
     reference_is_current,
     packages_are_accepted,
     code_has_no_comment,
@@ -218,13 +153,16 @@ RULES = [
 ]
 
 
-def problems(root):
-    project = Project(root)
-    return [problem for rule in RULES for problem in rule(project)]
+def problems(project):
+    return [f"{path.relative_to(project.root)}:{line}: {message}" for rule in RULES for path, line, message in rule(project)]
+
+
+def main(folders):
+    projects = [Extension(folder) for folder in folders] or [Kit(ROOT)]
+    found = [problem for project in projects for problem in problems(project)]
+    print("\n".join(found), end="\n" if found else "")
+    return 1 if found else 0
 
 
 if __name__ == "__main__":
-    found = problems(ROOT)
-    for path, line, message in found:
-        print(f"{path.relative_to(ROOT)}:{line}: {message}")
-    sys.exit(1 if found else 0)
+    sys.exit(main(sys.argv[1:]))

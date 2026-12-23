@@ -55,6 +55,16 @@ Singleton {
         return created;
     }
 
+    function lineageOf(theme) {
+        const lineage = [];
+        let name = names.find(name => loaded[name] === theme);
+        while (name && !lineage.includes(name)) {
+            lineage.push(name);
+            name = manifests[name]?.parent;
+        }
+        return lineage;
+    }
+
     function sceneOf(name) {
         return load(name === "sea" ? "ascii" : name)?.scene ?? null;
     }

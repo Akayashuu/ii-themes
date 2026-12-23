@@ -113,25 +113,30 @@ Le kit est compilé dans une copie de ton shell avant d'être publié. Ce qui ne
 | `ii-themes theme random` | tire un thème ; `theme random space japan hour` tire entre deux, toutes les heures |
 | `ii-themes new aurora` | crée le thème `aurora` et affiche son dossier |
 | `ii-themes edit` | ouvre le fichier de réglages, appliqué à la sauvegarde |
-| `ii-themes extensions` | ouvre la liste des autres extensions à réinstaller |
+| `ii-themes extension` | liste les extensions ; `extension add <adresse>` en ajoute une |
 | `ii-themes apply` | réinstalle ce qui manque, ne fait rien sinon |
 
 Le popup des ressources peut suivre plusieurs machines, par exemple un fixe et un portable joint en `ssh`. L'interface parle français et anglais.
 
-### Modules optionnels
+### Extensions
 
-Deux modules amènent d'autres applis dans la barre. Installe l'appli, puis ajoute son module à `bar` dans le fichier de réglages : `"bar": ["promethee", "crypto"]`.
+Une extension amène une autre appli dans le shell et se branche où elle veut : barre, panneau de droite, recherche, fenêtre de la date, écran de verrouillage, bureau. Elle suit le thème, et la fenêtre des paramètres choisit où elle s'affiche.
 
-| Module | Appli |
+```sh
+ii-themes extension add https://github.com/Akayashuu/cryptobar
+```
+
+| Extension | Contenu |
 |---|---|
-| `promethee` | sessions de concentration, avec [promethee-linux](https://github.com/Akayashuu/promethee-linux) |
-| `crypto` | cours et graphiques, avec [cryptobar](https://github.com/Akayashuu/cryptobar) |
+| [cryptobar](https://github.com/Akayashuu/cryptobar) | cours, graphiques, portefeuille et alertes, avec un dessin pour chaque thème animé |
+
+[En écrire une](docs/extensions.md) demande un manifeste et un fichier QML. Le kit affiche aussi les sessions de concentration de [promethee-linux](https://github.com/Akayashuu/promethee-linux) : active-les dans la page Extensions.
 
 ## Étendre le kit
 
-Un thème ou un module est un dossier avec un manifeste JSON. Déposé dans `~/.config/ii-themes`, il est vérifié, compilé à part, puis publié. Un paquet qui échoue est laissé de côté avec une notification, le reste continue de marcher.
+Un thème ou une extension est un dossier avec un manifeste JSON. Déposé dans `~/.config/ii-themes`, il est vérifié, compilé à part, puis publié. Un paquet qui échoue est laissé de côté avec une notification, le reste continue de marcher.
 
-Les pages détaillées sont en anglais : [thèmes](docs/themes.md), [emplacements](docs/slots.md), [modules](docs/modules.md), [traductions](docs/translations.md), [réglages](docs/settings.md) et [architecture](docs/architecture.md).
+Les pages détaillées sont en anglais : [thèmes](docs/themes.md), [emplacements](docs/slots.md), [extensions](docs/extensions.md), [modules](docs/modules.md), [traductions](docs/translations.md), [réglages](docs/settings.md) et [architecture](docs/architecture.md).
 
 Avant de proposer une modification, lance `tools/lint.py` et `tests/run`. Les tests démarrent un vrai shell sur un écran invisible et ne touchent jamais à ta session.
 

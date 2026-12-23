@@ -58,6 +58,10 @@ Singleton {
         theme = Themes.load(name) ?? standard;
     }
 
+    function component(slot) {
+        return theme.component(slot) ?? Dresses.component(Themes.lineageOf(theme), slot);
+    }
+
     function trendColor(trend) {
         return trend === "up" ? positive : trend === "down" ? alert : muted;
     }

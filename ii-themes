@@ -2,19 +2,24 @@
 set -euo pipefail
 
 source_dir=$(dirname "$(readlink -f "$0")")
-for part in environment language former kit checks staging publishing units themes; do
+for part in environment language former extensions kit checks staging publishing units themes; do
     source "$source_dir/cli/$part.sh"
 done
 load_translations
+
+usage() {
+    text "Usage: ii-themes install | apply | uninstall | edit" >&2
+    text "       ii-themes theme [name | next | random [names… | all] [popup | hour | day]]" >&2
+    text "       ii-themes new name" >&2
+    text "       ii-themes extension [add folder | add address | remove name | update [name] | check folder | new name | edit]" >&2
+    exit 2
+}
 
 case ${1:-} in
     install | apply | uninstall) "$1" ;;
     theme) choose_theme "${@:2}" ;;
     new) new_theme "${2:-}" ;;
     edit) "${EDITOR:-nano}" "$config_file" ;;
-    extensions) "${EDITOR:-nano}" "$settings_dir/extensions" ;;
-    *)
-        text "Usage: ii-themes install | apply | uninstall | theme [name | next | random [names… | all] [popup | hour | day]] | new name | edit | extensions" >&2
-        exit 2
-        ;;
+    extension) manage_extensions "${@:2}" ;;
+    *) usage ;;
 esac

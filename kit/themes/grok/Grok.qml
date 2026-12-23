@@ -553,29 +553,6 @@ Theme {
     }
 
     Override {
-        slot: "crypto.mark"
-
-        BarMark {
-            onDrawn: context => {
-                const ring = front => {
-                    for (let step = 0; step < 80; step++) {
-                        const angle = step / 80 * Math.PI * 2;
-                        const gleam = wrap(angle - time * 0.12, Math.PI * 2) < 0.8;
-                        if (Math.sin(angle) >= 0 === front)
-                            paintPixels(context, centre + Math.round(10.4 * Math.cos(angle)), middle + 1 + Math.round(4.6 * Math.sin(angle) - Math.cos(angle) * 2), 1, gleam ? "#ffffff" : front ? "#5c5c5c" : over("#ffffff", 0.55));
-                    }
-                };
-                ring(false);
-                disc(context, 7, (distance, angle, x, y) => x + y > 6 + dither(x + 8, y + 8) * 3 ? "#8b8b8b" : distance > 6.4 ? "#c4c4c4" : "#ffffff", centre, middle - 1);
-                ring(true);
-                engrave(context, "#000000", centre, middle - 1);
-                for (const [x, y, phase] of [[2, 2, 0], [20, 16, 9], [3, 16, 17]])
-                    paintPixels(context, x, y, 1, over("#ffffff", (time + phase) % 26 < 4 ? 1 : 0.35));
-            }
-        }
-    }
-
-    Override {
         slot: "bar.world"
 
         BarWorld {

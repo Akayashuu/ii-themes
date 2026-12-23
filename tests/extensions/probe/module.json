@@ -1,0 +1,26 @@
+{
+  "api": 2,
+  "title": "Probe",
+  "icon": "science",
+  "requires": [
+    "a-command-nobody-has"
+  ],
+  "plugs": {
+    "bar": "ProbeLine.qml",
+    "clock": "ProbeLine.qml",
+    "desktop": "ProbeLine.qml",
+    "sidebar.right": "ProbeLine.qml",
+    "settings": "ProbeLine.qml",
+    "overview": "ProbeAnswer.qml",
+    "lock": "ProbeDemanding.qml",
+    "shell": "ProbeService.qml"
+  },
+  "slots": {
+    "probe.badge": {
+      "purpose": "badge of the probe",
+      "receives": [
+        "lit"
+      ]
+    }
+  }
+}

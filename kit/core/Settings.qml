@@ -18,7 +18,7 @@ Singleton {
         theme: "promethee",
         random: { themes: [], every: "popup" },
         accent: "",
-        bar: ["promethee", "crypto"],
+        bar: null,
         barLook: "theme",
         barWidth: 64,
         sidebar: "theme",

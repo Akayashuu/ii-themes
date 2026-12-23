@@ -29,6 +29,10 @@ ShellRoot {
             card(name).toggled();
         }
 
+        function flip(name) {
+            find(item => item.toggled && item.name === name).clicked(null);
+        }
+
         steps: [
             () => expect("the gallery opens on the current theme", card("japan") !== undefined && card("grok").lit),
             () => choose("japan"),
@@ -119,6 +123,19 @@ ShellRoot {
             () => {},
             () => {
                 expect("the next page opens", settingsWindow.shown === 2);
+                expect("an extension shows wherever it plugs by default", Plugs.shows("promethee", "bar"));
+                flip(Lang.tr("Bar"));
+            },
+            () => {
+                expect("an extension leaves the bar from its panel", !Plugs.shows("promethee", "bar") && !Settings.values.bar.includes("promethee"));
+                flip(Lang.tr("Bar"));
+            },
+            () => {
+                expect("an extension comes back to the bar", Plugs.shows("promethee", "bar"));
+                settingsWindow.turn(1);
+            },
+            () => {},
+            () => {
                 [Lang.tr("Bottom"), Lang.tr("Floating"), Lang.tr("Soft tones"), Lang.tr("Light"), Lang.tr("Never")].forEach(press);
             },
             () => {
@@ -128,7 +145,7 @@ ShellRoot {
             },
             () => {
                 expect("choosing a picture hands the wallpaper back to ii", Settings.values.wallpaper === "ii");
-                settingsWindow.turn(-3);
+                settingsWindow.turn(-4);
             },
             () => {},
             () => {

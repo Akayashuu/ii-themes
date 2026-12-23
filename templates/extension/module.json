@@ -1,0 +1,9 @@
+{
+  "api": 2,
+  "title": "",
+  "icon": "extension",
+  "plugs": {
+    "bar": "Widget.qml",
+    "settings": "Settings.qml"
+  }
+}

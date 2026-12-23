@@ -1,0 +1,13 @@
+{
+  "api": 2,
+  "title": "Wallpaper",
+  "outlets": {
+    "desktop": {
+      "title": "Desktop",
+      "purpose": "layer over the wallpaper, as large as the screen",
+      "receives": [
+        "deserted"
+      ]
+    }
+  }
+}

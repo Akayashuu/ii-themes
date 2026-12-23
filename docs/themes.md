@@ -49,7 +49,7 @@ A machine that is offline falls asleep under a veil. When all of them are, the l
 
 [The README](../README.md#the-themes) shows them all in motion.
 
-![The crypto popup in six themes](crypto.webp)
+![The popup of an extension in six themes](crypto.webp)
 
 ## Write a theme
 
@@ -85,7 +85,7 @@ A theme of the kit also needs its clip for the README, `docs/gallery/<name>.webp
 
 ```json
 {
-  "api": 1,
+  "api": 2,
   "title": "Aurora",
   "author": "Your name",
   "groups": ["Space"]
@@ -94,7 +94,7 @@ A theme of the kit also needs its clip for the README, `docs/gallery/<name>.webp
 
 | Key | Value |
 |---|---|
-| `api` | version of the contract the theme was written for, required, `1` today |
+| `api` | version of the contract the theme was written for, required, `2` today. `1` is still accepted |
 | `title` | name in the gallery |
 | `author` | credit in the gallery |
 | `groups` | filters of the gallery. A new name creates a new filter |
@@ -165,7 +165,7 @@ Theme {
 | `Beat` | rhythm of an animation, in place of a repeating `Timer`: `interval`, `running` and `onTriggered`. All beats share one metronome and stop with the animations |
 | `BlackHole`, `Accretion` | chunky pixel shaders, set by `centre`, `girth`, `lean`, `heat` and `grain` |
 
-`vitals` holds `awake`, `asleep`, `level`, `agitation` and `stormy`.
+`vitals` holds `awake`, `asleep`, `level`, `agitation` and `stormy`, and `hue` when the module shown has a colour of its own.
 
 ## Panels
 
@@ -181,7 +181,7 @@ Theme {
 | `gap`, `padding`, `clearing` | spacing, and height of free sky |
 | `words` | new titles for `promethee`, `level`, `apps`, `crypto`, `coins`, `portfolio`, `clock`, `day`, `calendar`, `tasks` and `music` |
 
-For a complete redesign, override a slot and read the data from the `Promethee`, `Crypto`, `Clock` and `Music` singletons, or from the services of the shell:
+For a complete redesign, override a slot and read the data from the `Promethee`, `Clock` and `Music` singletons, or from the services of the shell:
 
 ```qml
 Override {
@@ -201,7 +201,7 @@ Override {
 
 `BarWorld` is the base of `bar.world`. `onSettled` paints the fixed scenery once, `onDrawn` paints what moves. `upper` and `lower` are the two free spaces, in cells. `patrol`, `drop`, `stamp` and `sprinkle` cross, fall, draw and sparkle. `drift` moves faster when the processor works.
 
-`BarMark` is the base of `promethee.mark` and `crypto.mark`, a canvas of 22 by 18 cells painted in `onDrawn`. `disc`, `flame` and `stamp` draw, `engrave` carves the symbol of the followed coin. Pause and price alert are added on their own. Without these slots, the original logos stay.
+`BarMark` is the base of `promethee.mark` and of the emblems of the extensions, a canvas of 22 by 18 cells painted in `onDrawn`. `disc`, `flame` and `stamp` draw, `engrave` carves a symbol. Pauses and alerts are added on their own. Without these slots, the original logos stay.
 
 ![The emblems of each theme](marks.png)
 

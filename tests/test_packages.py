@@ -77,7 +77,7 @@ class PackagesTest(unittest.TestCase):
 
     def test_a_module_with_a_malformed_slot_is_rejected(self):
         self.write("kit/weather/module.json", {"api": 1, "slots": {"weather.popup": "popup"}})
-        self.assertEqual(self.rejections(), {"weather": "its widget or its slots have the wrong type"})
+        self.assertEqual(self.rejections(), {"weather": "its slots have the wrong type"})
 
     def test_a_personal_theme_can_override_the_slot_of_a_personal_module(self):
         self.write("personal/modules/weather/module.json", {"api": 1, "slots": {"weather.popup": {"purpose": "popup", "receives": []}}})
@@ -106,6 +106,77 @@ class PackagesTest(unittest.TestCase):
         self.write("kit/themes/aurora/translations/fr.json", {"Paused": "Stop", "Aurora": "Aurore"})
         self.assertEqual(self.rejections(), {})
         self.assertEqual(json.loads((self.kit / "translations" / "fr.json").read_text()), {"Paused": "En pause", "Aurora": "Aurore"})
+
+    def modules(self):
+        return json.loads((self.kit / "modules.json").read_text())
+
+    def write_places(self):
+        self.write("kit/bar/module.json", {"api": 2, "outlets": {"bar": {"title": "Bar", "purpose": "widget", "receives": []}}})
+
+    def write_tide(self, root="kit", **manifest):
+        self.write(f"{root}/tide/module.json", {"api": 2, **manifest})
+        self.write(f"{root}/tide/Tide.qml", "Item {}\n")
+
+    def test_a_module_plugs_into_a_declared_place(self):
+        self.write_places()
+        self.write_tide(plugs={"bar": "Tide.qml"}, requires=["tide"])
+        self.assertEqual(self.rejections(), {})
+        self.assertEqual(self.modules()["tide"]["plugs"], {"bar": "tide/Tide.qml"})
+        self.assertEqual(self.modules()["tide"]["requires"], ["tide"])
+
+    def test_the_former_widget_is_a_plug_of_the_bar(self):
+        self.write_places()
+        self.write_tide(widget="Tide.qml")
+        self.assertEqual(self.rejections(), {})
+        self.assertEqual(self.modules()["tide"]["plugs"], {"bar": "tide/Tide.qml"})
+
+    def test_a_faulty_plug_is_rejected(self):
+        self.write_places()
+        self.write("kit/Outside.qml", "Item {}\n")
+        faults = {
+            "its plugs have the wrong type": ["bar"],
+            "one of its plugs has no QML file": {"bar": "Nowhere.qml"},
+            "it plugs into a place that does not exist": {"attic": "Tide.qml"},
+        }
+        for reason, plugs in [*faults.items(), ("one of its plugs has no QML file", {"bar": "../Outside.qml"})]:
+            with self.subTest(plugs):
+                self.write_tide(plugs=plugs)
+                self.assertEqual(self.rejections(), {"tide": reason})
+                self.assertFalse((self.kit / "tide").exists())
+
+    def test_a_place_leaves_with_the_module_that_opened_it(self):
+        self.write("kit/pier/module.json", {"api": 2, "plugs": {"attic": "Pier.qml"}, "outlets": {"pier": {"purpose": "boats", "receives": []}}})
+        self.write("kit/pier/Pier.qml", "Item {}\n")
+        self.write_tide(plugs={"pier": "Tide.qml"})
+        self.assertEqual(self.rejections().keys(), {"pier", "tide"})
+
+    def test_an_extension_dresses_its_own_slots_only(self):
+        slots = {"tide.badge": {"purpose": "badge", "receives": []}}
+        self.write_tide(slots=slots)
+        self.write("kit/tide/dresses/Grok.qml", 'Dress { Override { slot: "tide.badge" } }')
+        self.assertEqual(self.rejections(), {})
+        self.assertEqual(self.modules()["tide"]["dresses"], {"grok": "tide/dresses/Grok.qml"})
+        self.write("kit/tide/dresses/Grok.qml", 'Dress { Override { slot: "kit.tile" } }')
+        self.assertEqual(self.rejections(), {"tide": "it dresses a slot that is not its own"})
+
+    def test_an_extension_comes_after_the_kit_and_never_replaces_it(self):
+        self.write("kit/promethee/module.json", {"api": 2})
+        self.write_tide(root="elsewhere")
+        self.write("impostor/core/module.json", {"api": 2})
+        refused = packages.gather(self.kit, self.personal, [self.kit.parent / "elsewhere" / "tide", self.kit.parent / "impostor" / "core"])
+        self.assertEqual([(str(folder), str(reason)) for folder, reason in refused], [("core", "its name is already taken")])
+        self.assertEqual(self.rejections(), {})
+        self.assertEqual(list(self.modules()), ["core", "promethee", "tide"])
+
+    def test_a_theme_for_an_absent_extension_is_accepted(self):
+        self.write_theme(source='Theme { Override { slot: "tide.badge" } }')
+        self.assertEqual(self.rejections(), {})
+
+    def test_a_theme_knows_its_parent(self):
+        self.write_theme(name="grok")
+        self.write_theme(name="ember", source="Grok {\n}\n")
+        self.assertEqual(self.rejections(), {})
+        self.assertEqual({name: theme["parent"] for name, theme in self.themes().items()}, {"grok": "", "ember": "grok"})
 
 
 if __name__ == "__main__":

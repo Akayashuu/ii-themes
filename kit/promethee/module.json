@@ -1,8 +1,11 @@
 {
-  "api": 1,
+  "api": 2,
   "title": "Promethee",
-  "widget": "PrometheeWidget.qml",
+  "icon": "timer",
   "layout": "promethee",
+  "plugs": {
+    "bar": "PrometheeWidget.qml"
+  },
   "slots": {
     "promethee.badge": {
       "purpose": "Promethee in the bar, clicks already handled",

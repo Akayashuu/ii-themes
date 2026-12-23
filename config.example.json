@@ -13,8 +13,7 @@
   "surfaces": {},
   "launcher": false,
   "modules": {
-    "promethee": { "socket": "", "binary": "" },
-    "crypto": { "binary": "" }
+    "promethee": { "socket": "", "binary": "" }
   },
   "layout": "columns",
   "refreshSeconds": 3,

@@ -1,5 +1,5 @@
 {
-  "api": 1,
+  "api": 2,
   "title": "Clock",
   "layout": "promethee",
   "slots": {
@@ -12,6 +12,13 @@
       "receives": [
         "vitals"
       ]
+    }
+  },
+  "outlets": {
+    "clock": {
+      "title": "Date window",
+      "purpose": "block at the bottom of the date popup, in a frame that carries the title of the module",
+      "receives": []
     }
   }
 }

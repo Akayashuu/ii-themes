@@ -4,92 +4,12 @@ import shutil
 import sys
 from pathlib import Path
 
-API = 1
+from manifests import API, Rejection, check_translations, entry_name, read_module, read_theme
+
+SHIPPED_KIT = Path(__file__).resolve().parent.parent / "kit"
 IMPORT_ROOT = "qs.modules.kit"
-NAME = re.compile(r"[a-z][a-zA-Z0-9_]*")
 ROOT_TYPE = re.compile(r"^([A-Z]\w*)\s*\{", re.MULTILINE)
-OVERRIDDEN_SLOT = re.compile(r'\bslot:\s*"([\w.]+)"')
-
-
-class Rejection(Exception):
-    pass
-
-
-def entry_name(name):
-    return f"{name[0].upper()}{name[1:]}.qml"
-
-
-def read_json(path, complaint):
-    try:
-        return json.loads(path.read_text())
-    except (OSError, ValueError):
-        raise Rejection(complaint)
-
-
-def check_translations(folder):
-    for catalogue in folder.glob("translations/*.json"):
-        if not isinstance(read_json(catalogue, "its translations are not valid JSON"), dict):
-            raise Rejection("its translations are not valid JSON")
-
-
-def read_manifest(path):
-    manifest = read_json(path, "its manifest is not valid JSON")
-    if not NAME.fullmatch(path.parent.name):
-        raise Rejection("its folder name must be letters and digits, starting in lower case")
-    if not isinstance(manifest, dict) or not isinstance(manifest.get("api"), int):
-        raise Rejection("its manifest gives no API version")
-    if manifest["api"] > API:
-        raise Rejection("it needs a newer version of the kit")
-    return manifest
-
-
-def is_text_list(value):
-    return isinstance(value, list) and all(isinstance(item, str) for item in value)
-
-
-def read_theme(folder, slots):
-    manifest = read_manifest(folder / "theme.json")
-    if not (folder / entry_name(folder.name)).is_file():
-        raise Rejection("its main QML file is missing")
-    if not isinstance(manifest.get("title", ""), str) or not is_text_list(manifest.get("groups", [])):
-        raise Rejection("its title or its groups have the wrong type")
-    if any(slot not in slots for source in folder.glob("*.qml") for slot in OVERRIDDEN_SLOT.findall(source.read_text())):
-        raise Rejection("it overrides a slot that does not exist")
-    return {
-        "title": manifest.get("title") or folder.name[0].upper() + folder.name[1:],
-        "author": manifest.get("author", ""),
-        "groups": manifest.get("groups", []),
-        "entry": f"{folder.name}/{entry_name(folder.name)}",
-        "preview": f"{folder.name}/preview.png" if (folder / "preview.png").is_file() else "",
-    }
-
-
-def is_slot(value):
-    return isinstance(value, dict) and isinstance(value.get("purpose"), str) and is_text_list(value.get("receives"))
-
-
-def is_surface(value):
-    return isinstance(value, dict) and isinstance(value.get("title"), str)
-
-
-def read_module(folder):
-    manifest = read_manifest(folder / "module.json")
-    widget = manifest.get("widget", "")
-    slots = manifest.get("slots", {})
-    surfaces = manifest.get("surfaces", {})
-    if not isinstance(widget, str) or not isinstance(slots, dict) or not all(map(is_slot, slots.values())):
-        raise Rejection("its widget or its slots have the wrong type")
-    if not isinstance(surfaces, dict) or not all(map(is_surface, surfaces.values())):
-        raise Rejection("its surfaces have the wrong type")
-    if widget and not (folder / widget).is_file():
-        raise Rejection("its main QML file is missing")
-    return {
-        "title": manifest.get("title", folder.name),
-        "widget": f"{folder.name}/{widget}" if widget else "",
-        "layout": manifest.get("layout", "machines"),
-        "slots": slots,
-        "surfaces": surfaces,
-    }
+HIDDEN_FILES = shutil.ignore_patterns(".*")
 
 
 def describe_types(folder, kit):
@@ -102,7 +22,7 @@ def describe_types(folder, kit):
 
 def collect(kit, manifests, read):
     accepted, rejected = {}, []
-    for manifest in sorted(manifests):
+    for manifest in manifests:
         folder = manifest.parent
         try:
             check_translations(folder)
@@ -112,6 +32,25 @@ def collect(kit, manifests, read):
             rejected.append((folder.relative_to(kit), rejection))
             shutil.rmtree(folder)
     return accepted, rejected
+
+
+def is_added(manifest):
+    return not (SHIPPED_KIT / manifest.parent.name).is_dir()
+
+
+def misplaced(modules):
+    places = {outlet for module in modules.values() for outlet in module["outlets"]}
+    return [name for name, module in modules.items() if module["plugs"].keys() - places]
+
+
+def refuse_misplaced(kit, modules):
+    rejected = []
+    while refused := misplaced(modules):
+        for name in refused:
+            del modules[name]
+            rejected.append((Path(name), Rejection("it plugs into a place that does not exist")))
+            shutil.rmtree(kit / name)
+    return rejected
 
 
 def write_json(path, content):
@@ -125,18 +64,34 @@ def merge_translations(kit):
         write_json(shared, {**json.loads(packaged.read_text()), **known})
 
 
+def owners_of(kit):
+    names = [manifest.parent.name for manifest in kit.glob("themes/*/theme.json")]
+    return {Path(entry_name(name)).stem: name for name in names}
+
+
+def parent_of(source, owners):
+    root = ROOT_TYPE.search(source.read_text())
+    owner = owners.get(root.group(1)) if root else None
+    return owner if owner != source.parent.name else None
+
+
+def link_parents(kit, themes):
+    owners = owners_of(kit)
+    for theme in themes.values():
+        theme["parent"] = parent_of(kit / "themes" / theme["entry"], owners) or ""
+
+
 def index(kit):
-    modules, rejected_modules = collect(kit, kit.glob("*/module.json"), read_module)
+    manifests = sorted(kit.glob("*/module.json"), key=lambda manifest: (is_added(manifest), manifest))
+    modules, rejected_modules = collect(kit, manifests, read_module)
+    misplaced_modules = refuse_misplaced(kit, modules)
     slots = {slot for module in modules.values() for slot in module["slots"]}
-    themes, rejected_themes = collect(kit, kit.glob("themes/*/theme.json"), lambda folder: read_theme(folder, slots))
+    themes, rejected_themes = collect(kit, sorted(kit.glob("themes/*/theme.json")), lambda folder: read_theme(folder, slots))
+    link_parents(kit, themes)
     write_json(kit / "modules.json", modules)
     write_json(kit / "themes.json", themes)
     merge_translations(kit)
-    return rejected_modules + rejected_themes
-
-
-def owners_of(kit):
-    return {source.stem: source.parent.name for source in kit.glob("themes/*/[A-Z]*.qml")}
+    return rejected_modules + misplaced_modules + rejected_themes
 
 
 def wrap(source, kit):
@@ -150,37 +105,56 @@ def wrap(source, kit):
 
 
 def import_parent(source, owners):
-    text = source.read_text()
-    root = ROOT_TYPE.search(text)
-    owner = owners.get(root.group(1)) if root else None
-    if owner and owner != source.parent.name:
-        source.write_text(text[: root.start()] + f"import {IMPORT_ROOT}.themes.{owner}\n\n" + text[root.start() :])
+    owner = parent_of(source, owners)
+    if owner:
+        text = source.read_text()
+        start = ROOT_TYPE.search(text).start()
+        source.write_text(text[:start] + f"import {IMPORT_ROOT}.themes.{owner}\n\n" + text[start:])
 
 
-def gather(kit, personal):
+def gather_themes(kit, personal):
     for manifest in sorted(personal.glob("themes/*/theme.json")):
         shutil.copytree(manifest.parent, kit / "themes" / manifest.parent.name, dirs_exist_ok=True)
-    for manifest in sorted(personal.glob("modules/*/module.json")):
-        if not (kit / manifest.parent.name).exists():
-            shutil.copytree(manifest.parent, kit / manifest.parent.name)
     wrapped = [wrap(source, kit) for source in sorted(personal.glob("themes/[A-Z]*.qml"))]
     owners = owners_of(kit)
     for source in wrapped:
         import_parent(source, owners)
 
 
-def drop(kit, folders):
+def gather_modules(kit, folders):
+    refused = []
     for folder in folders:
-        shutil.rmtree(kit / folder)
+        if (kit / folder.name).exists():
+            refused.append((Path(folder.name), Rejection("its name is already taken")))
+        else:
+            shutil.copytree(folder, kit / folder.name, ignore=HIDDEN_FILES)
+    return refused
+
+
+def gather(kit, personal, extensions=()):
+    gather_themes(kit, personal)
+    owned = sorted(manifest.parent for manifest in personal.glob("modules/*/module.json"))
+    return gather_modules(kit, [*owned, *extensions])
+
+
+def drop(kit, packages):
+    for package in packages:
+        target = kit / package
+        if target.is_dir():
+            shutil.rmtree(target)
+        else:
+            target.unlink(missing_ok=True)
 
 
 def main(action, kit, *rest):
     kit = Path(kit)
+    refused = []
     if action == "gather":
-        gather(kit, Path(*rest))
+        personal, *extensions = map(Path, rest)
+        refused = gather(kit, personal, extensions)
     elif action == "drop":
         drop(kit, rest)
-    for folder, reason in index(kit):
+    for folder, reason in refused + index(kit):
         print(f"{folder.name}\t{reason}")
 
 

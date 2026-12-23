@@ -14,6 +14,8 @@ Override {
 
 The component receives the listed properties: declare those you need. Clicks and popups are handled by the module.
 
+The slots of an [extension](extensions.md) are listed in its own `module.json`, and a theme redraws them the same way.
+
 The tables come from the `module.json` files. Run `tools/reference.py` after changing one.
 
 <!-- slots -->
@@ -55,15 +57,6 @@ The tables come from the `module.json` files. Run `tools/reference.py` after cha
 | `kit.plate` | background of a panel | `place`, `hot`, `title` |
 | `kit.meter` | gauge | `ratio`, `ink` |
 | `kit.strand` | thin strip of landscape behind the horizontal bar and the dock, its ground at horizon | `vitals`, `horizon` |
-
-### Crypto
-
-| Slot | Content | Receives |
-|---|---|---|
-| `crypto.badge` | crypto in the bar, clicks already handled | nothing |
-| `crypto.mark` | crypto coin of the vertical bar | `symbol`, `tone`, `alarmed` |
-| `crypto.popup` | whole crypto popup | nothing |
-| `crypto.scene` | animation of the crypto popup, standard look | `vitals` |
 
 ### Wallpaper selector
 

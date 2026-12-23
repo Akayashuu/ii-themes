@@ -66,8 +66,9 @@ If the Settings window is on `ii`, `ii-themes edit` opens the file to go back.
 
 | Key | Value |
 |---|---|
-| `bar` | [modules](modules.md) of the bar, in order: `promethee`, `crypto`, or your own |
-| `modules` | options of each module, read when the shell starts: `promethee.socket`, `promethee.binary`, `crypto.binary` |
+| `bar` | modules and [extensions](extensions.md) of the bar, in order. Without it, all of them show |
+| `modules` | options of each module: `promethee.socket` and `promethee.binary`, read when the shell starts, and those of your extensions |
+| `modules.<name>.places` | places where an extension is turned off, for example `{ "lock": false }` |
 
 ## Machines
 
@@ -96,7 +97,7 @@ If the Settings window is on `ii`, `ii-themes edit` opens the file to go back.
 |---|---|
 | Workspaces | click to go, `+` opens the first free one, right click for the overview |
 | Music | left opens the player, middle pauses, right plays the next track |
-| Clock, Promethee, crypto, resources | hover for the popup |
+| Clock, Promethee, extensions, resources | hover for the popup |
 | Tray | the arrow unfolds the hidden icons |
 | Status | click on the volume or the microphone to mute, on the rest for the right sidebar |
 | Free spaces | the wheel sets the brightness in the upper one, the volume in the lower one |

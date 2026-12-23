@@ -1,5 +1,5 @@
 {
-  "api": 1,
+  "api": 2,
   "title": "Right sidebar",
   "layout": "promethee",
   "slots": {
@@ -8,6 +8,13 @@
       "receives": [
         "vitals"
       ]
+    }
+  },
+  "outlets": {
+    "sidebar.right": {
+      "title": "Right panel",
+      "purpose": "tab of the board at the bottom of the right sidebar, 180 pixels high; its handle(event) function, if it has one, receives the keys",
+      "receives": []
     }
   }
 }

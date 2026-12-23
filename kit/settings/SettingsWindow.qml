@@ -19,6 +19,7 @@ ApplicationWindow {
     readonly property var pages: [
         { group: Lang.tr("Theme"), name: Lang.tr("Gallery"), icon: "palette", content: themePage, own: true },
         { name: Lang.tr("Look"), icon: "tune", content: outfitPage, own: true, note: Lang.tr("What wears the theme, and how.") },
+        { name: Lang.tr("Extensions"), icon: "extension", content: extensionsPage, own: true, note: Lang.tr("What plugs into the shell, and where.") },
         { group: Lang.tr("System"), name: Lang.tr("Quick"), icon: "bolt", content: quickPage, note: Lang.tr("The settings you change most often.") },
         { name: Lang.tr("General"), icon: "apps", source: "GeneralConfig", note: Lang.tr("Sound, battery, language and time.") },
         { name: Lang.tr("Bar"), icon: "video_settings", source: "BarConfig", note: Lang.tr("Position, icons and buttons.") },
@@ -68,6 +69,10 @@ ApplicationWindow {
     Component {
         id: outfitPage
         OutfitPage {}
+    }
+    Component {
+        id: extensionsPage
+        ExtensionsPage {}
     }
     Component {
         id: quickPage

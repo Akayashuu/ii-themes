@@ -51,11 +51,11 @@ stage_extension() {
 }
 
 stage_extensions() {
-    local name installer
+    local name origin
+    [[ ! -f $extensions_list ]] || drop_former_extensions
     stage_extension kit
-    [[ ! -d $staging/$kit ]] || drop_former_extensions
-    [[ -f $settings_dir/extensions ]] || return 0
-    while read -r name installer <&3; do
-        [[ -z $name ]] || stage_extension "$name" "${installer/#\~/$HOME}"
-    done 3<"$settings_dir/extensions"
+    report_lost_extensions
+    while IFS=$'\t' read -r name origin <&3; do
+        ! is_installer "$origin" || stage_extension "$name" "${origin/#\~/$HOME}"
+    done 3< <(registered_extensions)
 }

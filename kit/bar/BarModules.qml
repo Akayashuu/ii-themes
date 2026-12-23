@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.modules.common
 import qs.modules.ii.bar
 import qs.modules.kit.core
@@ -14,28 +15,31 @@ GridLayout {
     rowSpacing: Style.dressed ? 6 : 12
 
     Repeater {
-        model: Settings.values.bar.filter(name => Modules.widgetOf(name) !== "")
+        model: ScriptModel {
+            values: Plugs.into("bar")
+        }
         delegate: Loader {
             id: entry
             required property string modelData
-            readonly property url widget: Modules.widgetOf(modelData)
             Layout.fillWidth: root.vertical
             sourceComponent: Style.dressed ? root.vertical ? panelled : bare : root.vertical ? stacked : grouped
 
             Component {
                 id: grouped
                 BarGroup {
-                    Loader {
+                    Plug {
                         Layout.alignment: Qt.AlignVCenter
-                        source: entry.widget
+                        module: entry.modelData
+                        outlet: "bar"
                     }
                 }
             }
 
             Component {
                 id: bare
-                Loader {
-                    source: entry.widget
+                Plug {
+                    module: entry.modelData
+                    outlet: "bar"
                 }
             }
 
@@ -46,9 +50,10 @@ GridLayout {
 
                     BarPanel {
                         id: panel
-                        Loader {
+                        Plug {
                             width: parent.width
-                            source: entry.widget
+                            module: entry.modelData
+                            outlet: "bar"
                         }
                     }
                 }
@@ -66,9 +71,10 @@ GridLayout {
                         implicitHeight: 1
                         color: Appearance.colors.colOutlineVariant
                     }
-                    Loader {
+                    Plug {
                         Layout.fillWidth: true
-                        source: entry.widget
+                        module: entry.modelData
+                        outlet: "bar"
                     }
                 }
             }

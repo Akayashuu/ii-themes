@@ -160,5 +160,11 @@ Panorama {
                 }
             }
         }
+
+        ClockPlugs {
+            width: parent.width
+            visible: implicitHeight > 0
+            place: 6
+        }
     }
 }

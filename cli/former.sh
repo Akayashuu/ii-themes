@@ -15,9 +15,9 @@ adopt_former_popup() {
 }
 
 drop_former_extensions() {
-    local list=$settings_dir/extensions
-    if grep -qE "$former_extensions" "$list" 2>/dev/null; then
-        sed -i -E "\\#$former_extensions#d" "$list"
-        text "Promethee and cryptobar are now part of the kit, removed from %1" "$list"
+    if grep -qE "$former_extensions" "$extensions_list"; then
+        sed -i -E "\\#$former_extensions#d" "$extensions_list"
+        text "The former installers of Promethee and cryptobar are removed from %1" "$extensions_list"
+        text "Promethee is part of the kit. For cryptobar: %1" "ii-themes extension add https://github.com/Akayashuu/cryptobar"
     fi
 }

@@ -56,9 +56,20 @@ MouseArea {
     }
 
     LockClock {
+        id: clock
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.round(root.height * 0.1)
         grain: Math.max(6, Math.round(root.height / 62))
+    }
+
+    Outlet {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: clock.bottom
+        anchors.topMargin: clock.grain
+        width: Math.min(parent.width * 0.6, 720)
+        spacing: clock.grain
+        enabled: false
+        name: "lock"
     }
 
     LockDesk {

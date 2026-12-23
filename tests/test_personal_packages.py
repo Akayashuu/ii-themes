@@ -58,7 +58,7 @@ class PersonalPackagesTest(ShellTest):
         )
         self.assertEqual(self.published(".", "weather", "storm"), {"weather"})
         modules = json.loads((self.sandbox.shell / "modules" / "kit" / "modules.json").read_text())
-        self.assertEqual(modules["weather"]["widget"], "weather/WeatherWidget.qml")
+        self.assertEqual(modules["weather"]["plugs"]["bar"], "weather/WeatherWidget.qml")
 
     def published(self, folder, *names):
         return {name for name in names if (self.sandbox.shell / "modules" / "kit" / folder / name).exists()}

@@ -1,7 +1,6 @@
 import QtQuick
 import qs.modules.common
 import qs.modules.kit.core
-import qs.modules.kit.crypto
 import qs.modules.kit.machines
 import qs.modules.kit.overview
 import qs.modules.kit.promethee
@@ -58,82 +57,6 @@ Theme {
             coins: Lang.tr("Decoded streams"),
             portfolio: Lang.tr("Vault")
         })
-    }
-
-    component Console: Rectangle {
-        default property alias content: screen.data
-        property bool hot: false
-        height: screen.implicitHeight + 26
-        color: Style.skin.plate
-        border.width: 1
-        border.color: hot ? Style.alert : Style.skin.edge
-        Column {
-            id: screen
-            x: 14
-            y: 13
-            width: parent.width - 28
-            spacing: 7
-        }
-    }
-
-    component Prompt: Row {
-        property string host
-        property string command
-        KitLabel {
-            color: Style.accent
-            text: `root@${host}`
-        }
-        KitLabel {
-            color: Style.muted
-            text: ":~# "
-        }
-        KitLabel {
-            text: command
-        }
-    }
-
-    component Entry: Item {
-        property string label
-        property string value
-        property real ratio
-        property color ink: Style.accent
-        property color valueInk: Style.neutral
-        width: parent.width
-        height: 17
-        KitLabel {
-            width: 86
-            elide: Text.ElideMiddle
-            text: label
-        }
-        KitLabel {
-            x: 92
-            font.pixelSize: 11
-            color: ink
-            text: "▮".repeat(Math.round(Math.min(1, ratio) * 8)).padEnd(8, "▯")
-        }
-        KitLabel {
-            anchors.right: parent.right
-            font.pixelSize: 11
-            color: valueInk
-            text: value
-        }
-    }
-
-    component Fact: Item {
-        property string label
-        property string value
-        property color ink: Style.text
-        width: parent.width
-        height: 17
-        KitLabel {
-            color: Style.neutral
-            text: label
-        }
-        KitLabel {
-            anchors.right: parent.right
-            color: ink
-            text: value
-        }
     }
 
     Override {
@@ -462,145 +385,6 @@ Theme {
     }
 
     Override {
-        slot: "crypto.popup"
-
-        Panorama {
-            id: decoder
-            readonly property var holdings: Crypto.portfolio
-            readonly property var headline: Crypto.splitPrice(Crypto.price)
-            implicitWidth: 420
-            implicitHeight: shell.y + shell.height + 9
-            radius: 6
-            vitals: Crypto.vitals
-            relief: Crypto.series.length > 1 ? Crypto.series : [Crypto.vitals.level]
-            module: "crypto"
-
-            PixelText {
-                x: 14
-                y: 14
-                color: Style.accent
-                shade: Style.skin.skyShade
-                text: Crypto.active?.name ?? Crypto.symbol
-            }
-            PixelText {
-                anchors.right: parent.right
-                anchors.rightMargin: 14
-                y: 14
-                color: Style.skin.skyDim
-                shade: Style.skin.skyShade
-                text: Crypto.stale ? Lang.tr("signal lost") : Style.skin.words.crypto
-            }
-            Row {
-                x: 14
-                y: 44
-                spacing: 9
-                visible: !Crypto.loading
-                PixelText {
-                    pixelSize: 6
-                    color: Crypto.stale ? Style.skin.skyDim : Style.skin.sky
-                    shade: Style.skin.skyShade
-                    text: decoder.headline.value
-                }
-                PixelText {
-                    y: 30
-                    color: Style.skin.sky
-                    shade: Style.skin.skyShade
-                    text: decoder.headline.unit
-                }
-            }
-            PixelText {
-                anchors.right: parent.right
-                anchors.rightMargin: 14
-                y: 56
-                pixelSize: 3
-                color: Style.trendColor(Crypto.trend)
-                shade: Style.skin.skyShade
-                text: Crypto.percent.replace("\u2212", "-")
-            }
-
-            Console {
-                id: shell
-                x: 9
-                y: Style.skin.clearing
-                width: parent.width - 18
-                hot: Crypto.alerting
-
-                Repeater {
-                    model: Crypto.alerts
-                    delegate: KitLabel {
-                        required property var modelData
-                        width: parent.width
-                        elide: Text.ElideRight
-                        color: Style.alert
-                        text: `${modelData.kind === "below" ? "▼" : "▲"} ${modelData.title}`
-                    }
-                }
-                Prompt {
-                    visible: Crypto.coins.length > 0
-                    host: "nebuchadnezzar"
-                    command: Lang.tr("decode --1h --24h --7d")
-                }
-                Repeater {
-                    model: Crypto.coins
-                    delegate: Item {
-                        id: stream
-                        required property var modelData
-                        width: parent.width
-                        height: 19
-                        KitLabel {
-                            font.weight: stream.modelData.active ? Font.Bold : Font.Normal
-                            color: stream.modelData.active ? "#eafff0" : Style.accent
-                            text: `${stream.modelData.active ? ">" : " "} ${stream.modelData.symbol}`
-                        }
-                        CryptoSparkline {
-                            x: 62
-                            width: 78
-                            height: 16
-                            series: stream.modelData.series
-                            stroke: Style.trendColor(stream.modelData.trend)
-                            stepped: true
-                        }
-                        KitLabel {
-                            anchors.right: changes.left
-                            text: stream.modelData.price
-                        }
-                        CryptoCells {
-                            id: changes
-                            anchors.right: parent.right
-                            y: 1
-                            labels: [stream.modelData.change_1h, stream.modelData.change_24h, stream.modelData.change_7d]
-                            tones: labels.map(label => Crypto.toneOf(label))
-                        }
-                    }
-                }
-                Prompt {
-                    visible: decoder.holdings !== null
-                    host: "nebuchadnezzar"
-                    command: Lang.tr("cat vault  %1", decoder.holdings?.total ?? "")
-                }
-                Repeater {
-                    model: decoder.holdings?.positions ?? []
-                    delegate: Entry {
-                        required property var modelData
-                        label: modelData.symbol
-                        value: `${modelData.quantity}  ${modelData.value}`
-                        ratio: modelData.share ?? 0
-                    }
-                }
-                Prompt {
-                    host: "nebuchadnezzar"
-                    command: (decoder.land?.beat ?? 0) % 12 < 7 ? "█" : " "
-                }
-                Fact {
-                    label: Lang.tr("Wheel: next")
-                    value: Lang.tr("Right click: chart →")
-                    ink: Style.accent
-                }
-            }
-        }
-    }
-
-    Override {
         slot: "promethee.mark"
 
         BarMark {
@@ -622,22 +406,6 @@ Theme {
                             paintBlock(context, 2 + index * 3, y, 1, 2, "#3ddc6a");
                     }
                 }
-            }
-        }
-    }
-
-    Override {
-        slot: "crypto.mark"
-
-        BarMark {
-            onDrawn: context => {
-                disc(context, 8, (distance, angle, x, y) => {
-                    if (distance > 7.4)
-                        return "#3ddc6a";
-                    const fall = wrap(y - time * (0.3 + scatter(x + 20) * 0.5) + scatter(x + 40) * 17, 17) / 17;
-                    return over("#3ddc6a", 0.06 + fall * fall * 0.4);
-                });
-                engrave(context, "#d8ffe2");
             }
         }
     }

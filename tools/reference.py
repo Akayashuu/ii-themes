@@ -11,16 +11,23 @@ def read_manifests(root):
     return [json.loads(path.read_text()) for path in sorted(root.glob("kit/*/module.json"))]
 
 
+def received(place):
+    return ", ".join(f"`{given}`" for given in place["receives"]) or "nothing"
+
+
 def slot_table(manifest):
-    rows = [
-        f"| `{name}` | {slot['purpose']} | {', '.join(f'`{given}`' for given in slot['receives']) or 'nothing'} |"
-        for name, slot in manifest["slots"].items()
-    ]
+    rows = [f"| `{name}` | {slot['purpose']} | {received(slot)} |" for name, slot in manifest["slots"].items()]
     return "\n".join([f"### {manifest['title']}", "", "| Slot | Content | Receives |", "|---|---|---|", *rows])
 
 
 def slot_tables(root):
     return "\n\n".join(slot_table(manifest) for manifest in read_manifests(root) if manifest.get("slots"))
+
+
+def outlet_table(root):
+    outlets = [entry for manifest in read_manifests(root) for entry in manifest.get("outlets", {}).items()]
+    rows = [f"| `{name}` | {outlet.get('title', '')} | {outlet['purpose']} | {received(outlet)} |" for name, outlet in sorted(outlets)]
+    return "\n".join(["| Outlet | Title | Content | Receives |", "|---|---|---|---|", *rows])
 
 
 def surface_table(root):
@@ -57,6 +64,7 @@ GENERATED = {
     "README.md": ("gallery", english_gallery),
     "README.fr.md": ("gallery", french_gallery),
     "docs/slots.md": ("slots", slot_tables),
+    "docs/extensions.md": ("outlets", outlet_table),
     "docs/settings.md": ("surfaces", surface_table),
 }
 

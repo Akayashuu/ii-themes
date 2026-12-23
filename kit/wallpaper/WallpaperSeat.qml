@@ -40,4 +40,12 @@ Scope {
             hidden: root.hidden
         }
     }
+
+    DesktopPlugs {
+        parent: root.ground
+        anchors.fill: parent
+        z: root.themed ? -1 : 0
+        visible: !root.hidden
+        deserted: root.deserted
+    }
 }

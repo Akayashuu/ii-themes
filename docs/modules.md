@@ -1,67 +1,45 @@
 # Modules
 
-A module brings data, a popup and, if it wants one, a widget in the bar. Every part goes through a slot, so that themes can redraw it.
+A module is a folder of `kit/` with a `module.json`. The bar, the lock screen, the clock and the settings are modules, and so is every [extension](extensions.md) once it is installed: same manifest, same rules. That page describes the manifest, the slots and the data. This one covers what the kit itself uses to host them.
 
-## Add a module
+## Open an outlet
 
-```
-~/.config/ii-themes/modules/weather/
-├── module.json
-├── Weather.qml
-├── WeatherWidget.qml
-└── translations/
-    └── fr.json
-```
+Declare the place in the manifest of the module that hosts it:
 
 ```json
-{
-  "api": 1,
-  "title": "Weather",
-  "widget": "WeatherWidget.qml",
-  "layout": "promethee",
-  "slots": {
-    "weather.badge": {
-      "purpose": "weather in the bar",
-      "receives": ["warm"]
-    }
+"outlets": {
+  "sidebar.right": {
+    "title": "Right panel",
+    "purpose": "tab of the board at the bottom of the right sidebar",
+    "receives": []
   }
 }
 ```
 
 | Key | Value |
 |---|---|
-| `api` | version of the contract the module was written for, required, `1` today |
-| `title` | name in the Settings window |
-| `widget` | file shown in the bar. Without it, the module cannot be placed there |
-| `layout` | composition of the landscape behind its popup: `machines`, `promethee` or `crypto` |
-| `slots` | parts a theme can redraw, each with its `purpose` and the properties it `receives` |
-| `surfaces` | pieces of the shell the module dresses, each with its `title` in the Settings window |
+| `title` | name of its switch in the Settings window. Without it, the place cannot be turned off |
+| `purpose` | what goes there, for the [table of the outlets](extensions.md#outlets) |
+| `receives` | properties given to the content |
 
-Then add `weather` to `bar` in the [settings](settings.md), or switch it on in the Settings window.
-
-## Declare a slot
-
-`Slot` shows the version of the theme when it has one, and `fallback` otherwise. `given` holds the properties listed in `receives`.
+Then show what plugs into it. `Outlet` stacks everything in a column:
 
 ```qml
-import QtQuick
-import qs.modules.kit.core
-
-Slot {
-    name: "weather.badge"
-    given: ({ warm: true })
-    fallback: Component {
-        KitLabel {
-            property bool warm
-            text: warm ? Lang.tr("Warm") : Lang.tr("Cold")
-        }
-    }
+Outlet {
+    name: "overview"
+    given: ({ query: root.query })
 }
 ```
 
-`KitPopup` opens a popup over a widget, `KitScene`, `KitPanel`, `KitGauge`, `KitFact` and `KitLabel` build its content in the colours of the theme. `Settings.option("weather", "city")` reads `modules.weather.city` from the settings.
+For another arrangement, `Plugs.into("clock")` lists the modules to show, in order, and `Plug` loads one of them:
 
-A module whose manifest is invalid, or whose widget does not compile, is left out with a notification. The name of a module of the kit cannot be taken.
+| Property of `Plug` | Role |
+|---|---|
+| `module`, `outlet` | what to load, and for which place |
+| `given` | properties of the content, kept up to date |
+| `filled` | `true` once the content is there and takes some height: hide the frame otherwise |
+
+A plug that fails to load leaves its place empty and writes the reason in the journal.
 
 ## Replace a piece of the shell
 
@@ -90,13 +68,3 @@ The switch then appears in the Settings window and in `surfaces` of the [setting
 `Summons` gives a window the commands and global shortcuts the shell expects: `name` is the target of `qs ipc`, `opened` its state, and `called` asks for a new one.
 
 An overlay must import something from `qs.modules.kit`. This is how the kit recognises its own files after an update.
-
-## Reinstall something else
-
-`~/.config/ii-themes/extensions` lists extensions from outside the kit, one per line: a name, then the path of the installer.
-
-```
-weather ~/dev/weather/install.sh
-```
-
-An installer must be safe to run again, and write only in the folder given by `QS_DIR`.

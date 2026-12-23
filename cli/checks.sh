@@ -28,7 +28,7 @@ compiles() {
 }
 
 failures() {
-    grep -oP "$1-\K\w+(?=-fails)" "$work_dir/check.log" || true
+    grep -oP "$1-\K[\w/.]+(?=-fails)" "$work_dir/check.log" | sort -u
 }
 
 explain_failure() {
@@ -47,13 +47,11 @@ kit_module_fails() {
 }
 
 drop_broken_packages() {
-    local target=$1 kind name folder dropped=()
-    for kind in theme module; do
+    local target=$1 kind name dropped=()
+    for kind in theme module dress; do
         for name in $(failures "$kind"); do
             explain_failure "$kind-$name"
-            folder=$name
-            [[ $kind == module ]] || folder=themes/$name
-            dropped+=("$folder")
+            [[ $kind == theme ]] && dropped+=("themes/$name") || dropped+=("$name")
             notify "%1 does not compile, it is left out." "$name"
         done
     done
