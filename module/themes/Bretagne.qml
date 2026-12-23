@@ -8,6 +8,7 @@ Theme {
     card: "#0d1114"
     accent: "#8fc7c9"
     text: "#f2f4f4"
+    focalHeight: 98
 
     skin: Skin {
         plate: Qt.alpha("#101417", 0.9)

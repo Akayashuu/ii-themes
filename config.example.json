@@ -9,6 +9,7 @@
   "sidebar": "theme",
   "wallpaper": "theme",
   "overview": "theme",
+  "settings": "theme",
   "launcher": false,
   "modules": {
     "promethee": { "socket": "", "binary": "" },

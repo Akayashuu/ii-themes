@@ -8,6 +8,7 @@ Theme {
     card: "#0a0f22"
     accent: "#6f8dff"
     text: "#f3f4fa"
+    focalHeight: 140
     alert: "#ff7480"
     positive: "#5be58a"
 

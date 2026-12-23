@@ -10,6 +10,7 @@ Theme {
     card: "#0a1018"
     accent: "#5fe0c0"
     text: "#eaf2f7"
+    focalHeight: 150
     skyline: 0.8
 
     readonly property var penguinFrames: [

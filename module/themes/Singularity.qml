@@ -7,6 +7,7 @@ Grok {
     card: "#0b0605"
     accent: "#ff9a4a"
     text: "#fff1e0"
+    focalHeight: 92
     beam: "#ffb066"
     seam: "#4d2415"
     alert: "#ff4a3d"

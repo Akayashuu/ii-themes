@@ -8,6 +8,7 @@ Theme {
     card: "#0b1230"
     accent: "#ff8ad1"
     text: "#eef0ff"
+    focalHeight: 182
 
     readonly property var flyingCatFrames: [
         [

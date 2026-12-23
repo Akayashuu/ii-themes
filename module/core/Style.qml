@@ -11,6 +11,7 @@ Singleton {
     readonly property bool random: Settings.values.theme === "random"
     readonly property string name: random ? surprise : Settings.values.theme
     readonly property var lottery: Settings.values.random
+    readonly property var names: Array.from({ length: files.count }, (_, index) => files.get(index, "fileBaseName")).map(base => base[0].toLowerCase() + base.slice(1))
     readonly property bool steady: lottery.every === "hour" || lottery.every === "day"
     readonly property string drawRules: random ? JSON.stringify(lottery) : ""
     property string surprise: ""
@@ -52,6 +53,7 @@ Singleton {
     }
 
     onDrawRulesChanged: refreshSurprise()
+    onNamesChanged: refreshSurprise()
     onNameChanged: theme = load(name) ?? standard
     Component.onCompleted: theme = load(name) ?? standard
 
@@ -82,14 +84,7 @@ Singleton {
 
     function candidates() {
         const wished = lottery.themes.filter(name => load(name) !== null);
-        if (wished.length > 0)
-            return wished;
-        const names = [];
-        for (let index = 0; index < files.count; index++) {
-            const base = files.get(index, "fileBaseName");
-            names.push(base[0].toLowerCase() + base.slice(1));
-        }
-        return names;
+        return wished.length > 0 ? wished : names;
     }
 
     function luck() {

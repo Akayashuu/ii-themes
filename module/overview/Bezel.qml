@@ -3,7 +3,7 @@ import qs.modules.kit.core
 
 Item {
     id: root
-    readonly property int depth: 10
+    property int depth: 10
     readonly property int notch: Style.pixelated ? 3 : 0
     readonly property color rim: Qt.tint(Style.barGround, Style.skin.edge)
 

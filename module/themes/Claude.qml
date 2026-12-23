@@ -13,6 +13,7 @@ Theme {
     card: "#1f1e1b"
     accent: "#d97757"
     text: "#f0eee6"
+    focalHeight: 190
 
     readonly property var critterFrames: [
         [

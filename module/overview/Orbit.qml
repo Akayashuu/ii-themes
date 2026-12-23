@@ -13,6 +13,10 @@ Realm {
     readonly property real eye: 0.4
     readonly property var halt: [[0, 0.745, 0.345], [0.29, 0.655, 0.2], [0.41, 0.41, 0.165], [0.318, 0.205, 0.14], [0.155, 0.165, 0.118], [0, 0.155, 0.112]]
     readonly property real crowd: Math.min(1, 10 / atlas.capacity)
+    readonly property real crowding: {
+        const [, down, breadth] = halt[5];
+        return Math.max(0, atlas.lift + 12 - height * down + width * breadth * crowd / aspect / 2) * 1.3;
+    }
     property int aim: 0
     property bool poised: false
     property real turn: aim
@@ -22,7 +26,7 @@ Realm {
     berth: place => {
         const away = (offset(place) + (1 - reveal) * 1.6) / atlas.capacity * 10;
         const [across, down, breadth] = track(away);
-        return framed(width * (0.5 + across), height * down, width * breadth * crowd, 12 - Math.abs(folded(away)) * 2);
+        return framed(width * (0.5 + across), height * down + crowding * (1 - down / halt[0][1]), width * breadth * crowd, 12 - Math.abs(folded(away)) * 2);
     }
 
     onWheeled: steps => aim += steps

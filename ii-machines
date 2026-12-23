@@ -147,6 +147,18 @@ drop_broken_themes() {
     done
 }
 
+restore_broken_entries() {
+    local target=$1 entry original broken
+    mapfile -t broken < <(grep -oP 'entry-\K\w+(?=-fails)' "$work_dir/check.log")
+    for entry in "${broken[@]}"; do
+        grep -A 4 "entry-$entry-fails" "$work_dir/check.log"
+        original=$target/Upstream$entry.qml
+        [[ -f $original ]] || continue
+        mv "$original" "$target/$entry.qml"
+        notify "Fenêtre $entry : incompatible avec cette version, celle d'ii est gardée."
+    done
+}
+
 changed_files() {
     local from=$1 to=$2
     rsync -rlcni --exclude='*.bak-*' --out-format='%i %n' "$from/" "$to/" |
@@ -176,6 +188,7 @@ stage_extension() {
         return
     fi
     drop_broken_themes "$attempt"
+    restore_broken_entries "$attempt"
     rm -rf "$staging"
     mv "$attempt" "$staging"
     echo "$name : prêt"

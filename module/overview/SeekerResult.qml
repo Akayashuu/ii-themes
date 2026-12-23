@@ -24,6 +24,7 @@ MouseArea {
     readonly property color ink: chosen ? skin.facing(skin.glow) : skin.ink
     readonly property color dim: chosen ? ink : skin.dim
     readonly property var links: (name.match(/https?:\/\/[^\s<>"{}|\\^`[\]]+/gi) ?? []).filter(link => !link.includes("…"))
+    readonly property var wording: ({ Open: "Ouvrir", Command: "Commande" })
     signal completed(string text)
 
     visible: entry?.shown ?? true
@@ -105,7 +106,7 @@ MouseArea {
                 visible: text !== "" && text !== Translation.tr("App")
                 caps: true
                 color: root.dim
-                text: root.entry?.type ?? ""
+                text: root.wording[root.entry?.type] ?? root.entry?.type ?? ""
             }
             RowLayout {
                 spacing: 6
@@ -152,7 +153,7 @@ MouseArea {
             visible: root.chosen
             font.weight: Font.Bold
             color: root.ink
-            text: root.entry?.verb || "Open"
+            text: root.wording[root.entry?.verb || "Open"] ?? root.entry.verb
         }
 
         Repeater {

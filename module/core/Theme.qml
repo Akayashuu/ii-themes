@@ -8,6 +8,7 @@ QtObject {
     property string outlook: "machines"
     property real skyline: 0.7
     property int definition: 480
+    property int focalHeight: 165
     readonly property bool panoramic: component("kit.backdrop") !== null
 
     property color card: "#262626"

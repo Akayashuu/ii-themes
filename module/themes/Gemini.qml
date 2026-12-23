@@ -10,6 +10,7 @@ Theme {
     card: "#0e1118"
     accent: "#6c9bff"
     text: "#e3e8f4"
+    focalHeight: 135
     outlook: "promethee"
     pixelated: false
 

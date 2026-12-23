@@ -14,6 +14,7 @@ Theme {
     card: Appearance.m3colors.m3surfaceContainer
     accent: Appearance.m3colors.m3primary
     text: Appearance.m3colors.m3onSurface
+    focalHeight: 185
     inset: Appearance.m3colors.m3surfaceContainerHighest
     band: Appearance.m3colors.m3surfaceContainerHigh
     track: Appearance.colors.colOutlineVariant

@@ -18,6 +18,7 @@ Realm {
     readonly property real pitch: width * 0.96 / perDeck
     readonly property real breadth: Math.min(pitch - 80 * unit, (height * (mirroredDecks ? 0.25 : 0.84 / decks) - 90 * unit) * aspect * (mirroredDecks ? 1.35 : 1))
     readonly property real tall: breadth / aspect
+    readonly property real roof: Math.max(150 * unit, atlas.lift + 34 * unit)
     readonly property rect core: mirroredDecks ? Qt.rect(width / 2 - 190 * unit, height * 0.525 - 128 * unit, 380 * unit, 256 * unit) : Qt.rect(0, 0, 0, 0)
     readonly property var wires: mirroredDecks ? weave() : []
     readonly property var gauges: wires.map(wire => measure(wire.path))
@@ -28,7 +29,7 @@ Realm {
         const deck = Math.floor(index / perDeck);
         const seat = index % perDeck;
         const middle = width / 2 + (seat - (perDeck - 1) / 2) * pitch;
-        const level = mirroredDecks ? (deck ? height - 60 * unit - tall / 2 : 150 * unit + tall / 2) : 110 * unit + (height - 130 * unit) * (deck + 0.5) / decks;
+        const level = mirroredDecks ? (deck ? height - 60 * unit - tall / 2 : roof + tall / 2) : roof - 40 * unit + (height + 20 * unit - roof) * (deck + 0.5) / decks;
         return framed(middle, level, breadth * (place === atlas.current ? 1.05 : 1), 1);
     }
 
@@ -42,7 +43,7 @@ Realm {
             const rank = Math.abs(seat - middle);
             const home = width / 2 + (seat - middle) * pitch;
             const down = deck ? -1 : 1;
-            const edge = deck ? height - 60 * unit - tall - 26 * unit : 150 * unit + tall + 26 * unit;
+            const edge = deck ? height - 60 * unit - tall - 26 * unit : roof + tall + 26 * unit;
             const centre = core.y + core.height / 2;
             for (let strand = -1; strand <= 1; strand++) {
                 const place = atlas.firstPlace + index;

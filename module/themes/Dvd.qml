@@ -8,6 +8,7 @@ Theme {
     card: "#17131c"
     accent: "#4fd1ff"
     text: "#ececf0"
+    focalHeight: 140
 
     readonly property var neons: ["#4fd1ff", "#ff7ad9", "#ffe14f", "#62d66b", "#ff9f43", "#b36bff"]
     readonly property color phosphor: "#7dff9a"

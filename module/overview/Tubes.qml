@@ -11,7 +11,7 @@ Realm {
     ground: wall
     readonly property int floors: Math.max(1, Math.round(Math.sqrt(atlas.capacity / 1.2)))
     readonly property var rowsOf: Array.from({ length: floors }, (unused, floor) => Math.round(atlas.capacity * (floor + 1) / floors) - Math.round(atlas.capacity * floor / floors))
-    readonly property real ceiling: 104 * Math.max(0.8, unit)
+    readonly property real ceiling: Math.max(104 * unit, atlas.lift - 14 * unit)
     readonly property real storey: (height - ceiling - 14 * unit) / floors
     readonly property real screenWidth: Math.min((storey - 104 * unit) * aspect, width / Math.max(...rowsOf) - 122 * unit)
     readonly property real dashboard: 74 * unit

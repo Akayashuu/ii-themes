@@ -8,6 +8,7 @@ Theme {
     card: "#17111a"
     accent: "#ff9ebb"
     text: "#f9ecf1"
+    focalHeight: 120
     outlook: "promethee"
     alert: "#d42a40"
     positive: "#26824a"

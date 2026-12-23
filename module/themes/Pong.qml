@@ -8,6 +8,7 @@ Theme {
     card: "#0a0a0a"
     accent: "#f0f0f0"
     text: "#f0f0f0"
+    focalHeight: 168
 
     skin: Skin {
         plate: "#0a0a0a"

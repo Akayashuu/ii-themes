@@ -8,6 +8,7 @@ Theme {
     card: "#0b1512"
     accent: "#4fc47f"
     text: "#f3f7f2"
+    focalHeight: 145
     outlook: "promethee"
 
     readonly property var snowmanFrames: [

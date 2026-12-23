@@ -9,6 +9,7 @@ Theme {
     card: "#0d1208"
     accent: "#a4d13f"
     text: "#e9f2d8"
+    focalHeight: 195
 
     readonly property color glass: "#a9bf4c"
     readonly property color pen: "#1f2b10"

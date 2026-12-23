@@ -8,6 +8,7 @@ Theme {
     card: "#120d1f"
     accent: "#c084ff"
     text: "#f0e6fa"
+    focalHeight: 135
     skyline: 0.74
 
     readonly property var carFrames: [

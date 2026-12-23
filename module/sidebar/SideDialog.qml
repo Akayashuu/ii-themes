@@ -7,22 +7,28 @@ Loader {
     anchors.fill: parent
     active: false
     onShownChanged: {
-        if (!shown)
-            return;
-        active = true;
-        item.show = true;
-        item.forceActiveFocus();
+        if (shown) {
+            active = true;
+            item.show = true;
+            item.forceActiveFocus();
+        } else if (item) {
+            item.show = false;
+            retire();
+        }
+    }
+
+    function retire() {
+        if (!shown && !item.visible)
+            active = false;
     }
 
     Connections {
         target: root.item
         function onDismiss() {
-            root.item.show = false;
             root.shown = false;
         }
         function onVisibleChanged() {
-            if (!root.item.visible && !root.shown)
-                root.active = false;
+            root.retire();
         }
     }
 }

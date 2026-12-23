@@ -14,7 +14,6 @@ Item {
     readonly property var prefixes: Config.options.search.prefix
     readonly property int margin: Appearance.sizes.elevationMargin
     readonly property int limit: 15
-    property bool stretching: false
 
     implicitWidth: panel.width + margin * 2
     implicitHeight: panel.height + margin * 2 + 8
@@ -28,13 +27,11 @@ Item {
     }
 
     function disableExpandAnimation() {
-        stretching = false;
     }
 
     function cancelSearch() {
         line.input.selectAll();
         LauncherSearch.query = "";
-        stretching = true;
     }
 
     function setSearchingText(text) {
@@ -84,7 +81,7 @@ Item {
         x: root.margin
         y: root.margin
         width: line.implicitWidth + depth * 2
-        height: line.height + depth * 2 + (root.searching ? results.height + 10 : 0)
+        height: line.height + depth * 2 + (root.searching ? results.height + footer.height + 18 : 0)
 
         Behavior on height {
             enabled: GlobalStates.overviewOpen && root.searching
@@ -100,7 +97,7 @@ Item {
             y: panel.depth
             width: panel.width - panel.depth * 2
             query: root.searchingText
-            stretching: root.stretching
+            onReworded: text => root.complete(text)
             onConfirmed: results.itemAtIndex(0)?.run()
             onCompleted: {
                 if (LauncherSearch.results.length > 0)
@@ -140,8 +137,9 @@ Item {
                 Connections {
                     target: LauncherSearch
                     function onResultsChanged() {
+                        const chosen = results.activeFocus ? results.currentIndex : 0;
                         found.values = LauncherSearch.results.slice(0, root.limit);
-                        root.focusFirstItem();
+                        results.currentIndex = Math.min(chosen, results.count - 1);
                         everything.restart();
                     }
                 }
@@ -162,6 +160,13 @@ Item {
                     query: StringUtils.cleanOnePrefix(root.searchingText, Object.values(root.prefixes).filter(prefix => typeof prefix === "string"))
                     onCompleted: text => root.complete(text)
                 }
+            }
+
+            SeekerFooter {
+                id: footer
+                y: results.height + 8
+                width: parent.width
+                count: results.count
             }
         }
     }

@@ -8,6 +8,7 @@ Theme {
     card: "#050505"
     accent: "#e8e8e8"
     text: "#f5f5f5"
+    focalHeight: 108
 
     property color beam: "#ffffff"
     property color seam: "#3a3a3a"

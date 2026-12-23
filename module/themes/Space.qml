@@ -8,6 +8,7 @@ Theme {
     card: "#0b0a18"
     accent: "#9b8cff"
     text: "#e6e3f7"
+    focalHeight: 115
     skyline: 0.78
 
     readonly property var rocketFrames: [

@@ -13,6 +13,7 @@ Theme {
     card: "#fff8ee"
     accent: "#ff6200"
     text: "#151515"
+    focalHeight: 172
     pixelated: false
     positive: dusk ? "#17a67c" : "#0b7a55"
     alert: "#e5365b"

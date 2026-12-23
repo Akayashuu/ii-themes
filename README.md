@@ -36,6 +36,7 @@ Un kit de modules et de thèmes pour illogical-impulse (Quickshell) : machines (
 | `sidebar` | panneau de droite : `theme` (aux couleurs du thème) ou `ii` (panneau d'origine) |
 | `wallpaper` | fond d'écran, voir [Fond d'écran](#fond-décran) : `theme`, `free`, `still` ou `ii` |
 | `overview` | vue d'ensemble et recherche, voir [Vue d'ensemble](#vue-densemble) : `theme`, `ii`, ou une disposition imposée |
+| `settings` | fenêtre Paramètres, voir [Paramètres](#paramètres) : `theme` (aux couleurs du thème) ou `ii` (fenêtre d'origine) |
 | `launcher` | `true` remet le bouton du panneau de gauche d'ii (IA), masqué par défaut |
 | `modules` | options par module, lues au démarrage du shell : `promethee.socket`, `promethee.binary`, `crypto.binary`, vides par défaut |
 | `layout` | `columns` (machines côte à côte) ou `rows` (empilées) |
@@ -127,7 +128,25 @@ La molette règle la luminosité dans l'espace libre du haut et le volume dans c
 
 ### Panneau de droite
 
-Le panneau de droite prend le décor, les couleurs et les formes du thème. Chaque notification des douze dernières heures soulève le relief, une notification critique le fait virer au rouge, et le mode Ne pas déranger endort la scène. Les boîtes de dialogue (Wi-Fi, Bluetooth, volume, éclairage nocturne) gardent le rendu d'ii.
+Le panneau de droite prend le décor, les couleurs et les formes du thème. Chaque notification des douze dernières heures soulève le relief, une notification critique le fait virer au rouge, et le mode Ne pas déranger endort la scène. 
+Les pages Wi-Fi, Bluetooth, Son, Micro et Veilleuse s'ouvrent dans le même décor :
+
+| Page | Contenu |
+|---|---|
+| Wi-Fi | interrupteur, réseau en cours, réseaux trouvés avec leur signal, mot de passe demandé sur place |
+| Bluetooth | interrupteur, appareils connectés, connus et trouvés, avec leur batterie |
+| Son et Micro | niveau général, niveau de chaque application, choix de la sortie ou de l'entrée |
+| Veilleuse | allumage, horaire, chaleur, luminosité, gamma et anti-éblouissement |
+
+`"sidebar": "ii"` remet les boîtes de dialogue d'ii avec le reste du panneau.
+
+### Paramètres
+
+`Super+I` ouvre les Paramètres aux couleurs du thème. La première page, Thème, règle le kit sans passer par le fichier : choix du thème sur vignettes, tirage au hasard, couleur d'accent, animations, barre, panneau, fond d'écran, vue d'ensemble, modules et mesures. Un clic s'applique tout de suite et ne touche pas aux autres clés de `config.json`. Si le fichier contient une erreur, la page le signale et n'écrit rien.
+
+Les autres pages sont celles d'ii, avec les mêmes réglages. `Ctrl+Page suivante` et `Ctrl+Page précédente` passent de l'une à l'autre.
+
+`"settings": "ii"` remet la fenêtre d'origine. Pour revenir, `ii-machines edit` ouvre le fichier et `"theme"` rétablit celle du kit.
 
 ### Fond d'écran
 
@@ -155,7 +174,7 @@ La touche Super ouvre les bureaux en plein écran, avec les vraies fenêtres en 
 | `circuit` | puces reliées à un processeur | `matrix`, `ascii`, `gpt`, `mistral`, `deepseek`, `shell` |
 | `grid` | grille simple sur le paysage du thème | thèmes sans disposition |
 
-Partout, un clic ouvre le bureau ou la fenêtre, le clic du milieu ferme la fenêtre, et une fenêtre se glisse d'un bureau à l'autre. Taper du texte lance la recherche. Mettre un nom de disposition dans `overview` l'impose à tous les thèmes.
+Partout, un clic ouvre le bureau ou la fenêtre, le clic du milieu ferme la fenêtre, et une fenêtre se glisse d'un bureau à l'autre. Taper du texte lance la recherche, dans une barre qui montre le paysage du thème et propose les modes : applications, calcul, emojis, presse-papiers, commande, web et actions. Mettre un nom de disposition dans `overview` l'impose à tous les thèmes.
 
 ### Date et musique
 
@@ -173,7 +192,7 @@ ii-machines apply
 ii-machines theme aurore
 ```
 
-Le fichier créé dans `~/.config/ii-machines/themes` contient déjà un panorama animé, visible dans les cinq popups. Il est aussi réinstallé à chaque sauvegarde du dossier. Un thème qui ne compile pas est laissé de côté avec une notification, les autres restent. Pour l'ajouter au dépôt, il suffit de le déplacer dans `module/themes`.
+Le fichier créé dans `~/.config/ii-machines/themes` contient déjà un panorama animé, visible dans les cinq popups. Il est aussi réinstallé à chaque sauvegarde du dossier. Dans les Paramètres, un thème personnel est représenté par ses couleurs. Un thème qui ne compile pas est laissé de côté avec une notification, les autres restent. Pour l'ajouter au dépôt, il suffit de le déplacer dans `module/themes`, avec une vignette du même nom, en minuscules, dans `module/settings/thumbs`.
 
 Un thème minimal ne donne que ses couleurs :
 
@@ -254,7 +273,7 @@ Grok {
 
 ### Régler le fond d'écran
 
-Sans rien écrire, le fond d'écran reprend le panorama du thème. `outlook` choisit le module dont il suit la composition (`machines`, `promethee` ou `crypto`), `skyline` la hauteur de l'horizon (0.7 par défaut) et `definition` le nombre de lignes de pixels (480 par défaut). `World.vista` vaut `true` quand le paysage sert de fond d'écran.
+Sans rien écrire, le fond d'écran reprend le panorama du thème. `outlook` choisit le module dont il suit la composition (`machines`, `promethee` ou `crypto`), `skyline` la hauteur de l'horizon (0.7 par défaut) et `definition` le nombre de lignes de pixels (480 par défaut). `focalHeight` indique la hauteur du sujet principal dans le paysage du panneau (165 pixels par défaut) : la barre de recherche, plus basse, se cadre dessus. `World.vista` vaut `true` quand le paysage sert de fond d'écran.
 
 ### Choisir une vue d'ensemble
 
@@ -368,4 +387,4 @@ Un installateur doit pouvoir être relancé sans risque et écrire uniquement da
 
 ## Fonctionnement
 
-Une unité systemd surveille le dossier de la barre et celui des thèmes personnels. Quand une mise à jour est passée, le kit puis les extensions sont installés une par une dans une copie du shell. Cette copie est compilée à part, puis seuls les fichiers validés sont publiés. Une extension incompatible est laissée de côté avec une notification, les autres restent installées.
+Une unité systemd surveille le dossier de la barre et celui des thèmes personnels. Quand une mise à jour est passée, le kit puis les extensions sont installés une par une dans une copie du shell. Cette copie est compilée à part, puis seuls les fichiers validés sont publiés. Si la fenêtre Paramètres ne compile plus, seule celle d'ii revient. Une extension incompatible est laissée de côté avec une notification, les autres restent installées.

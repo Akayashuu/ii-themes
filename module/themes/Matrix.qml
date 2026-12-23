@@ -12,6 +12,7 @@ Theme {
     card: "#060b07"
     accent: "#3ddc6a"
     text: "#d3f5da"
+    focalHeight: 120
 
     readonly property string alphabet: "01<>[]{}#$%&*+=/;:?ABCDEF"
     readonly property var rabbitFrames: [

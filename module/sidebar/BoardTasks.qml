@@ -13,9 +13,9 @@ Item {
     }
 
     function handle(event) {
-        if (event.key !== Qt.Key_N || field.activeFocus)
+        if (event.key !== Qt.Key_N || field.typing)
             return false;
-        field.forceActiveFocus();
+        field.take();
         return true;
     }
 
@@ -26,36 +26,11 @@ Item {
         field.text = "";
     }
 
-    Slab {
+    SideField {
+        id: field
         width: parent.width - add.width - 6
-        height: 28
-        raised: false
-        color: Qt.tint(Style.barGround, Qt.alpha(root.skin.ink, field.activeFocus ? 0.2 : 0.1))
-
-        StyledTextInput {
-            id: field
-            anchors.fill: parent
-            anchors.leftMargin: 10
-            anchors.rightMargin: 10
-            verticalAlignment: TextInput.AlignVCenter
-            clip: true
-            font.family: Style.family
-            font.pixelSize: 13
-            color: root.skin.ink
-            onAccepted: root.submit()
-            Keys.onEscapePressed: event => {
-                text = "";
-                focus = false;
-                event.accepted = true;
-            }
-
-            KitLabel {
-                anchors.verticalCenter: parent.verticalCenter
-                visible: field.text === ""
-                color: root.skin.dim
-                text: "Nouvelle tâche"
-            }
-        }
+        label: "Nouvelle tâche"
+        onSubmitted: root.submit()
     }
     SideButton {
         id: add

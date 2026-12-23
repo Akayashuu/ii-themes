@@ -8,6 +8,7 @@ Theme {
     card: "#10141f"
     accent: "#6fa8ff"
     text: "#e8ecf5"
+    focalHeight: 135
     skyline: 0.52
 
     readonly property var llamaFrames: [

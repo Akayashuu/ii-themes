@@ -8,6 +8,7 @@ Theme {
     card: "#0a0e14"
     accent: "#55c2f0"
     text: "#dbe5ef"
+    focalHeight: 185
 
     readonly property var orcaFrames: [
         [
