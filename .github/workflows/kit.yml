@@ -17,3 +17,11 @@ jobs:
       - run: |
           ./ii-themes extension check extensions/crypto
           ./ii-themes extension check extensions/promethee
+
+  machine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --tag ii-themes-machine tests/machine
+      - run: docker run --rm --shm-size 1g --network none --volume "$PWD:/ii-themes:ro" ii-themes-machine /ii-themes/tests/run

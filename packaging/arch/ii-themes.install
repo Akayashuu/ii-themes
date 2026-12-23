@@ -1,0 +1,11 @@
+post_install() {
+    echo "Run \"ii-themes install\" as your own user to put the themes in your shell."
+}
+
+post_upgrade() {
+    echo "Run \"ii-themes apply\" as your own user, then restart the shell."
+}
+
+pre_remove() {
+    echo "Run \"ii-themes uninstall\" as your own user before removing the package, it puts every original file back."
+}

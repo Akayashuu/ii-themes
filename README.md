@@ -100,6 +100,8 @@ ln -s ~/.local/share/ii-themes/ii-themes ~/.local/bin/
 ii-themes install
 ```
 
+On Arch Linux, a package does the same: `cd packaging/arch && makepkg -si`, then `ii-themes install`.
+
 The kit is compiled in a copy of your shell before anything is published. What does not work with your version is left out, and the rest keeps running. It also reinstalls itself after every update of illogical-impulse.
 
 | To | Run |

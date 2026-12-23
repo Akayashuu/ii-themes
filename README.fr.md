@@ -100,6 +100,8 @@ ln -s ~/.local/share/ii-themes/ii-themes ~/.local/bin/
 ii-themes install
 ```
 
+Sur Arch Linux, un paquet fait la même chose : `cd packaging/arch && makepkg -si`, puis `ii-themes install`.
+
 Le kit est compilé dans une copie de ton shell avant d'être publié. Ce qui ne marche pas avec ta version est laissé de côté, le reste continue de tourner. Il se réinstalle aussi tout seul après chaque mise à jour d'illogical-impulse.
 
 | Pour | Lance |

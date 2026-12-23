@@ -3,6 +3,7 @@ set -euo pipefail
 
 quick=(test_sources test_packages test_commands test_extensions.ExtensionCommandTest test_applications)
 slow=(
+    test_arch_package
     test_extensions.ExtensionTest
     test_install
     test_kit.BarTest

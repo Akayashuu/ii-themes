@@ -15,6 +15,7 @@
 | `extensions/<name>` | extensions that come with ii-themes, same contract as any other |
 | `programs/cryptobar` | Rust program behind the crypto extension, with its own checks and releases |
 | `overlay/` | files that replace those of the shell |
+| `packaging/arch` | package for Arch Linux |
 | `systemd/` | units that apply the kit after an update |
 | `templates/` | starting points of `ii-themes new` and `ii-themes extension new` |
 | `tools/` | packaging, compilation check, lint, reference, shaders |
@@ -68,9 +69,21 @@ Titles, notifications, the clipboard and web pages are written by others. The ki
 |---|---|
 | `tools/lint.py` | translations, slots, outlets and surfaces declared and used, reference up to date, manifests, writing rules. Given a folder, it checks an extension |
 | `tests/run quick` | manifests, packaging, command line, colours of the applications, in a few seconds |
-| `tests/run` | the same, plus a real installation, an update of the shell, an uninstallation, the Settings window driven in English and in French, the keyboard, the player and the notifications driven by a pointer, and the refusal of trapped content |
+| `tests/run` | the same, plus a real installation, an update of the shell, an uninstallation, the Settings window driven in English and in French, the keyboard, the player and the notifications driven by a pointer, the refusal of trapped content, and the Arch package |
 | `tests/cost.py` | share of a processor core used by the shell under each theme, against a budget |
 | `tools/shaders.py` | compiles the shaders of `kit/shaders` |
 | `tools/reference.py` | rewrites the tables of [slots.md](slots.md), [extensions.md](extensions.md) and [settings.md](settings.md) from the manifests |
 
 The complete run copies the installed shell to a temporary folder and starts it on an invisible screen. It touches neither your settings nor your session. It needs `sway`.
+
+`tests/machine` describes a bare Arch Linux with the latest illogical-impulse and nothing else. The same run in there shows what a new user gets, and the continuous integration plays it on every change:
+
+```sh
+docker build --tag ii-themes-machine tests/machine
+docker run --rm --shm-size 1g --network none --volume "$PWD:/ii-themes:ro" ii-themes-machine /ii-themes/tests/run
+```
+
+## Release
+
+1. Set `pkgver` in `packaging/arch/PKGBUILD`, commit, then tag `v<version>` and publish the release.
+2. For the AUR, copy `packaging/arch` to the repository of the package, then run `updpkgsums` and `makepkg --printsrcinfo > .SRCINFO` there.
