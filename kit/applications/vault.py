@@ -76,3 +76,25 @@ class PaintedFile:
         if current != content:
             write_text(self.path, content)
         return current != content
+
+
+class OwnFile:
+    def __init__(self, vault, name, path, content):
+        self.vault = vault
+        self.mark = f"{name}.painted"
+        self.path = Path(path)
+        self.content = content
+
+    def paint(self, _):
+        if not self.path.parent.is_dir() or (self.path.exists() and not self._ours()):
+            return
+        self.vault.keep(self.mark, self.content)
+        write_text(self.path, self.content)
+
+    def restore(self):
+        if self._ours():
+            self.path.unlink()
+        self.vault.forget(self.mark)
+
+    def _ours(self):
+        return self.path.is_file() and read_text(self.path) == self.vault.read(self.mark)

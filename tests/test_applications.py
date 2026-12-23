@@ -3,13 +3,19 @@ import os
 import pty
 import shutil
 import sys
+import tomllib
 import unittest
+from pathlib import Path
 
 from sandbox import ROOT, SandboxedTest
 
 SOURCE = ROOT / "kit" / "applications"
 sys.path.insert(0, str(SOURCE))
 
+import documents
+import pictures
+import prompt
+import scenery
 import tones
 
 DARK = {
@@ -18,13 +24,33 @@ DARK = {
     "outlineVariant": "#4b4b4b", "primary": "#6c9bff", "onPrimary": "#050505", "primaryContainer": "#1a2740",
     "secondaryContainer": "#373737", "onSecondaryContainer": "#ffffff", "error": "#ff5f6d", "onError": "#050505",
     "errorContainer": "#501f23", "onErrorContainer": "#ffffff", "success": "#5be58a", "successContainer": "#1e4a2d",
-    "onSuccessContainer": "#ffffff", "frame": ["#2f55e8", "#e8ecff", "#ef4135"],
+    "onSuccessContainer": "#ffffff",
 }
 LIGHT = {**DARK, "background": "#fffaf0", "onBackground": "#2b2430", "primary": "#b3263c"}
 FUZZEL = "[colors]\nbackground=131313dd\ntext=e2e2e2ff\nunknown=123456ff\n"
 GTK = "@define-color accent_color #c2c1ff;\n@define-color accent_hover_color rgba(1, 2, 3, 0.08);\n@define-color mine #123456;\n@import \"thunar.css\";\n"
 KITTY = "background #$term0 #\ncolor255 #$primary #\n"
+PROMPT = {"edge": "flames", "linked": True, "glyph": "$", "trouble": "\\", "inks": ["#d8401c", "#ffb338"]}
+FISH_CONFIG = "starship init fish | source\n"
+STARSHIP = 'format = "mine"\n'
 SEQUENCES = "\033]11;[$alpha]#$term0 #\033\\"
+
+
+
+
+def ordered(palette, prompt=PROMPT, **surfaces):
+    return {
+        "surfaces": {"applications": True, "terminal": True, **surfaces},
+        "palette": palette,
+        "sheet": {name: palette[name] for name in ("background", "onBackground")},
+        "frame": ["#2f55e8", "#e8ecff", "#ef4135"],
+        "theme": {"name": "france", "title": "France", "animated": True},
+        "prompt": prompt,
+    }
+
+
+def pixmap(*tones):
+    return f"P6\n{len(tones)} 1\n255\n".encode() + b"".join(bytes.fromhex(tone) for tone in tones)
 
 
 class ApplicationsTest(SandboxedTest):
@@ -36,10 +62,15 @@ class ApplicationsTest(SandboxedTest):
             home / "config" / "fuzzel" / "fuzzel_theme.ini": FUZZEL,
             home / "config" / "gtk-3.0" / "gtk.css": GTK,
             home / "config" / "gtk-4.0" / "gtk.css": GTK,
+            home / ".config" / "starship.toml": STARSHIP,
             self.generated / "kitty-theme.conf": "background #131313\n",
             self.generated / "sequences.txt": "former sequences",
         }
         self.fuzzel, self.gtk = list(self.files)[:2]
+        self.starship = home / ".config" / "starship.toml"
+        self.greeting = home / "config" / "fish" / "conf.d" / "ii-themes.fish"
+        self.greeting.parent.mkdir(parents=True)
+        self.shelf = home / "state" / "ii-themes" / "terminal"
         templates = {"kitty-theme.conf": KITTY, "sequences.txt": SEQUENCES}
         for path, content in [*self.files.items(), *((self.sandbox.shell / "scripts/colors/terminal" / name, text) for name, text in templates.items())]:
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -55,15 +86,24 @@ class ApplicationsTest(SandboxedTest):
     def brushed(self, *arguments):
         outcome = self.sandbox.run(sys.executable, "-B", str(self.brush), *arguments)
         self.assertEqual((outcome.returncode, outcome.stderr), (0, ""))
+        return outcome.stdout.strip()
 
-    def paint(self, palette=DARK):
-        self.brushed("paint", json.dumps(palette))
+    def paint(self, palette=DARK, **choices):
+        return self.brushed("paint", json.dumps(ordered(palette, **choices)))
+
+    def photograph(self, darkroom, *poses):
+        for index, pose in enumerate(poses):
+            (Path(darkroom) / f"{index:03}.ppm").write_bytes(pose)
+        (Path(darkroom) / "landscape.ppm").write_bytes(poses[0])
 
     def restore(self):
         self.brushed("restore")
 
     def calls(self):
         return self.sandbox.calls.read_text() if self.sandbox.calls.exists() else ""
+
+    def kitty_furniture(self):
+        return "\n" + documents.kitty_furniture({**DARK, "frame": ordered(DARK)["frame"]})
 
     def contents(self):
         return {path: path.read_text() for path in self.files}
@@ -74,7 +114,7 @@ class ApplicationsTest(SandboxedTest):
         self.assertIn("accent_color #6c9bff;", self.gtk.read_text())
         self.assertIn("accent_hover_color rgba(108, 155, 255, 0.08);", self.gtk.read_text())
         self.assertIn('mine #123456;\n@import "thunar.css";', self.gtk.read_text())
-        self.assertEqual((self.generated / "kitty-theme.conf").read_text(), "background #050505\ncolor255 #6c9bff\n")
+        self.assertEqual((self.generated / "kitty-theme.conf").read_text(), "background #050505\ncolor255 #6c9bff\n" + self.kitty_furniture())
         self.assertIn("pkill -USR1 -x kitty", self.calls())
         self.assertIn("2f55e8dd", self.calls())
 
@@ -149,6 +189,82 @@ class ApplicationsTest(SandboxedTest):
         (folder / "hyprland.lua").touch()
         self.paint()
         self.assertIn("hyprctl eval hl.config(", self.calls())
+
+
+    def test_the_terminal_follows_its_own_choice(self):
+        self.paint(terminal=False)
+        self.assertEqual(self.starship.read_text(), STARSHIP)
+        self.assertFalse(self.greeting.exists())
+        self.assertNotEqual(self.fuzzel.read_text(), FUZZEL)
+        self.paint(applications=False)
+        self.assertNotEqual(self.starship.read_text(), STARSHIP)
+        self.assertEqual(self.fuzzel.read_text(), FUZZEL)
+
+    def test_the_landscape_is_photographed_once(self):
+        darkroom = self.paint()
+        self.photograph(darkroom, pixmap("050505", "ffffff"), pixmap("ffffff", "050505"))
+        self.assertEqual(self.paint(), "")
+        self.assertFalse(Path(darkroom).exists())
+        self.assertEqual(self.paint(), "")
+        kitty = (self.generated / "kitty-theme.conf").read_text()
+        landscape = Path(kitty.partition("background_image ")[2].splitlines()[0])
+        self.assertTrue(landscape.read_bytes().startswith(b"\x89PNG"))
+        self.assertEqual(landscape.parent, (self.shelf / "current").resolve())
+        self.assertIn(b"France", (self.shelf / "current" / "greeting").read_bytes())
+
+    def test_another_look_replaces_the_former_landscape(self):
+        for palette in (DARK, LIGHT):
+            self.photograph(self.paint(palette), pixmap("050505", "ffffff"))
+            self.paint(palette)
+        self.assertEqual(len([path for path in self.shelf.iterdir() if path.is_dir() and not path.is_symlink()]), 1)
+
+    def test_restoring_leaves_no_trace_in_the_terminal(self):
+        self.photograph(self.paint(), pixmap("050505", "ffffff"))
+        self.paint()
+        self.assertTrue(self.greeting.is_file())
+        self.restore()
+        self.assertFalse(self.greeting.exists())
+        self.assertFalse(self.shelf.exists())
+        self.assertEqual(self.contents(), self.files)
+
+    def test_a_greeting_written_by_someone_else_is_left_alone(self):
+        self.greeting.write_text("echo mine\n")
+        self.paint()
+        self.restore()
+        self.assertEqual(self.greeting.read_text(), "echo mine\n")
+
+
+class PromptTest(unittest.TestCase):
+    def test_every_edge_gives_a_valid_prompt(self):
+        for edge in [*prompt.EDGES, *prompt.OUTLINES, "unknown"]:
+            for palette in (DARK, LIGHT):
+                with self.subTest(edge, background=palette["background"]):
+                    document = tomllib.loads(prompt.starship({**PROMPT, "edge": edge})("", palette))
+                    self.assertIn("$path", document["directory"]["format"])
+                    self.assertIn("\\$", document["character"]["success_symbol"])
+
+    def test_a_theme_without_inks_uses_its_accent(self):
+        document = tomllib.loads(prompt.starship({**PROMPT, "inks": []})("", DARK))
+        self.assertIn(DARK["primary"], document["directory"]["format"])
+
+    def test_the_text_of_a_segment_stays_readable(self):
+        for ink in ("#d8401c", "#ffb338", "#101417", "#ffffff"):
+            for palette in (DARK, LIGHT):
+                with self.subTest(ink, background=palette["background"]):
+                    segment = prompt.Segment.drawn("pills", ink, palette)
+                    self.assertGreaterEqual(tones.contrast(segment.text, segment.ink), tones.DIM_CONTRAST)
+
+
+class SceneryTest(unittest.TestCase):
+    def test_the_landscape_never_drowns_the_text(self):
+        for background, tone in (("#050505", "#ffffff"), ("#fffaf0", "#000000"), ("#050505", "#202020")):
+            with self.subTest(background, tone=tone):
+                _, ground = scenery.veil({background: 60, tone: 40}, background)
+                self.assertLessEqual(tones.contrast(ground, background), scenery.WASHED_CONTRAST + 0.2)
+
+    def test_a_loop_dissolves_into_its_start(self):
+        poses = [pictures.Picture(4, 1, bytes([tone] * 12)) for tone in range(20)]
+        self.assertLess(len(pictures.looped(poses)), len(poses))
 
 
 class TerminalColoursTest(unittest.TestCase):

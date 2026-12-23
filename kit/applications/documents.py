@@ -1,6 +1,6 @@
 import re
 
-from tones import channels, digits, terminal_colours
+from tones import channels, digits, legible, readable, terminal_colours
 
 FUZZEL_ROLES = {
     "background": "background",
@@ -77,9 +77,25 @@ def gtk(original, palette):
     return GTK_LINE.sub(recoloured, original)
 
 
-def terminal(template):
+def terminal(template, complement=lambda palette: ""):
     def rendered(_, palette):
         colours = {**palette, **terminal_colours(palette)}
-        return TEMPLATE_PLACE.sub(lambda place: digits(colours[place[1]]), template.read_text()).replace("$alpha", "100")
+        return TEMPLATE_PLACE.sub(lambda place: digits(colours[place[1]]), template.read_text()).replace("$alpha", "100") + complement(palette)
 
     return rendered
+
+
+def kitty_furniture(palette):
+    ground = palette["background"]
+    return "".join(f"{option} {value}\n" for option, value in {
+        "cursor_trail_color": palette["primary"],
+        "url_color": palette["primary"],
+        "active_border_color": palette["primary"],
+        "inactive_border_color": palette["outlineVariant"],
+        "tab_bar_style": "powerline",
+        "active_tab_background": palette["primary"],
+        "active_tab_foreground": legible(palette["primary"], palette),
+        "inactive_tab_background": palette["surfaceContainer"],
+        "inactive_tab_foreground": readable(palette["onSurfaceVariant"], palette["surfaceContainer"], 4.5),
+        "tab_bar_background": ground,
+    }.items())

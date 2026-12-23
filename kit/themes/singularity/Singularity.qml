@@ -77,6 +77,10 @@ Grok {
             portfolio: Lang.tr("Total mass")
         })
     }
+    prompt: TerminalPrompt {
+        linked: true
+        glyph: "◉"
+    }
 
     Override {
         slot: "kit.wallpaper"

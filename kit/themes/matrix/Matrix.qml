@@ -57,6 +57,11 @@ Theme {
             portfolio: Lang.tr("Vault")
         })
     }
+    prompt: TerminalPrompt {
+        edge: "brackets"
+        glyph: ">"
+        trouble: "!"
+    }
 
     Override {
         slot: "bar.clock"

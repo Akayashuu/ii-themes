@@ -5,10 +5,10 @@
 | Folder | Content |
 |---|---|
 | `ii-themes`, `cli/` | command line, one file per responsibility |
-| `kit/core` | contract of the themes (`Theme`, `Override`, `Slot`, `Skin`), drawing base, `Surface`, `Lang`, `Settings` |
+| `kit/core` | contract of the themes (`Theme`, `Override`, `Slot`, `Skin`, `TerminalPrompt`), drawing base, `Surface`, `Lang`, `Settings` |
 | `kit/controls` | buttons, fields, sliders, switches and tabs in the colours of the theme |
 | `kit/outfit` | colours of the theme handed to the parts of the shell that keep their own drawing |
-| `kit/applications` | the same colours outside the shell, kept reversible by `vault.py` |
+| `kit/applications` | the theme outside the shell: borders, fuzzel, GTK and the terminal (`prompt.py`, `scenery.py`, `greeting.fish`), kept reversible by `vault.py` |
 | `kit/<module>` | one module each, with its `module.json` |
 | `kit/themes/<name>` | one theme each, with its `theme.json` |
 | `kit/translations` | catalogues |

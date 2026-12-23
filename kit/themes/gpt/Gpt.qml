@@ -26,6 +26,11 @@ Theme {
             portfolio: Lang.tr("Portfolio")
         })
     }
+    prompt: TerminalPrompt {
+        edge: "plain"
+        glyph: "●"
+        trouble: "○"
+    }
 
     Override {
         slot: "kit.wallpaper"

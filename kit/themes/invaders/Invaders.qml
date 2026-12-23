@@ -59,6 +59,11 @@ Theme {
             portfolio: Lang.tr("Credits")
         })
     }
+    prompt: TerminalPrompt {
+        edge: "pixels"
+        glyph: "▲"
+        inks: ["#6dff8a", "#ffe27a"]
+    }
 
     Override {
         slot: "kit.meter"

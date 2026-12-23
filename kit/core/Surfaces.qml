@@ -7,7 +7,8 @@ Singleton {
     readonly property var declared: Object.entries(Modules.surfaces).map(([name, surface]) => ({ name, title: surface.title }))
 
     function lookOf(name) {
-        return Settings.values.surfaces?.[name] ?? "theme";
+        const chosen = Settings.values.surfaces ?? {};
+        return chosen[name] ?? chosen[Modules.surfaces[name]?.follows] ?? "theme";
     }
 
     function themed(name) {

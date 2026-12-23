@@ -4,6 +4,10 @@
   "surfaces": {
     "applications": {
       "title": "Borders and apps"
+    },
+    "terminal": {
+      "title": "Terminal",
+      "follows": "applications"
     }
   }
 }

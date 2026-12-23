@@ -34,6 +34,11 @@ Theme {
             portfolio: Lang.tr("Backpack")
         })
     }
+    prompt: TerminalPrompt {
+        edge: "flames"
+        glyph: "▲"
+        inks: ["#ff7a2f", "#ffc861"]
+    }
 
     readonly property var wood: ["#4a2f1e", "#553722", "#41291a", "#503420"]
 

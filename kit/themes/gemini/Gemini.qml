@@ -43,6 +43,11 @@ Theme {
             portfolio: Lang.tr("Milky Way")
         })
     }
+    prompt: TerminalPrompt {
+        edge: "pills"
+        glyph: "✦"
+        inks: [theme.spectrum[0], theme.spectrum[2]]
+    }
 
     Override {
         slot: "kit.plate"

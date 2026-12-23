@@ -74,6 +74,10 @@ Theme {
             portfolio: Lang.tr("Llama's saddlebag")
         })
     }
+    prompt: TerminalPrompt {
+        glyph: "▲"
+        inks: ["#ffd75e", theme.accent]
+    }
 
     Override {
         slot: "kit.plate"

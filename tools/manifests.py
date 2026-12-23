@@ -1,7 +1,7 @@
 import json
 import re
 
-API = 2
+API = 3
 MODULE_NAME = re.compile(r"[a-z][a-zA-Z0-9_]*")
 PLACE_NAME = re.compile(r"[a-z]+(\.[a-z]+)*")
 OVERRIDDEN_SLOT = re.compile(r'\bslot:\s*"([\w.]+)"')
@@ -57,7 +57,7 @@ def is_outlet(value):
 
 
 def is_surface(value):
-    return isinstance(value, dict) and is_text(value.get("title"))
+    return isinstance(value, dict) and is_text(value.get("title")) and is_text(value.get("follows", ""))
 
 
 def read_group(manifest, key, accepts, complaint):

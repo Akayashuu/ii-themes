@@ -72,6 +72,11 @@ Theme {
             portfolio: Lang.tr("Sunken treasure")
         })
     }
+    prompt: TerminalPrompt {
+        edge: "pills"
+        glyph: "≈"
+        inks: [theme.accent, "#8ff3e8"]
+    }
 
     Override {
         slot: "kit.backdrop"

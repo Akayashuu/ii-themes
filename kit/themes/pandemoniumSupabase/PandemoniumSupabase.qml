@@ -112,4 +112,11 @@ Pandemonium {
             portfolio: Lang.tr("Souls stored")
         })
     }
+    prompt: TerminalPrompt {
+        edge: "flames"
+        linked: true
+        glyph: "♆"
+        trouble: "☠"
+        inks: [theme.blaze[3], theme.blaze[4]]
+    }
 }

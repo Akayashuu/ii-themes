@@ -8,33 +8,63 @@ import qs.modules.kit.outfit
 
 Scope {
     id: root
-    readonly property bool themed: Surfaces.themed("applications") && !Style.theme.followsShell
+    readonly property bool ours: !Style.theme.followsShell
+    readonly property var dressed: ({ applications: ours && Surfaces.themed("applications"), terminal: ours && Surfaces.themed("terminal") })
+    readonly property TerminalPrompt prompt: Style.theme.prompt
     readonly property string brush: Quickshell.shellPath("modules/kit/applications/paint.py")
     readonly property string generated: `${Directories.state}/user/generated`
-    readonly property string colours: JSON.stringify(Object.entries(Outfit.palette).filter(([, tone]) => typeof tone !== "boolean").reduce((named, [name, tone]) => {
+    readonly property var palette: Object.entries(Outfit.palette).filter(([, tone]) => typeof tone !== "boolean").reduce((named, [name, tone]) => {
         named[name.charAt(2).toLowerCase() + name.slice(3)] = `${tone}`;
         return named;
-    }, { frame: Style.skin.frame.map(tone => `${Qt.color(tone)}`) }))
+    }, {})
+    readonly property string order: JSON.stringify({
+        surfaces: dressed,
+        palette,
+        sheet: { background: `${Style.card}`, onBackground: `${Style.text}` },
+        frame: written(Style.skin.frame),
+        theme: { name: Style.name, title: Themes.titleOf(Style.name), animated: Style.animated },
+        prompt: { edge: prompt.edge, linked: prompt.linked, glyph: prompt.glyph, trouble: prompt.trouble, inks: written(prompt.inks) }
+    })
+    property string photographed: ""
 
-    onThemedChanged: settling.restart()
-    onColoursChanged: settling.restart()
+    function written(tones) {
+        return tones.map(tone => `${Qt.color(tone)}`);
+    }
+
+    onOrderChanged: {
+        photographed = "";
+        settling.restart();
+    }
 
     Timer {
         id: settling
         interval: 1500
         running: true
         onTriggered: {
-            if (!Settings.ready || painting.running) {
+            if (!Settings.ready || painting.running || studio.busy) {
                 restart();
                 return;
             }
-            painting.command = ["python3", "-B", root.brush].concat(root.themed ? ["paint", root.colours] : ["restore"]);
+            painting.command = ["python3", "-B", root.brush].concat(["paint", root.order]);
             painting.running = true;
         }
     }
 
+    Studio {
+        id: studio
+        onDeveloped: settling.restart()
+    }
+
     Process {
         id: painting
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (text && root.photographed !== text) {
+                    root.photographed = text;
+                    studio.shoot(text.trim());
+                }
+            }
+        }
         stderr: StdioCollector {
             onStreamFinished: {
                 if (text)

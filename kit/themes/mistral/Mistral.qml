@@ -84,6 +84,11 @@ Theme {
             portfolio: Lang.tr("Harvest")
         })
     }
+    prompt: TerminalPrompt {
+        edge: "pixels"
+        glyph: "▶"
+        inks: [theme.stripes[2], theme.stripes[0]]
+    }
 
     Override {
         slot: "kit.plate"

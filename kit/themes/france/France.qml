@@ -45,6 +45,10 @@ Theme {
             portfolio: Lang.tr("Nest egg")
         })
     }
+    prompt: TerminalPrompt {
+        edge: "slants"
+        glyph: "⚜"
+    }
 
     component Firework: PixelScene {
         id: rocket

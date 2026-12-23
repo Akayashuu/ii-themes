@@ -25,9 +25,21 @@ def blend(base, tone, strength):
     return written(*(start + (end - start) * strength for start, end in zip(channels(base), channels(tone))))
 
 
+def lit(colour):
+    return [channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4 for channel in channels(colour)]
+
+
+def shone(*light):
+    return written(*(channel * 12.92 if channel <= 0.0031308 else 1.055 * channel ** (1 / 2.4) - 0.055 for channel in light))
+
+
+def veiled(tone, veil, strength):
+    return shone(*(under + (over - under) * strength for under, over in zip(lit(tone), lit(veil))))
+
+
 def luminance(colour):
-    linear = [channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4 for channel in channels(colour)]
-    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+    red, green, blue = lit(colour)
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 
 
 def contrast(one, other):
@@ -41,6 +53,11 @@ def readable(colour, background, wanted):
     return next((step for step in steps if contrast(step, background) >= wanted), end)
 
 
+def legible(ground, palette):
+    ink = max((palette["background"], palette["onBackground"]), key=lambda tone: contrast(tone, ground))
+    return readable(ink, ground, DIM_CONTRAST)
+
+
 def hue_distance(one, other):
     gap = abs(one - other) % 1
     return min(gap, 1 - gap)
@@ -48,6 +65,7 @@ def hue_distance(one, other):
 
 def terminal_colours(palette):
     background, ink = palette["background"], palette["onBackground"]
+    ground = palette.get("ground", background)
     accents = [colorsys.rgb_to_hls(*channels(palette[name])) for name in ("error", "success", "primary")]
     liveliness = 0.4 + 0.4 * accents[-1][2]
     vivid = [accent for accent in accents if accent[2] > QUIET]
@@ -62,10 +80,10 @@ def terminal_colours(palette):
     tints = [tint(name) for name in HUES]
     ordered = [
         background,
-        *(readable(tone, background, PLAIN_CONTRAST) for tone in tints),
-        readable(blend(background, ink, 0.9), background, BRIGHT_CONTRAST),
-        readable(blend(background, ink, 0.5), background, DIM_CONTRAST),
-        *(readable(tone, background, BRIGHT_CONTRAST) for tone in tints),
+        *(readable(tone, ground, PLAIN_CONTRAST) for tone in tints),
+        readable(blend(background, ink, 0.9), ground, BRIGHT_CONTRAST),
+        readable(blend(background, ink, 0.5), ground, DIM_CONTRAST),
+        *(readable(tone, ground, BRIGHT_CONTRAST) for tone in tints),
         ink,
     ]
     return {f"term{index}": colour for index, colour in enumerate(ordered)}

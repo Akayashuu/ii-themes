@@ -174,6 +174,10 @@ Theme {
             portfolio: Lang.tr("Lunch box")
         })
     }
+    prompt: TerminalPrompt {
+        edge: "arrows"
+        glyph: "★"
+    }
 
     Override {
         slot: "kit.plate"

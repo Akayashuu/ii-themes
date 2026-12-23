@@ -116,6 +116,13 @@ Theme {
             portfolio: Lang.tr("Price of a soul")
         })
     }
+    prompt: TerminalPrompt {
+        edge: "flames"
+        linked: true
+        glyph: "♆"
+        trouble: "☠"
+        inks: [theme.blaze[3], theme.blaze[4]]
+    }
 
     Override {
         slot: "kit.wallpaper"
