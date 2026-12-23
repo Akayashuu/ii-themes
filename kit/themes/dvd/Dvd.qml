@@ -98,7 +98,7 @@ Theme {
                 cue: `${screen.width}:${screen.neon}`
                 onDrawn: context => {
                     const inks = [0.05, 0.1, 0.16].map(strength => blend("#0a0c1c", screen.neon, strength));
-                    for (let y = 0; y < rows; y++) {
+                    for (let y = summit; y < rows; y++) {
                         for (let x = 0; x < columns; x++) {
                             const far = Math.hypot((x - columns / 2) / columns, (y - rows / 2) / rows) * 2;
                             const shade = Math.floor((1.15 - far) * 3 + dither(x, y) - 0.5);

@@ -110,7 +110,7 @@ Theme {
                 onDrawn: context => {
                     const skies = ["#161414", "#1c1817", "#271d1a", "#3a241c", "#56301f", "#7a3d25"];
                     const mouth = Qt.point(olympus.craterX / 3, rows * 0.34);
-                    for (let y = 0; y < rows; y++) {
+                    for (let y = summit; y < rows; y++) {
                         for (let x = 0; x < columns; x++) {
                             const far = Math.hypot((x - mouth.x) * 0.62, y - mouth.y) / rows;
                             paintPixels(context, x, y, 1, skies[Math.max(0, Math.min(5, Math.floor((0.92 - far) * 5.6 + dither(x, y))))]);

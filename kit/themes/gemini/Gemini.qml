@@ -191,88 +191,39 @@ Theme {
             }
 
             Repeater {
-                model: Math.round(firmament.width / 9)
-                delegate: Rectangle {
+                id: chorus
+                model: 7
+                delegate: Item {
+                    id: voice
                     required property int index
-                    readonly property real seed: Math.abs(Math.sin(index * 127.1) * 43758.5) % 1
-                    x: seed * 7.3 % 1 * firmament.width
-                    y: seed * 13.7 % 1 * 300
-                    width: index % 5 ? 1.5 : 2.5
-                    height: width
-                    radius: width / 2
-                    color: "#ffffff"
-                    opacity: 0.2 + 0.5 * Math.abs(Math.sin(firmament.beat * 0.05 + index))
+                    opacity: 0.2 + 0.5 * Math.abs(Math.sin(firmament.beat * 0.05 + index * Math.PI / chorus.count))
+
+                    Repeater {
+                        model: Math.round(firmament.width / 9 / chorus.count)
+                        delegate: Rectangle {
+                            required property int index
+                            readonly property int rank: index * chorus.count + voice.index
+                            readonly property real seed: Math.abs(Math.sin(rank * 127.1) * 43758.5) % 1
+                            x: seed * 7.3 % 1 * firmament.width
+                            y: seed * 13.7 % 1 * 300
+                            visible: y > firmament.concealed
+                            width: rank % 5 ? 1.5 : 2.5
+                            height: width
+                            radius: width / 2
+                            color: "#ffffff"
+                        }
+                    }
                 }
             }
 
-            Canvas {
-                id: silk
-                readonly property int strands: 9
-                readonly property var look: [firmament.beat, firmament.outline, firmament.inks]
-                width: parent.width
+            Silk {
+                world: firmament
                 height: Math.min(parent.height, firmament.horizon + firmament.swing / 2 + 90)
-                onLookChanged: requestPaint()
-
-                function heightAt(x, strand) {
-                    const flow = firmament.travel * 0.05;
-                    const spread = strand / (strands - 1) * 2 - 1;
-                    const girth = firmament.charted ? 7 : 22;
-                    return firmament.crestAt(x) + (firmament.charted ? 10 : 0) + girth * spread * Math.cos(x * 0.011 - flow + spread * 0.6) + girth * 0.4 * Math.sin(x * 0.021 - flow * 1.4 + spread);
-                }
-
-                function follow(context, strand, backwards) {
-                    const steps = Math.ceil(width / 8);
-                    for (let step = 0; step <= steps; step++) {
-                        const x = (backwards ? steps - step : step) * 8;
-                        context.lineTo(x, heightAt(x, strand));
-                    }
-                }
-
-                function sweep(context, strength) {
-                    const paint = context.createLinearGradient(0, 0, width, 0);
-                    firmament.inks.forEach((ink, index) => paint.addColorStop(index / (firmament.inks.length - 1), Qt.alpha(ink, strength)));
-                    return paint;
-                }
-
-                onPaint: {
-                    const context = getContext("2d");
-                    context.reset();
-                    if (firmament.charted) {
-                        context.fillStyle = sweep(context, 0.6);
-                        context.beginPath();
-                        context.moveTo(0, height);
-                        follow(context, 4, false);
-                        context.lineTo(width, height);
-                        context.closePath();
-                        context.fill();
-                        const dusk = context.createLinearGradient(0, firmament.horizon - firmament.swing / 2, 0, height);
-                        dusk.addColorStop(0, "#00000000");
-                        dusk.addColorStop(1, "#ff000000");
-                        context.globalCompositeOperation = "destination-out";
-                        context.fillStyle = dusk;
-                        context.fillRect(0, 0, width, height);
-                        context.globalCompositeOperation = "source-over";
-                    }
-                    const veil = sweep(context, 0.2);
-                    const thread = sweep(context, 0.75);
-                    context.lineWidth = 1;
-                    for (let strand = 0; strand < strands; strand++) {
-                        if (strand < strands - 1) {
-                            context.fillStyle = veil;
-                            context.beginPath();
-                            context.moveTo(0, heightAt(0, strand));
-                            follow(context, strand, false);
-                            follow(context, strand + 1, true);
-                            context.closePath();
-                            context.fill();
-                        }
-                        context.strokeStyle = thread;
-                        context.beginPath();
-                        context.moveTo(0, heightAt(0, strand));
-                        follow(context, strand, false);
-                        context.stroke();
-                    }
-                }
+                inks: firmament.inks
+                girth: firmament.charted ? 7 : 22
+                lift: firmament.charted ? 10 : 0
+                wander: firmament.charted ? 0 : 13
+                body: firmament.charted ? 0.6 : 0
             }
 
             Repeater {

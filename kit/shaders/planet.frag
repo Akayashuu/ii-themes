@@ -1,4 +1,5 @@
 #version 440
+#extension GL_GOOGLE_include_directive : enable
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -22,11 +23,7 @@ layout(std140, binding = 0) uniform buf {
     vec4 band;
 };
 
-float hash(vec2 p) {
-    vec3 q = fract(vec3(p.xyx) * 0.1031);
-    q += dot(q, q.yzx + 33.33);
-    return fract((q.x + q.y) * q.z);
-}
+#include "pixels.glsl"
 
 float hash3(vec3 p) {
     vec3 q = fract(p * 0.1031);
@@ -46,12 +43,6 @@ float noise(vec3 p) {
 
 float cloud(vec3 p) {
     return noise(p) * 0.55 + noise(p * 2.1 + 7.3) * 0.3 + noise(p * 4.4 + 19.1) * 0.15;
-}
-
-float bayer(vec2 cell) {
-    vec2 fine = mod(cell, 2.0);
-    vec2 broad = floor(mod(cell, 4.0) / 2.0);
-    return (mod(fine.x * 2.0 + fine.y * 3.0, 4.0) * 4.0 + mod(broad.x * 2.0 + broad.y * 3.0, 4.0) + 0.5) / 16.0;
 }
 
 vec3 hue(float place) {
@@ -77,7 +68,7 @@ vec4 globe(vec2 p, vec2 at, float size, vec2 cell, vec3 ocean, vec3 soil, float 
     float veil = cloud(turned * vec3(2.0, 5.0, 2.0) + 30.0);
     tone = mix(tone, light.rgb, step(0.62, veil) * 0.6 * (1.0 - prism));
     float sun = dot(face, normalize(vec3(-0.62, -0.5, 0.6)));
-    float level = floor(clamp(sun * 1.25 + 0.22, 0.0, 1.0) * 5.0 + bayer(cell) * 0.9) / 5.0;
+    float level = floor(clamp(sun * 1.25 + 0.22, 0.0, 1.0) * 5.0 + centred(cell) * 0.9) / 5.0;
     vec3 shaded = mix(mix(night.rgb, tone, 0.14), tone * 1.08, level);
     shaded = mix(shaded, light.rgb, smoothstep(0.82, 1.0, reach) * 0.35 * step(0.2, level));
     return vec4(shaded, 1.0);
@@ -94,14 +85,14 @@ vec4 girdle(vec2 p, vec2 cell) {
     float cover = lane == 6.0 || lane == 11.0 ? 0.0 : 0.55 + hash(vec2(lane, 2.0)) * 0.45;
     vec3 tone = mix(mix(band.rgb, light.rgb, hash(vec2(lane, 9.0)) * 0.6 + grit * 0.2), hue(lane / 14.0), prism);
     float shade = q.y < 0.0 && q.x > 0.1 && abs(q.y) < 0.5 && q.x < 1.7 ? 0.45 : 1.0;
-    return vec4(tone * shade, step(bayer(cell), cover)) * (q.y > 0.0 ? 1.0 : -1.0);
+    return vec4(tone * shade, step(centred(cell), cover)) * (q.y > 0.0 ? 1.0 : -1.0);
 }
 
 vec3 heaven(vec2 cell, vec2 p) {
     float mist = cloud(vec3(p * 0.42, 3.0 + beat * 0.0006));
     float lane = exp(-pow((p.y + p.x * 0.32 + (mist - 0.5) * 2.2) * 0.62, 2.0));
     float thick = lane * smoothstep(0.34, 0.72, cloud(vec3(p * 0.9, 9.0)));
-    float level = floor(thick * 6.0 + bayer(cell)) / 6.0;
+    float level = floor(thick * 6.0 + centred(cell)) / 6.0;
     vec3 tone = mix(night.rgb, haze.rgb, level * 0.75);
     float seed = hash(cell);
     float shine = step(0.9955 - lane * 0.004, seed) * (0.35 + 0.65 * hash(cell + 5.0));
@@ -113,7 +104,7 @@ void main() {
     vec2 p = (cell + 0.5 - centre) / girth;
     vec3 colour = heaven(cell, p);
     float glow = exp(-max(0.0, length(p) - 1.0) * 3.2) * 0.5 * (1.0 - twin);
-    colour += haze.rgb * floor(glow * 6.0 + bayer(cell)) / 6.0;
+    colour += haze.rgb * floor(glow * 6.0 + centred(cell)) / 6.0;
 
     if (twin > 0.5) {
         float turn = spin * 0.8;
@@ -124,7 +115,7 @@ void main() {
         vec4 rear = near > 0.0 ? younger : elder;
         vec4 fore = near > 0.0 ? elder : younger;
         float bridge = exp(-pow((p.y - p.x * tan(0.0)) * 3.0, 2.0)) * exp(-p.x * p.x * 0.8);
-        colour += mix(sea.rgb, land.rgb, 0.5) * floor(bridge * 4.0 + bayer(cell)) / 4.0 * 0.5;
+        colour += mix(sea.rgb, land.rgb, 0.5) * floor(bridge * 4.0 + centred(cell)) / 4.0 * 0.5;
         colour = mix(colour, rear.rgb, rear.a);
         colour = mix(colour, fore.rgb, fore.a);
     } else {

@@ -237,7 +237,7 @@ Theme {
                 onDrawn: context => {
                     const night = stormy ? "#2a0b1c" : "#080716";
                     const gases = stormy ? ["#5a1830", "#8a2438", "#c23a48"] : ["#2b2258", "#573088", "#a24a9a"];
-                    for (let y = 0; y < rows; y++) {
+                    for (let y = summit; y < rows; y++) {
                         for (let x = 0; x < columns; x++) {
                             const spine = rows * 0.42 + rows * 0.2 * Math.sin(x * 0.021 + 0.6) + 4 * Math.sin(x * 0.09);
                             const billow = 0.16 * Math.sin(x * 0.13 + y * 0.21) + 0.12 * Math.sin(x * 0.31 - y * 0.17) + 0.08 * Math.sin(y * 0.6 + x * 0.05);

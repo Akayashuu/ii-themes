@@ -224,51 +224,17 @@ Theme {
                 onDrawn: context => paintStars(context, Math.round(columns * 0.6), 11, abyss.horizon / pixelSize)
             }
 
-            PixelScene {
+            Abyss {
+                readonly property int columns: Math.ceil(width / grain)
+                readonly property real level: Math.max(0, Math.min(1, abyss.vitals.level))
                 width: abyss.width
                 height: 240
-                vitals: abyss.vitals
-                interval: 150
-                readonly property int core: abyss.vast ? 16 : 10
-                readonly property int centreX: Math.round(abyss.vast ? columns / 2 : columns - (abyss.module === "crypto" ? 52 : 24))
-                readonly property int centreY: abyss.vast ? 47 : 36
-                readonly property int brink: Math.round(core * 1.25)
-                readonly property int reach: Math.round(abyss.vast ? columns * (0.36 + level * 0.18) : 28 + level * 14)
-                readonly property real tilt: abyss.vast ? 6.4 : 5.2
-                readonly property var halo: {
-                    const cells = [];
-                    const depth = Math.max(core + 6, Math.ceil(reach / tilt));
-                    for (let y = -depth; y <= depth; y++) {
-                        for (let x = -reach; x <= reach; x++) {
-                            const round = Math.hypot(x, y);
-                            const tilted = Math.hypot(x, y * tilt);
-                            const front = tilted > brink && tilted < reach && (y >= 0 || round > core);
-                            const arch = round > core && round < core + 6 ? 1 - (round - core) / 7 : 0;
-                            if (round <= core && !(front && y > 0))
-                                continue;
-                            const glow = front ? 1.15 * (1 - Math.sqrt((tilted - brink) / (reach - brink))) + 0.12 : 0;
-                            if (glow > 0.05 || arch > 0)
-                                cells.push([centreX + x, centreY + y, Math.max(glow, arch) * (front ? 1 - x / reach * 0.35 : 0.85), Math.atan2(front ? y * tilt : y, x) * 2 + (front ? tilted * 0.3 : 0)]);
-                        }
-                    }
-                    return cells;
-                }
-                onDrawn: context => {
-                    const swirl = abyss.travel * 0.3;
-                    const tones = [0.14, 0.34, 0.62, 1].map(strength => blend("#000000", tint, strength));
-                    const lit = [[], [], [], []];
-                    for (const [x, y, glow, phase] of halo) {
-                        const strength = Math.floor(glow * (0.66 + 0.34 * Math.sin(phase - swirl)) * 4 + dither(x, y) - 0.2);
-                        if (strength > 0)
-                            lit[Math.min(3, strength - 1)].push([x, y]);
-                    }
-                    paintDisc(context, centreX, centreY, core, "#000000");
-                    lit.forEach((cells, index) => {
-                        context.fillStyle = tones[index];
-                        for (const [x, y] of cells)
-                            context.fillRect(x * 3, y * 3, 3, 3);
-                    });
-                }
+                tint: abyss.tint
+                core: abyss.vast ? 16 : 10
+                reach: Math.round(abyss.vast ? columns * (0.36 + level * 0.18) : 28 + level * 14)
+                tilt: abyss.vast ? 6.4 : 5.2
+                centre: Qt.vector2d(Math.round(abyss.vast ? columns / 2 : columns - (abyss.module === "crypto" ? 52 : 24)), abyss.vast ? 47 : 36)
+                swirl: abyss.travel * 0.3 % (Math.PI * 2)
             }
 
             PixelScene {

@@ -7,6 +7,7 @@ Item {
     property int footing: 8
     readonly property real zoom: grain / 3
     readonly property int beach: 240
+    readonly property int concealed: Math.max(0, Math.floor(beach + footing / zoom - height / zoom))
 
     clip: true
 
@@ -29,6 +30,7 @@ Item {
                         return;
                     shown.vista = true;
                     shown.swing = 12;
+                    shown.concealed = Qt.binding(() => root.concealed);
                     shown.horizon = Qt.binding(() => shore.horizon);
                 }
             }

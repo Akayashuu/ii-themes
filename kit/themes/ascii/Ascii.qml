@@ -72,7 +72,7 @@ Theme {
                     paintStars(context, Math.round(columns / 4), 3, sea.horizon / 3 - 14);
                     const shades = [0.5, 0.36, 0.26, 0.18, 0.11].map(strength => blend(Style.card, tint, strength));
                     const surfaces = Array.from({ length: columns }, (unused, x) => Math.round(sea.surfaceAt(x * 3) / 3));
-                    for (let y = 0; y < rows; y++) {
+                    for (let y = summit; y < rows; y++) {
                         let start = 0;
                         let current = -1;
                         for (let x = 0; x <= columns; x++) {
@@ -103,19 +103,19 @@ Theme {
             PixelScene {
                 id: swell
                 readonly property real crest: sea.horizon - sea.swing / 2
+                readonly property var calms: Array.from({ length: columns }, (unused, x) => Math.round((sea.surfaceAt(x * 3) - y) / 3))
                 y: Math.round(crest / 3) * 3 - 24
                 width: parent.width
                 height: Math.round(sea.swing / 3) * 3 + 48
                 vitals: sea.vitals
                 onDrawn: context => {
                     const swing = asleep ? 0.6 : 1.2 + agitation * 3;
-                    for (let x = 0; x < columns; x++) {
-                        const calm = Math.round((sea.surfaceAt(x * 3) - y) / 3);
-                        const top = Math.round(calm + swing * (Math.sin(x * 0.13 + time * 0.14) + 0.5 * Math.sin(x * 0.31 - time * 0.21)));
-                        paintBlock(context, x, top, 1, 1, blend(Style.card, tint, 0.98));
-                        paintBlock(context, x, top + 1, 1, 2, blend(Style.card, tint, 0.72));
-                        paintBlock(context, x, top + 3, 1, Math.max(1, calm + 7 - top - 3), blend(Style.card, tint, 0.5));
-                    }
+                    const crests = calms.map((calm, x) => Math.round(calm + swing * (Math.sin(x * 0.13 + time * 0.14) + 0.5 * Math.sin(x * 0.31 - time * 0.21))));
+                    paintWater(context, crests, calms.map(calm => calm + 7), [
+                        { ink: blend(Style.card, tint, 0.98), depth: 1 },
+                        { ink: blend(Style.card, tint, 0.72), depth: 2 },
+                        { ink: blend(Style.card, tint, 0.5) }
+                    ]);
                 }
             }
 

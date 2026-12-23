@@ -78,25 +78,15 @@ Theme {
             PixelScene {
                 width: parent.width
                 height: antarctica.vista ? 270 : 132
-                interval: 150
+                interval: 300
                 vitals: antarctica.vitals
-                onDrawn: context => {
-                    const swell = rows / 32;
-                    const inks = [tint, "#9a6bff"].map(tone => [1, 2, 3, 4].map(shade => blend(Style.card, tone, shade * 0.17)));
-                    paintStars(context, Math.round(columns / 5), 17, rows * 0.7);
-                    for (let x = 0; x < columns; x++) {
-                        const crest = (4 + 3 * Math.sin(x * 0.05 + time * 0.04) + 2 * Math.sin(x * 0.14 - time * 0.06)) * swell;
-                        const vigour = Math.max(0, Math.min(1, antarctica.levelAt(x * pixelSize)));
-                        const reach = (asleep ? 4 : 7 + vigour * 13 + 3 * Math.sin(x * 0.37 + time * 0.1)) * swell;
-                        const violet = !asleep && !stormy ? 0.55 : 2;
-                        for (let y = Math.max(0, Math.floor(crest)); y < Math.min(rows, crest + reach); y++) {
-                            const fall = (y - crest) / reach;
-                            const shade = Math.floor((1 - fall) * 3 + dither(x, y));
-                            if (shade > 0)
-                                paintPixels(context, x, y, 1, inks[fall > violet ? 1 : 0][Math.min(3, shade - 1)]);
-                        }
-                    }
-                }
+                onDrawn: context => paintStars(context, Math.round(columns / 5), 17, rows * 0.7)
+            }
+
+            Aurora {
+                world: antarctica
+                height: antarctica.vista ? 270 : 132
+                time: antarctica.beat * 0.6
             }
 
             PixelScene {
@@ -313,7 +303,7 @@ Theme {
             for (let x = 0; x < columns; x++) {
                 const crest = 4 + 3 * Math.sin(x * 0.07 + time * 0.03) + 2 * Math.sin(x * 0.19 - time * 0.05);
                 const reach = asleep ? 3 : 4 + level * 14 + 3 * Math.sin(x * 0.5 + time * 0.08);
-                for (let y = Math.max(0, Math.floor(crest)); y < Math.min(ice, crest + reach); y++) {
+                for (let y = Math.max(summit, Math.floor(crest)); y < Math.min(ice, crest + reach); y++) {
                     const strength = 1 - (y - crest) / reach;
                     const shade = Math.floor(strength * 3 + dither(x, y));
                     if (shade > 0)

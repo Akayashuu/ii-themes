@@ -256,7 +256,7 @@ Theme {
                 cue: dream.outline
                 onDrawn: context => {
                     const dusk = ["#0a0f2c", "#121640", "#1f1c58", "#2c2064", "#39266c", "#462c74"].map(ink => faded(stormy ? blend(ink, "#7a1030", 0.4) : ink));
-                    for (let y = 0; y < rows; y++) {
+                    for (let y = summit; y < rows; y++) {
                         for (let x = 0; x < columns; x += 2)
                             paintPixels(context, x, y, 2, dusk[Math.min(5, Math.floor(y / rows * 5.4 + dither(x >> 1, y)))]);
                     }
@@ -292,23 +292,13 @@ Theme {
                 }
             }
 
-            PixelScene {
-                id: rainbow
-                readonly property real crest: dream.horizon - dream.swing / 2 - 15
-                y: dream.snap(crest)
-                width: parent.width
+            Bands {
+                world: dream
+                y: dream.snap(dream.horizon - dream.swing / 2 - 15)
                 height: dream.snap(dream.swing + 78)
-                vitals: dream.vitals
-                onDrawn: context => {
-                    const dyes = stormy ? theme.embers : theme.bands;
-                    const front = asleep ? 0 : dream.nose / 3;
-                    for (let x = 0; x < columns; x++) {
-                        const wave = Math.floor((x + time) / 6) % 2;
-                        const top = Math.round((dream.laneAt(x * 3) - y) / 3) + wave;
-                        const vigour = x < front ? 1 - 0.65 * Math.pow((front - x) / columns, 3) : 0.25;
-                        dyes.forEach((dye, index) => paintBlock(context, x, top + index * 2, 1, 2, Qt.alpha(faded(dye), vigour)));
-                    }
-                }
+                inks: (dream.stormy ? theme.embers : theme.bands).map(dye => dream.asleep ? Tones.ashen(dye) : dye)
+                front: dream.asleep ? 0 : dream.nose
+                wobble: dream.charted ? 0 : 9
             }
 
             Racer {

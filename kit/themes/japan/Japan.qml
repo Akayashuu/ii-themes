@@ -123,7 +123,7 @@ Theme {
                 anchors.fill: parent
                 still: true
                 vitals: edo.vitals
-                cue: edo.outline
+                cue: `${edo.outline}:${Math.round(level * 40)}`
                 onDrawn: context => {
                     paintPaper(context);
                     paintDisc(context, edo.dawn / 3, edo.noon / 3, edo.disc, pigment(stormy ? "#ff2b3f" : theme.vermilion));

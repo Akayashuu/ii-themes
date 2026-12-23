@@ -1,4 +1,5 @@
 #version 440
+#extension GL_GOOGLE_include_directive : enable
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -23,6 +24,8 @@ layout(std140, binding = 0) uniform buf {
     vec4 core;
 };
 
+#include "pixels.glsl"
+
 const float HIDE = 0.0;
 const float HORN = 1.0;
 const float FIRE = 2.0;
@@ -32,26 +35,6 @@ const float TAIL = 5.0;
 const float FAR = 6.0;
 
 const float JOINTS = 7.0;
-
-float bayer(vec2 cell) {
-    vec2 fine = mod(cell, 2.0);
-    vec2 broad = floor(mod(cell, 4.0) / 2.0);
-    return (mod(fine.x * 2.0 + fine.y * 3.0, 4.0) * 4.0 + mod(broad.x * 2.0 + broad.y * 3.0, 4.0)) / 16.0;
-}
-
-float hash(vec2 p) {
-    vec3 q = fract(vec3(p.xyx) * 0.1031);
-    q += dot(q, q.yzx + 33.33);
-    return fract((q.x + q.y) * q.z);
-}
-
-float noise(vec2 p) {
-    vec2 cell = floor(p);
-    vec2 part = fract(p);
-    part = part * part * (3.0 - 2.0 * part);
-    return mix(mix(hash(cell), hash(cell + vec2(1.0, 0.0)), part.x),
-               mix(hash(cell + vec2(0.0, 1.0)), hash(cell + vec2(1.0, 1.0)), part.x), part.y);
-}
 
 vec3 ramp(float light, vec2 cell) {
     float tone = floor(clamp(light, 0.0, 1.0) * 5.0 + 0.2 + bayer(cell) * 0.6);

@@ -146,6 +146,7 @@ Theme {
             }
 
             PixelScene {
+                readonly property var calms: Array.from({ length: columns }, (unused, x) => Math.round((coast.surfaceAt(x * 3) - y) / 3))
                 y: coast.snap(coast.horizon - coast.swing / 2) - 24
                 width: parent.width
                 height: coast.snap(coast.swing) + 48
@@ -153,13 +154,12 @@ Theme {
                 vitals: coast.vitals
                 onDrawn: context => {
                     const swing = asleep ? 0.4 : 0.7 + agitation * 2.5;
-                    for (let x = 0; x < columns; x++) {
-                        const calm = Math.round((coast.surfaceAt(x * 3) - y) / 3);
-                        const crest = Math.round(calm + swing * (Math.sin(x * 0.16 + time * 0.16) + 0.5 * Math.sin(x * 0.37 - time * 0.23)));
-                        paintBlock(context, x, crest, 1, 1, blend(Style.card, "#ffffff", 0.78));
-                        paintBlock(context, x, crest + 1, 1, 3, blend(Style.card, tint, 0.62));
-                        paintBlock(context, x, crest + 4, 1, Math.max(1, calm + 6 - crest - 4), blend(Style.card, tint, 0.42));
-                    }
+                    const crests = calms.map((calm, x) => Math.round(calm + swing * (Math.sin(x * 0.16 + time * 0.16) + 0.5 * Math.sin(x * 0.37 - time * 0.23))));
+                    paintWater(context, crests, calms.map(calm => calm + 6), [
+                        { ink: blend(Style.card, "#ffffff", 0.78), depth: 1 },
+                        { ink: blend(Style.card, tint, 0.62), depth: 3 },
+                        { ink: blend(Style.card, tint, 0.42) }
+                    ]);
                 }
             }
 

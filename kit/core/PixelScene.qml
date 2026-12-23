@@ -13,9 +13,10 @@ Canvas {
     property bool still: false
     property int interval: 90
     property string cue: ""
-    readonly property string gist: [Math.round(level * 40), awake, asleep, stormy, cue].join()
+    readonly property string gist: [still ? 0 : Math.round(level * 40), awake, asleep, stormy, cue].join()
     readonly property int columns: Math.ceil(width / pixelSize)
     readonly property int rows: Math.floor(height / pixelSize)
+    readonly property int summit: Math.max(0, Math.floor(((parent?.concealed ?? 0) - y) / pixelSize))
     readonly property color tint: asleep ? Style.muted : stormy ? Style.alert : Style.accent
     readonly property var threshold: [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 
@@ -30,10 +31,7 @@ Canvas {
     }
 
     function faded(ink) {
-        if (!asleep)
-            return ink;
-        const tone = Qt.color(ink);
-        return blend(Style.card, Style.muted, 0.15 + tone.r * 0.3 + tone.g * 0.5 + tone.b * 0.15);
+        return asleep ? Tones.ashen(ink) : ink;
     }
 
     function wrap(value, span) {
@@ -53,12 +51,29 @@ Canvas {
         return wave - Math.floor(wave);
     }
 
+    function eachRun(length, valueAt, visit) {
+        let begun = 0;
+        let held = valueAt(0);
+        for (let place = 1; place <= length; place++) {
+            const value = place < length ? valueAt(place) : undefined;
+            if (value === held)
+                continue;
+            visit(begun, place - begun, held);
+            begun = place;
+            held = value;
+        }
+    }
+
     function paintPixels(context, x, y, count, ink) {
+        if (y < summit)
+            return;
         context.fillStyle = ink;
         context.fillRect(x * pixelSize, y * pixelSize, count * pixelSize, pixelSize);
     }
 
     function paintBlock(context, x, y, breadth, height, ink) {
+        if (y + height < summit)
+            return;
         context.fillStyle = ink;
         context.fillRect(Math.round(x) * pixelSize, Math.round(y) * pixelSize, Math.round(breadth) * pixelSize, Math.round(height) * pixelSize);
     }
@@ -87,17 +102,19 @@ Canvas {
     }
 
     function paintSprite(context, sprite, x, y, inks, outline = blend(Style.card, Style.text, 0.45)) {
-        sprite.forEach((row, line) => {
-            let begun = 0;
-            let held = null;
-            for (let column = 0; column <= row.length; column++) {
-                const ink = column < row.length ? inkOf(sprite, line, column, inks, outline) : null;
-                if (ink === held)
-                    continue;
-                if (held !== null)
-                    paintPixels(context, x + begun, y + line, column - begun, held);
-                begun = column;
-                held = ink;
+        sprite.forEach((row, line) => eachRun(row.length, column => inkOf(sprite, line, column, inks, outline), (column, breadth, ink) => {
+            if (ink !== null)
+                paintPixels(context, x + column, y + line, breadth, ink);
+        }));
+    }
+
+    function paintWater(context, crests, beds, layers) {
+        eachRun(columns, x => crests[x] * rows * 2 + beds[x], (x, breadth) => {
+            let line = crests[x];
+            for (const { ink, depth } of layers) {
+                const tall = depth ?? Math.max(1, beds[x] - line);
+                paintBlock(context, x, line, breadth, tall, ink);
+                line += tall;
             }
         });
     }
@@ -118,10 +135,11 @@ Canvas {
     }
     onGistChanged: requestPaint()
     onTintChanged: requestPaint()
+    onSummitChanged: requestPaint()
 
     Beat {
         id: pace
-        running: root.visible && !root.still
+        running: root.visible && !root.still && root.summit < root.rows
         interval: root.interval
         onTriggered: {
             root.time++;

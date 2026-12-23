@@ -1,4 +1,5 @@
 #version 440
+#extension GL_GOOGLE_include_directive : enable
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -13,11 +14,7 @@ layout(std140, binding = 0) uniform buf {
     vec4 tint;
 };
 
-float hash(vec2 p) {
-    vec3 q = fract(vec3(p.xyx) * 0.1031);
-    q += dot(q, q.yzx + 33.33);
-    return fract((q.x + q.y) * q.z);
-}
+#include "pixels.glsl"
 
 void main() {
     vec2 cell = floor(qt_TexCoord0 * extent);

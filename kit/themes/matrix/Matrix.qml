@@ -91,59 +91,69 @@ Theme {
         World {
             id: construct
             readonly property int roof: vista ? height : module === "machines" ? 72 : Style.skin.clearing - (module === "crypto" ? 0 : 18)
+            readonly property int lane: 9
+            readonly property int line: 11
             horizon: 152
             swing: 90
 
-            PixelScene {
-                id: rain
-                readonly property int cellWidth: 9
-                readonly property int cellHeight: 11
-                readonly property int lanes: Math.ceil(width / cellWidth)
-                readonly property int lines: Math.ceil(height / cellHeight)
-                readonly property bool charted: construct.module === "crypto"
-                readonly property int veiled: construct.module === "machines" ? 3 : 9
-                readonly property var shades: [0.9, 0.7, 0.52, 0.38, 0.27, 0.18, 0.12].map(strength => blend(Style.card, tint, strength))
+            function floorAt(place) {
+                return Math.round(surfaceAt((place + 0.5) * lane) / line);
+            }
+
+            Glyphs {
                 anchors.fill: parent
-                interval: 110
+                alphabet: theme.alphabet
+                cellWidth: construct.lane
+                cellHeight: construct.line
+                time: rain.time
+
+                PixelScene {
+                    id: rain
+                    readonly property bool charted: construct.module === "crypto"
+                    readonly property int veiled: construct.module === "machines" ? 3 : 9
+                    readonly property var shades: [0.9, 0.7, 0.52, 0.38, 0.27, 0.18, 0.12].map(strength => blend(Style.card, tint, strength))
+                    anchors.fill: parent
+                    pixelSize: 1
+                    interval: 110
+                    vitals: construct.vitals
+
+                    function paintLane(context, lane, floor) {
+                        const wealth = Math.max(0, Math.min(1, construct.levelAt(lane * construct.lane)));
+                        if (scatter(lane + 5) > 0.6 + wealth * 0.4)
+                            return;
+                        const trail = 6 + Math.round(wealth * 12);
+                        const loop = rows + trail + Math.floor(scatter(lane + 90) * 9);
+                        const fallen = asleep ? 0 : construct.travel * (0.35 + scatter(lane + 40) * 0.5);
+                        const head = Math.floor(wrap(fallen + scatter(lane) * loop, loop));
+                        for (let step = 0; step < trail; step++) {
+                            const line = head - step;
+                            const shade = Math.floor(step / trail * shades.length);
+                            if (line >= 0 && line < floor)
+                                paintPixels(context, lane, line, 1, line < veiled ? shades[Math.min(shades.length - 1, shade + 4)] : step === 0 ? Style.text : shades[shade]);
+                        }
+                    }
+
+                    onDrawn: context => {
+                        for (let lane = 0; lane < columns; lane++) {
+                            const floor = charted ? construct.floorAt(lane) : rows;
+                            paintLane(context, lane, floor);
+                            for (let line = floor; line < rows; line++)
+                                paintPixels(context, lane, line, 1, shades[Math.min(shades.length - 1, line - floor)]);
+                        }
+                    }
+                }
+            }
+
+            PixelScene {
+                anchors.fill: parent
+                visible: rain.charted
+                pixelSize: 1
+                still: true
                 vitals: construct.vitals
-
-                function paintGlyph(context, lane, line, ink) {
-                    const change = Math.floor((time + lane * 5 + line * 11) / 14);
-                    context.fillStyle = ink;
-                    context.fillText(theme.alphabet[Math.floor(scatter(lane * 31 + line * 7 + change) * theme.alphabet.length)], lane * cellWidth, line * cellHeight + 10);
-                }
-
-                function paintLane(context, lane, floor) {
-                    const wealth = Math.max(0, Math.min(1, construct.levelAt(lane * cellWidth)));
-                    if (scatter(lane + 5) > 0.6 + wealth * 0.4)
-                        return;
-                    const trail = 6 + Math.round(wealth * 12);
-                    const loop = lines + trail + Math.floor(scatter(lane + 90) * 9);
-                    const fallen = asleep ? 0 : construct.travel * (0.35 + scatter(lane + 40) * 0.5);
-                    const head = Math.floor(wrap(fallen + scatter(lane) * loop, loop));
-                    for (let step = 0; step < trail; step++) {
-                        const line = head - step;
-                        const shade = Math.floor(step / trail * shades.length);
-                        if (line >= 0 && line < floor)
-                            paintGlyph(context, lane, line, line < veiled ? shades[Math.min(shades.length - 1, shade + 4)] : step === 0 ? Style.text : shades[shade]);
-                    }
-                }
-
-                function paintSkyline(context, lane, floor) {
-                    for (let line = floor; line < lines; line++)
-                        paintGlyph(context, lane, line, shades[Math.min(shades.length - 1, line - floor)]);
-                    context.fillStyle = "#eafff0";
-                    context.fillRect(lane * cellWidth, floor * cellHeight - 3, cellWidth, 3);
-                }
-
+                cue: construct.outline
                 onDrawn: context => {
-                    context.font = `11px "${Style.family}"`;
-                    for (let lane = 0; lane < lanes; lane++) {
-                        const floor = charted ? Math.round(construct.surfaceAt((lane + 0.5) * cellWidth) / cellHeight) : lines;
-                        paintLane(context, lane, floor);
-                        if (charted)
-                            paintSkyline(context, lane, floor);
-                    }
+                    for (let lane = 0; lane < rain.columns; lane++)
+                        paintBlock(context, lane * construct.lane, construct.floorAt(lane) * construct.line - 3, construct.lane, 3, "#eafff0");
                 }
             }
 

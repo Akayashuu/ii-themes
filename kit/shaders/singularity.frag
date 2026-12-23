@@ -1,4 +1,5 @@
 #version 440
+#extension GL_GOOGLE_include_directive : enable
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -18,23 +19,11 @@ layout(std140, binding = 0) uniform buf {
     float pallor;
 };
 
+#include "pixels.glsl"
+
 const float INNER = 2.7;
 const float OUTER = 9.6;
 const float CREST = 7.0;
-
-float hash(vec2 p) {
-    vec3 q = fract(vec3(p.xyx) * 0.1031);
-    q += dot(q, q.yzx + 33.33);
-    return fract((q.x + q.y) * q.z);
-}
-
-float noise(vec2 p) {
-    vec2 cell = floor(p);
-    vec2 part = fract(p);
-    part = part * part * (3.0 - 2.0 * part);
-    return mix(mix(hash(cell), hash(cell + vec2(1.0, 0.0)), part.x),
-               mix(hash(cell + vec2(0.0, 1.0)), hash(cell + vec2(1.0, 1.0)), part.x), part.y);
-}
 
 float cloud(vec2 p) {
     return noise(p) * 0.5 + noise(p * 2.1 + 7.3) * 0.3 + noise(p * 4.3 + 19.1) * 0.2;
@@ -97,14 +86,6 @@ vec3 heaven(vec2 cell, vec2 p, float span) {
     return tone;
 }
 
-float bayer(vec2 cell) {
-    vec2 fine = mod(cell, 2.0);
-    vec2 broad = floor(mod(cell, 4.0) / 2.0);
-    float small = mod(fine.x * 2.0 + fine.y * 3.0, 4.0);
-    float large = mod(broad.x * 2.0 + broad.y * 3.0, 4.0);
-    return (small * 4.0 + large + 0.5) / 16.0;
-}
-
 void main() {
     vec2 cell = floor(qt_TexCoord0 * extent / grain);
     vec2 raw = ((cell + 0.5) * grain - centre) / girth;
@@ -158,6 +139,6 @@ void main() {
     colour = mix(colour, vec3(grey * 1.12), pallor);
     colour /= max(1.0, mix(1.0, max(colour.r, max(colour.g, colour.b)), 0.6));
     float levels = 11.0;
-    colour = floor(clamp(colour, 0.0, 1.0) * levels + bayer(cell)) / levels;
+    colour = floor(clamp(colour, 0.0, 1.0) * levels + centred(cell)) / levels;
     fragColor = vec4(colour, 1.0) * qt_Opacity;
 }

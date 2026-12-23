@@ -98,7 +98,7 @@ Theme {
                 anchors.fill: parent
                 still: true
                 vitals: paris.vitals
-                cue: paris.outline
+                cue: `${paris.outline}:${Math.round(level * 40)}`
                 onDrawn: context => {
                     paintSky(context);
                     paintStars(context, columns / 6, 5, paris.quay / 6);

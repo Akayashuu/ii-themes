@@ -1,4 +1,5 @@
 #version 440
+#extension GL_GOOGLE_include_directive : enable
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -13,18 +14,14 @@ layout(std140, binding = 0) uniform buf {
     vec4 tint;
 };
 
+#include "pixels.glsl"
+
 const float CORE = 27.0;
 const float BRINK = 34.0;
 const float REACH = 128.0;
 const float DEPTH = 54.0;
 const float TILT = 7.2;
 const float LEAN = 0.12;
-
-float bayer(vec2 cell) {
-    vec2 fine = mod(cell, 2.0);
-    vec2 broad = floor(mod(cell, 4.0) / 2.0);
-    return (mod(fine.x * 2.0 + fine.y * 3.0, 4.0) * 4.0 + mod(broad.x * 2.0 + broad.y * 3.0, 4.0)) / 16.0;
-}
 
 float tone(float strength) {
     if (strength < 2.0)

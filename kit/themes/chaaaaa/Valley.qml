@@ -291,8 +291,8 @@ Item {
             readonly property real phase: member.phase ?? Chatto.scatter(member.x)
             readonly property var bound: root.leap(phase, member.breadth * member.spring * (0.6 + root.vitals.agitation * 0.8), resting)
             readonly property bool blinking: root.wrap(root.beat + phase * 9, 3) > 2.8
-            readonly property string mood: resting || blinking ? "asleep" : root.stormy ? "worried" : member.mood ?? "happy"
-            readonly property real twitch: root.wrap(root.beat + phase * 17, 6) > 5.8 ? 0.03 : 0
+            readonly property string mood: resting ? "asleep" : root.stormy ? "worried" : member.mood ?? "happy"
+            readonly property bool twitching: root.wrap(root.beat + phase * 17, 6) > 5.8
 
             Canvas {
                 readonly property int span: Math.round(cat.breadth * 0.54) * 2
@@ -315,52 +315,49 @@ Item {
                     });
                 }
             }
-            Canvas {
+            Flipbook {
                 id: pelt
                 readonly property int across: Math.ceil(cat.breadth * 0.7) * 2
                 readonly property int down: Math.ceil(cat.breadth * 1.24)
-                readonly property var look: [cat.mood, cat.twitch, cat.breadth, cat.member.coat, cat.member.wear, root.pixelSize].join()
-                antialiasing: false
-                smooth: false
                 x: Math.round(cat.member.x - across / 2) * root.pixelSize
                 y: Math.round(cat.member.base - cat.bound.lift - down) * root.pixelSize
                 width: across * root.pixelSize
                 height: down * root.pixelSize
+                pixelSize: root.pixelSize
+                poses: 4
+                pose: (cat.blinking ? 1 : 0) + (cat.twitching ? 2 : 0)
+                look: [cat.mood, cat.breadth, cat.member.coat, cat.member.wear].join()
                 transform: Scale {
                     origin.x: pelt.width / 2
                     origin.y: pelt.height
                     xScale: 2 - cat.bound.stretch
                     yScale: cat.bound.stretch
                 }
-                onLookChanged: requestPaint()
-                onPaint: {
-                    const context = getContext("2d");
+                onDrawn: (context, pose) => {
                     const { coat, wear } = cat.member;
-                    context.reset();
-                    Chatto.paint(context, root.pixelSize, { x: across / 2, base: down, breadth: cat.breadth, coat, wear, mood: cat.mood, twitch: cat.twitch });
+                    const mood = pose % 2 ? "asleep" : cat.mood;
+                    Chatto.paint(context, root.pixelSize, { x: across / 2, base: down, breadth: cat.breadth, coat, wear, mood, twitch: pose >= 2 ? 0.03 : 0 });
                 }
             }
         }
     }
 
-    Canvas {
+    Flipbook {
         readonly property int tall: Math.ceil(12 * root.unit)
-        readonly property var look: [Math.floor(root.time / 5), root.ramp, width]
-        antialiasing: false
-        smooth: false
         y: root.rows * root.pixelSize - height
         width: root.width
         height: tall * root.pixelSize
-        onLookChanged: requestPaint()
-        onPaint: {
-            const context = getContext("2d");
+        pixelSize: root.pixelSize
+        poses: 7
+        pose: Math.floor(root.time / 5) % poses
+        look: [root.ramp, width]
+        onDrawn: (context, pose) => {
             const fill = Chatto.brush(context, root.pixelSize);
             const tufts = Math.round(root.columns / root.unit / 5.3);
-            context.reset();
             for (let index = 0; index < tufts; index++) {
                 const x = (index + Chatto.scatter(index + 7)) * root.columns / tufts;
                 const height = Math.round((5 + Chatto.scatter(index + 80) * 6) * root.unit);
-                root.paintTuft(fill, Math.round(x), tall - 1, height, 1.6 * Math.sin(root.beat * Math.PI * 2 / 3 + x * 0.08), root.ramp.turf[[1, 3, 2][index % 3]]);
+                root.paintTuft(fill, Math.round(x), tall - 1, height, 1.6 * Math.sin(pose / poses * Math.PI * 2 + x * 0.08), root.ramp.turf[[1, 3, 2][index % 3]]);
             }
         }
     }

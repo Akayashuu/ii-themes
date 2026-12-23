@@ -19,7 +19,10 @@ QtObject {
 
     onListeningChanged: enrol(listening)
     Component.onCompleted: enrol(listening)
-    Component.onDestruction: enrol(false)
+    Component.onDestruction: {
+        if (enrolled)
+            Pulse.listeners--;
+    }
 
     readonly property Connections metronome: Connections {
         target: Pulse

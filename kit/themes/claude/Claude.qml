@@ -88,7 +88,7 @@ Theme {
                 onDrawn: context => {
                     const dusk = ["#1f1e1b", "#2b2420", "#432e25", "#6b3f2e", "#a05a41", "#d97757", "#eda583"];
                     const base = Math.round(dunes.horizon / pixelSize);
-                    for (let y = 0; y < rows; y++) {
+                    for (let y = summit; y < rows; y++) {
                         for (let x = 0; x < columns; x += 2)
                             paintPixels(context, x, y, 2, dusk[Math.min(6, Math.floor(Math.pow(Math.min(1, y / base), 1.5) * 6 + dither(x >> 1, y)))]);
                     }

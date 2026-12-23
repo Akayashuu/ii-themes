@@ -129,6 +129,7 @@ Theme {
                 return;
             for (let round = 0; round < rows; round++)
                 burn();
+            requestPaint();
         }
 
         onColumnsChanged: kindle()
@@ -162,7 +163,7 @@ Theme {
                     const grounds = Array.from({ length: columns }, (unused, x) => Math.round(forest.surfaceAt(x * 3) / 3));
                     const groundAt = x => grounds[Math.max(0, Math.min(columns - 1, Math.round(x)))];
                     const deepest = Math.max(...grounds);
-                    for (let y = 0; y < deepest; y++)
+                    for (let y = summit; y < deepest; y++)
                         paintPixels(context, 0, y, columns, blend("#0c1020", stormy ? "#5a2030" : "#34264a", Math.floor(y / deepest * 8) / 8));
                     paintStars(context, Math.round(columns / 3.5), 7, deepest * 0.6);
                     const moon = Math.round(columns * (forest.camping ? 0.61 / forest.stations : forest.module === "promethee" ? 0.86 : 0.59));

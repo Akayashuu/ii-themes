@@ -10,6 +10,7 @@ Canvas {
     property bool mirrored: false
     property int interval: 420
     property int step: 0
+    readonly property bool concealed: y + height <= (parent?.concealed ?? 0)
     readonly property var rows: frames[step % frames.length] ?? []
 
     implicitWidth: (rows[0]?.length ?? 0) * pixelSize
@@ -40,7 +41,7 @@ Canvas {
     }
 
     Beat {
-        running: root.visible && root.frames.length > 1
+        running: root.visible && !root.concealed && root.frames.length > 1
         interval: root.interval
         onTriggered: root.step++
     }
