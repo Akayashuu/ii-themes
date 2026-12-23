@@ -33,7 +33,7 @@ The tables come from the `module.json` files. Run `tools/reference.py` after cha
 | `bar.music` | music in the bar, clicks already handled | nothing |
 | `bar.clock` | clock of the bar, horizontal or vertical | nothing |
 | `bar.world` | scenery of the vertical bar, embers by default | `vitals`, `windows` |
-| `bar.horizon` | scenery of the bar melted into the screen, bar.world by default | `vitals`, `clusters` |
+| `bar.horizon` | scenery of the horizontal bar melted into the screen, kit.strand by default | `vitals`, `clusters` |
 
 ### Keyboard shortcuts
 

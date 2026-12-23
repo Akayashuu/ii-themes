@@ -247,11 +247,11 @@ Three slots draw the scenery:
 
 | Slot | Shown |
 |---|---|
-| `bar.world` | in the vertical bar, except in a `capsule` |
+| `bar.world` | in the vertical bar, except in a `capsule`. Pixel embers by default |
 | `kit.strand` | in the horizontal bar, except in a `capsule`. The ground of the panorama by default |
-| `bar.horizon` | in the `horizon` form only, in both directions, in place of the two others |
+| `bar.horizon` | in the horizontal bar of the `horizon` form, in place of `kit.strand` |
 
-`bar.horizon` receives `clusters`, the three groups of widgets as `{ from, to }` in pixels along the bar. `Brink` uses it to open a black hole behind the clock, on the edge of the screen: `tint` and `blaze` colour it, `middle`, `reach` and `swirl` tell where it stands and how far it has turned.
+`bar.horizon` receives `clusters`, the three groups of widgets as `{ from, to }` in pixels along the bar. `Brink` uses it to open a black hole behind the clock, on the edge of the screen, which a vertical bar is too narrow to hold: `tint` and `blaze` colour it, `middle`, `reach` and `swirl` tell where it stands and how far it has turned.
 
 `Style.vertical` tells the direction of the bar and `Style.dressed` whether it is the one of the kit.
 

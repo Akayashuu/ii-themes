@@ -37,6 +37,11 @@ ShellRoot {
             const after = stage.edge - end.to;
             expect(`${place} takes the ${form} form`, stage.form === form);
             expect(`the clusters of ${place} stay apart in the ${form} form`, before >= 0 && start.to < heart.from && heart.to < end.from && after >= 0);
+            if (form === "horizon") {
+                const hollowed = find(item => item.swirl !== undefined && item.reach !== undefined) !== undefined;
+                const inhabited = find(item => item.windows !== undefined && item.drift !== undefined) !== undefined;
+                expect(`${place} shows ${stage.vertical ? "the world" : "the black hole"} of its theme`, hollowed === !stage.vertical && inhabited === stage.vertical);
+            }
             if (form === "capsule")
                 expect(`the capsule is centred in ${place}`, Math.abs(before - after) <= 1);
             else
