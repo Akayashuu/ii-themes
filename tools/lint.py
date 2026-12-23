@@ -11,6 +11,7 @@ LOG_PREFIX = "[ii-themes]"
 CODE_PREFIXES = ("hl.dsp.", "https://", "bold ", "ii-themes extension ")
 DASHES = re.compile("[\u2013\u2014]")
 FUNCTIONAL_COMMENT = re.compile(r"//@ pragma |#!|#version |//@ ")
+KIT_IMPORT = "qs.modules.kit"
 SHELL_COMMENT = re.compile(r"^\s*#(?!!)", re.MULTILINE)
 SURFACE = re.compile(r'\bsurface: "(\w+)"|\bSurfaces\.themed\("(\w+)"\)')
 OUTLET = re.compile(r'\boutlet: "([\w.]+)"|\bPlugs\.into\("([\w.]+)"\)|\bOutlet \{[^{}]*?\bname: "([\w.]+)"')
@@ -108,6 +109,12 @@ def packages_are_accepted(project):
         yield Problem(path, 1, f"rejected: {reason}")
 
 
+def overlays_are_recognised(project):
+    for path in project.scripts:
+        if path.is_relative_to(ROOT / "overlay") and KIT_IMPORT not in path.read_text():
+            yield Problem(path, 1, f"an overlay without {KIT_IMPORT} is taken for a file of the shell")
+
+
 def code_has_no_comment(project):
     for path, script in project.scripts.items():
         for line, comment in script.comments:
@@ -147,6 +154,7 @@ RULES = [
     outlets_match_their_manifest,
     reference_is_current,
     packages_are_accepted,
+    overlays_are_recognised,
     code_has_no_comment,
     prose_has_no_dash,
     links_lead_somewhere,

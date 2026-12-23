@@ -8,6 +8,7 @@ slow=(
     test_install
     test_kit.BarTest
     test_kit.BareKitTest
+    test_kit.FocusTest
     test_kit.KitTest
     test_kit.LaunchTest
     test_kit.TouchTest

@@ -15,6 +15,11 @@ class KitTest(ScenarioTest):
         self.assertNotIn("pkexec", self.sandbox.calls.read_text())
 
 
+class FocusTest(ScenarioTest):
+    def test_a_crowded_panel_opens_without_freezing(self):
+        self.play("FocusScenario")
+
+
 class BarTest(ScenarioTest):
     def test_the_bar_draws_every_extension(self):
         self.play("BarScenario")
