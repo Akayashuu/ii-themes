@@ -14,7 +14,7 @@ Rectangle {
     color: Style.footing
     radius: Style.pixelated ? 0 : 14
     border.width: hot ? 2 : 1
-    border.color: hot ? Style.alert : Outfit.shade(0.17)
+    border.color: hot ? Style.skin.alarm : Outfit.shade(0.17)
 
     Column {
         id: stack
@@ -33,7 +33,7 @@ Rectangle {
                 elide: Text.ElideRight
                 font.pixelSize: 20
                 font.weight: Font.Bold
-                color: root.hot ? Style.alert : Style.skin.ink
+                color: root.hot ? Style.skin.alarm : Style.skin.ink
                 text: root.title
             }
             KitLabel {

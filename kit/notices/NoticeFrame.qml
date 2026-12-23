@@ -10,7 +10,7 @@ Item {
     required property bool timed
     required property string title
     required property string aside
-    readonly property color ink: hot ? Style.alert : Style.skin.glow
+    readonly property color ink: hot ? Style.skin.alarm : Style.skin.glow
 
     Loader {
         anchors.fill: parent

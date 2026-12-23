@@ -31,6 +31,7 @@ Theme {
         ink: "#ffffff"
         dim: "#b9c8f5"
         glow: "#ffd45e"
+        alarm: "#ffa0a8"
         sky: "#ffffff"
         skyDim: "#c9d3f2"
         skyShade: Qt.alpha("#050816", 0.85)

@@ -22,7 +22,7 @@ Column {
         model: root.departure.warnings
         delegate: Line {
             required property string modelData
-            color: Style.alert
+            color: Style.skin.alarm
             text: modelData
         }
     }

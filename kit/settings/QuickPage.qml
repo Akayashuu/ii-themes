@@ -83,7 +83,7 @@ Sheet {
                         anchors.horizontalCenter: parent.horizontalCenter
                         name: "warning"
                         iconSize: 26
-                        color: Style.alert
+                        color: Style.skin.alarm
                     }
                     KitLabel {
                         width: parent.width

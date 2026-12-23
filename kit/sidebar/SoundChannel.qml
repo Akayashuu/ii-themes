@@ -77,7 +77,7 @@ Item {
                 readonly property real rank: (root.count - index) / root.count
                 readonly property bool filled: rank <= root.volume + 0.5 / root.count
                 readonly property bool sounding: filled && !root.muted && rank <= root.volume * root.peak
-                readonly property color ink: rank > 0.9 ? Style.alert : root.skin.glow
+                readonly property color ink: rank > 0.9 ? root.skin.alarm : root.skin.glow
                 y: index * 10
                 width: track.width
                 height: 8

@@ -63,7 +63,7 @@ Plate {
             radius: root.skin.radius
             color: Style.barGround
             border.width: Math.max(1, root.skin.border)
-            border.color: root.refused ? Style.alert : root.skin.edge
+            border.color: root.refused ? root.skin.alarm : root.skin.edge
         }
         Item {
             id: hold
@@ -89,7 +89,7 @@ Plate {
             enabled: !root.checking
             lit: true
             lively: false
-            tone: root.refused ? Style.alert : root.skin.glow
+            tone: root.refused ? root.skin.alarm : root.skin.glow
             icon: guard.wanted?.icon ?? (root.controlled ? "coffee" : "arrow_right_alt")
             onClicked: root.context.tryUnlock()
         }

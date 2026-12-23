@@ -41,7 +41,7 @@ Item {
         relief: root.relief
 
         Loader {
-            y: Math.max(0, Math.min(52, landscape.height - height))
+            y: plan.railed ? plan.crown - height : Math.max(0, Math.min(52, landscape.height - height))
             width: parent.width
             height: 90
             active: !Style.panoramic

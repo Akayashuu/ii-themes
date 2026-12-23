@@ -26,7 +26,7 @@ Item {
                 color: Style.skin.plate
                 radius: Style.skin.radius
                 border.width: Style.skin.border
-                border.color: hot ? Style.alert : Style.skin.edge
+                border.color: hot ? Style.skin.alarm : Style.skin.edge
             }
         }
     }
@@ -49,7 +49,7 @@ Item {
                 elide: Text.ElideRight
                 font.pixelSize: 11
                 font.weight: Font.Bold
-                color: root.hot ? Style.alert : root.skin.glow
+                color: root.hot ? root.skin.alarm : root.skin.glow
                 text: root.title
             }
             KitLabel {

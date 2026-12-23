@@ -25,7 +25,7 @@ Panorama {
         anchors.rightMargin: 15
         y: 15
         text: root.plea.stateLabel
-        color: root.plea.refused ? Style.alert : root.skin.skyDim
+        color: root.plea.refused ? root.skin.alarm : root.skin.skyDim
         shade: root.skin.skyShade
     }
 

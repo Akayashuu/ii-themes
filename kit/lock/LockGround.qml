@@ -6,7 +6,7 @@ Item {
     required property string verdict
     required property bool refused
     required property rect face
-    readonly property color accent: refused ? Style.alert : Style.skin.glow
+    readonly property color accent: refused ? Style.skin.alarm : Style.skin.glow
 
     Loader {
         anchors.fill: parent

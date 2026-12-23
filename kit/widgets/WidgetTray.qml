@@ -95,7 +95,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 name: Battery.isCharging ? "battery_charging_full" : "battery_full"
                 iconSize: 20
-                color: Battery.isLowAndNotCharging ? Style.alert : Style.skin.glow
+                color: Battery.isLowAndNotCharging ? Style.skin.alarm : Style.skin.glow
             }
             KitLabel {
                 anchors.verticalCenter: parent.verticalCenter

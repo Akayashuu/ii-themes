@@ -29,7 +29,7 @@ Column {
             anchors.rightMargin: 8
             elide: Text.ElideRight
             font.weight: Font.Bold
-            color: root.critical ? Style.alert : root.skin.glow
+            color: root.critical ? root.skin.alarm : root.skin.glow
             text: root.application
         }
         KitLabel {
@@ -49,7 +49,7 @@ Column {
             elide: Text.ElideRight
             font.pixelSize: 14
             font.weight: Font.Bold
-            color: root.critical && root.compact ? Style.alert : root.skin.ink
+            color: root.critical && root.compact ? root.skin.alarm : root.skin.ink
             text: root.latest?.summary ?? ""
         }
         KitLabel {

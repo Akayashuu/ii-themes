@@ -59,7 +59,7 @@ Field {
         visible: root.wrong && !field.typing
         height: Style.controlHeight
         verticalAlignment: Text.AlignVCenter
-        color: Style.alert
+        color: Style.skin.alarm
         text: Lang.tr("Six hexadecimal digits, for example #df633a")
     }
 }

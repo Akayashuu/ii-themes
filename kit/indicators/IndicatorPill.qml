@@ -33,7 +33,7 @@ Item {
             anchors.right: figure.left
             anchors.rightMargin: 12
             anchors.verticalCenter: parent.verticalCenter
-            ink: root.source.vitals.stormy ? Style.alert : Style.skin.glow
+            ink: root.source.vitals.stormy ? Style.skin.alarm : Style.skin.glow
             ratio: root.source.silent ? 0 : root.source.shown
         }
         KitLabel {
@@ -45,7 +45,7 @@ Item {
             horizontalAlignment: Text.AlignRight
             font.pixelSize: 15
             font.weight: Font.Bold
-            color: root.source.vitals.stormy ? Style.alert : Style.skin.ink
+            color: root.source.vitals.stormy ? Style.skin.alarm : Style.skin.ink
             text: root.source.figure
         }
     }

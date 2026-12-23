@@ -68,7 +68,7 @@ Item {
         Slab {
             anchors.fill: parent
             raised: false
-            color: Qt.tint(Style.barGround, Qt.alpha(root.notice && Notices.isCritical(root.notice) ? Style.alert : root.skin.ink, 0.12))
+            color: Qt.tint(Style.barGround, Qt.alpha(root.notice && Notices.isCritical(root.notice) ? root.skin.alarm : root.skin.ink, 0.12))
         }
 
         Column {

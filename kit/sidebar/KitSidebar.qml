@@ -123,7 +123,7 @@ FocusScope {
                 KitButton {
                     icon: "power_settings_new"
                     hint: Lang.tr("Session")
-                    tone: Style.alert
+                    tone: Style.skin.alarm
                     onClicked: GlobalStates.sessionOpen = true
                 }
             }

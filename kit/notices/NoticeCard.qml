@@ -131,7 +131,7 @@ Item {
             x: root.margin
             y: parent.height - root.margin - height
             width: parent.width - root.margin * 2
-            ink: root.critical ? Style.alert : Style.skin.glow
+            ink: root.critical ? Style.skin.alarm : Style.skin.glow
             ratio: root.countdown.ratio
         }
     }

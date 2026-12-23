@@ -76,7 +76,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 elide: Text.ElideRight
                 font.weight: Font.Bold
-                color: root.critical ? Style.alert : root.skin.glow
+                color: root.critical ? root.skin.alarm : root.skin.glow
                 text: root.group?.appName || Lang.tr("System")
             }
             KitLabel {

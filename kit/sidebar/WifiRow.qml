@@ -95,7 +95,7 @@ SideRow {
             visible: root.network.active
             icon: "close"
             text: Lang.tr("Disconnect")
-            tone: Style.alert
+            tone: Style.skin.alarm
             onClicked: Network.disconnectWifiNetwork()
         }
     }

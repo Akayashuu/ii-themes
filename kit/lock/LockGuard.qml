@@ -45,7 +45,7 @@ Item {
         LockFact {
             icon: Battery.isCharging ? "battery_charging_full" : "battery_full"
             text: Battery.available ? Lang.percent(Math.round(Battery.percentage * 100)) : ""
-            tone: Battery.isLowAndNotCharging ? Style.alert : Style.skin.ink
+            tone: Battery.isLowAndNotCharging ? Style.skin.alarm : Style.skin.ink
         }
         SysTray {
             anchors.verticalCenter: parent.verticalCenter

@@ -18,7 +18,7 @@ SideRow {
         KitLabel {
             anchors.verticalCenter: parent?.verticalCenter
             visible: root.charge >= 0
-            color: root.charge <= 15 ? Style.alert : root.skin.ink
+            color: root.charge <= 15 ? root.skin.alarm : root.skin.ink
             text: Lang.percent(root.charge)
         },
         Meter {
@@ -27,7 +27,7 @@ SideRow {
             width: 38
             height: 9
             ratio: root.charge / 100
-            ink: root.charge <= 15 ? Style.alert : root.skin.glow
+            ink: root.charge <= 15 ? root.skin.alarm : root.skin.glow
         },
         KitIcon {
             anchors.verticalCenter: parent?.verticalCenter

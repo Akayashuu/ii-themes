@@ -57,7 +57,7 @@ Item {
 
         Meter {
             width: parent.width
-            ink: root.source.vitals.stormy ? Style.alert : Style.skin.glow
+            ink: root.source.vitals.stormy ? Style.skin.alarm : Style.skin.glow
             ratio: root.source.silent ? 0 : root.source.shown
         }
     }

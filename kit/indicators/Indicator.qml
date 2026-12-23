@@ -20,7 +20,7 @@ Item {
         stormy: value > 1
     })
 
-    readonly property color tone: vitals.stormy ? Style.alert : silent ? skin.dim : skin.glow
+    readonly property color tone: vitals.stormy ? Style.skin.alarm : silent ? skin.dim : skin.glow
     readonly property string figure: `${Math.round(value * 100)}`
 
     implicitWidth: panel.implicitWidth
