@@ -6,13 +6,14 @@ Item {
     property color color: Style.barGround
     property bool pressed: false
     property bool raised: true
+    property real rounding: Style.skin.radius || Style.radius
     readonly property int notch: Style.pixelated && Style.skin.radius < 4 ? 3 : 0
     readonly property color shade: Qt.darker(color, 1.45)
 
     Rectangle {
         visible: root.notch === 0
         anchors.fill: parent
-        radius: Math.min(Style.skin.radius || Style.radius, root.height / 2)
+        radius: Math.min(root.rounding, root.height / 2)
         color: root.color
     }
 
