@@ -10,6 +10,9 @@ Theme {
     card: "#212121"
     accent: "#19c37d"
     text: "#ececec"
+    bar: BarLayout {
+        form: "islands"
+    }
     definition: 1440
     pixelated: false
 

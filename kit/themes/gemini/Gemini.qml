@@ -9,6 +9,9 @@ Theme {
     accent: "#6c9bff"
     text: "#e3e8f4"
     focalHeight: 135
+    bar: BarLayout {
+        form: "islands"
+    }
     outlook: "promethee"
     pixelated: false
 

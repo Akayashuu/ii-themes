@@ -9,6 +9,9 @@ Theme {
     accent: "#9b8cff"
     text: "#e6e3f7"
     focalHeight: 115
+    bar: BarLayout {
+        form: "horizon"
+    }
     skyline: 0.78
 
     readonly property var rocketFrames: [

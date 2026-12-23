@@ -9,6 +9,9 @@ Theme {
     accent: "#55c2f0"
     text: "#dbe5ef"
     focalHeight: 185
+    bar: BarLayout {
+        form: "horizon"
+    }
 
     readonly property var orcaFrames: [
         [

@@ -9,6 +9,9 @@ Theme {
     accent: "#f0f0f0"
     text: "#f0f0f0"
     focalHeight: 168
+    bar: BarLayout {
+        form: "capsule"
+    }
 
     skin: Skin {
         plate: "#0a0a0a"

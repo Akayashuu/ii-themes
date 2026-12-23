@@ -11,6 +11,9 @@ Theme {
     accent: "#d97757"
     text: "#f0eee6"
     focalHeight: 190
+    bar: BarLayout {
+        form: "islands"
+    }
 
     readonly property var critterFrames: [
         [

@@ -35,9 +35,16 @@ Sheet {
             onPicked: wallpaper => Settings.save({ wallpaper })
         }
         PickRow {
-            name: Lang.tr("Vertical bar")
+            name: Lang.tr("Bar")
             value: root.values.barLook
-            options: root.looks
+            options: [
+                { value: "theme", text: Lang.tr("From the theme") },
+                { value: "strip", text: Lang.tr("Strip") },
+                { value: "islands", text: Lang.tr("Islands") },
+                { value: "horizon", text: Lang.tr("Horizon"), hint: Lang.tr("Melted into the wallpaper") },
+                { value: "capsule", text: Lang.tr("Capsule") },
+                { value: "ii", text: Lang.tr("Original") }
+            ]
             onPicked: barLook => Settings.save({ barLook })
         }
         PickRow {

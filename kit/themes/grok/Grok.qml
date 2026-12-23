@@ -10,9 +10,13 @@ Theme {
     accent: "#e8e8e8"
     text: "#f5f5f5"
     focalHeight: 108
+    bar: BarLayout {
+        form: "horizon"
+    }
 
     property color beam: "#ffffff"
     property color seam: "#3a3a3a"
+    property color dusk: "#ffffff"
     property real pallor: 1
     property var crew: ({ "#": "#8a8a8a", "w": "#f5f5f5", "k": "#1c1c1c", "g": "#ffffff" })
 
@@ -550,6 +554,17 @@ Theme {
             paintDisk(context, true);
             if (asleep)
                 paintSnore(context, 56, 5);
+        }
+    }
+
+    Override {
+        slot: "bar.horizon"
+
+        Brim {
+            tint: theme.dusk
+            blaze: theme.beam
+            frames: theme.astronautFrames
+            crew: theme.crew
         }
     }
 

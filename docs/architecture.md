@@ -45,7 +45,7 @@ The three meet in `modules.json`, written at installation.
 
 Every animation shares one metronome, `Pulse`, so that things that move together are drawn in the same frame. A component asks for its rhythm with `Beat { interval: 90; onTriggered: … }` instead of a repeating `Timer`. A `Beat` falls silent by itself when animations are turned off, and the metronome stops when nothing listens.
 
-A window that holds a layer (`layer.enabled`, `ClippingRectangle`, live `ShaderEffectSource`) is drawn twice per change. `BarBody` therefore uses one only for rounded corners.
+A window that holds a layer (`layer.enabled`, `ClippingRectangle`, live `ShaderEffectSource`) is drawn twice per change. `BarBody` therefore uses one only for rounded corners, and the `islands` and `horizon` bars only around their scenery.
 
 ## Foreign content
 

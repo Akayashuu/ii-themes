@@ -6,6 +6,7 @@ Dress {
     property bool followsShell: false
     property Skin skin: Skin {}
     property TerminalPrompt prompt: TerminalPrompt {}
+    property BarLayout bar: BarLayout {}
     property string outlook: "machines"
     property real skyline: 0.7
     property int definition: 480

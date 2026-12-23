@@ -8,6 +8,9 @@ Theme {
     card: "#070d1f"
     accent: "#5b7cff"
     text: "#e2e8ff"
+    bar: BarLayout {
+        form: "islands"
+    }
 
     readonly property var whaleFrames: [
         [

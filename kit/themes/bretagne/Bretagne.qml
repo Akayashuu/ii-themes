@@ -9,6 +9,9 @@ Theme {
     accent: "#8fc7c9"
     text: "#f2f4f4"
     focalHeight: 98
+    bar: BarLayout {
+        form: "horizon"
+    }
 
     skin: Skin {
         frame: ["#f1f1ec", "#101417", "#f1f1ec"]

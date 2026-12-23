@@ -8,6 +8,9 @@ Theme {
     card: "#08080c"
     accent: "#6dff8a"
     text: "#eaf5ec"
+    bar: BarLayout {
+        form: "capsule"
+    }
 
     readonly property var invaderFrames: [
         [

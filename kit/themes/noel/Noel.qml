@@ -9,6 +9,9 @@ Theme {
     accent: "#4fc47f"
     text: "#f3f7f2"
     focalHeight: 145
+    bar: BarLayout {
+        form: "horizon"
+    }
     outlook: "promethee"
 
     readonly property var snowmanFrames: [

@@ -9,6 +9,9 @@ Theme {
     accent: "#a4d13f"
     text: "#e9f2d8"
     focalHeight: 195
+    bar: BarLayout {
+        form: "capsule"
+    }
 
     readonly property color glass: "#a9bf4c"
     readonly property color pen: "#1f2b10"

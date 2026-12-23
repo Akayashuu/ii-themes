@@ -9,6 +9,9 @@ Theme {
     accent: "#ff8ad1"
     text: "#eef0ff"
     focalHeight: 182
+    bar: BarLayout {
+        form: "islands"
+    }
 
     readonly property var flyingCatFrames: [
         [
