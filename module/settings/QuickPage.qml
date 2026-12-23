@@ -37,13 +37,12 @@ Sheet {
         }
     }
 
-    Plate {
-        width: parent.width
+    Panel {
         title: "Fond d'écran"
 
         Item {
             id: easel
-            readonly property bool stacked: width < 620
+            readonly property bool stacked: width < 600
             width: parent.width
             implicitHeight: stacked ? controls.y + controls.height : Math.max(preview.height, controls.height)
 
@@ -51,7 +50,7 @@ Sheet {
                 id: preview
                 width: easel.stacked ? parent.width : Math.min(380, parent.width * 0.45)
                 height: Math.round(width * 9 / 16)
-                color: Qt.tint(Style.barGround, Qt.alpha(Style.skin.ink, 0.1))
+                color: Outfit.shade(0.14)
                 clip: true
 
                 Image {
@@ -95,8 +94,8 @@ Sheet {
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideMiddle
-                        font.pixelSize: 11
-                        color: Style.skin.dim
+                        font.pixelSize: Style.noteSize
+                        color: Style.noteInk
                         text: root.picture
                     }
                 }
@@ -104,10 +103,10 @@ Sheet {
 
             Column {
                 id: controls
-                x: easel.stacked ? 0 : preview.width + 14
-                y: easel.stacked ? preview.height + 10 : 0
+                x: easel.stacked ? 0 : preview.width + 20
+                y: easel.stacked ? preview.height + 14 : 0
                 width: parent.width - x
-                spacing: 8
+                spacing: 14
 
                 Picker {
                     width: parent.width
@@ -121,13 +120,13 @@ Sheet {
                 KitLabel {
                     width: parent.width
                     wrapMode: Text.Wrap
-                    font.pixelSize: 12
-                    color: Style.skin.dim
+                    font.pixelSize: Style.noteSize
+                    color: Style.noteInk
                     text: root.scenic ? "Le décor suit le thème. Choisir une image la remplacera." : "L'image choisie sert aussi à calculer les couleurs des applications."
                 }
                 Flow {
                     width: parent.width
-                    spacing: 6
+                    spacing: 8
 
                     SideButton {
                         icon: "image_search"
@@ -165,10 +164,9 @@ Sheet {
         }
     }
 
-    Plate {
-        width: parent.width
-        place: 1
+    Panel {
         title: "Couleurs des applications"
+        note: "Pour les fenêtres et panneaux qui ne suivent pas le thème."
 
         PickRow {
             name: "Mode"
@@ -204,9 +202,7 @@ Sheet {
         }
     }
 
-    Plate {
-        width: parent.width
-        place: 2
+    Panel {
         title: "Barre et écran"
 
         PickRow {

@@ -30,6 +30,13 @@ Singleton {
     readonly property color barGlow: dressed ? skin.glow : Appearance.m3colors.m3primary
     readonly property color barDim: dressed ? skin.dim : Appearance.colors.colOnSurfaceVariant
     readonly property color barSoft: dressed ? Qt.tint(barGround, Qt.alpha(skin.ink, 0.74)) : Appearance.colors.colOnSurfaceVariant
+    property bool roomy: false
+    readonly property int bodySize: roomy ? 16 : 13
+    readonly property int actionSize: roomy ? 15 : 12
+    readonly property int noteSize: roomy ? 14 : 11
+    readonly property int controlHeight: roomy ? 38 : 30
+    readonly property color footing: roomy ? Qt.tint(barGround, Qt.alpha(skin.ink, 0.07)) : barGround
+    readonly property color noteInk: roomy ? Qt.tint(barGround, Qt.alpha(skin.ink, 0.78)) : skin.dim
     readonly property bool animated: Settings.values.animations !== false
     readonly property real radius: pixelated ? 0 : Appearance.rounding.small
     readonly property color card: theme.card
@@ -45,6 +52,8 @@ Singleton {
     readonly property color positive: theme.positive
     readonly property color accent: Settings.values.accent || theme.accent
     readonly property string family: {
+        if (roomy)
+            return Config.options.appearance.fonts.main;
         if (theme.family)
             return theme.family;
         if (pixelated)

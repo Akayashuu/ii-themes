@@ -5,7 +5,7 @@ StyledText {
     property bool caps: false
     textFormat: Text.PlainText
     font.family: Style.family
-    font.pixelSize: caps ? 11 : 13
+    font.pixelSize: caps ? Style.noteSize : Style.bodySize
     font.weight: caps ? Font.DemiBold : Font.Normal
     font.letterSpacing: caps ? 0.6 : 0
     font.capitalization: caps ? Font.AllUppercase : Font.MixedCase

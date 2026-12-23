@@ -142,9 +142,16 @@ Les pages Wi-Fi, Bluetooth, Son, Micro et Veilleuse s'ouvrent dans le même déc
 
 ### Paramètres
 
-`Super+I` ouvre les Paramètres aux couleurs du thème. La première page, Thème, règle le kit sans passer par le fichier : choix du thème sur vignettes, tirage au hasard, couleur d'accent, animations, barre, panneau, fond d'écran, vue d'ensemble, modules et mesures. Un clic s'applique tout de suite et ne touche pas aux autres clés de `config.json`. Si le fichier contient une erreur, la page le signale et n'écrit rien.
+`Super+I` ouvre les Paramètres aux couleurs du thème. Les textes y sont plus grands qu'ailleurs, dans la police d'ii et sur des panneaux pleins.
 
-Les autres pages sont celles d'ii, avec les mêmes réglages. `Ctrl+Page suivante` et `Ctrl+Page précédente` passent de l'une à l'autre.
+| Page | Contenu |
+|---|---|
+| Galerie | tous les thèmes en vignettes, filtrés par famille, thème suivant ou précédent, tirage au hasard |
+| Habillage | ce qui suit le thème (fond d'écran, barre, panneau, vue d'ensemble, cette fenêtre), couleur d'accent, animations, barre, fenêtre des machines |
+| Rapide | fond d'écran, couleurs des applications, position de la barre |
+| Les autres | les pages d'ii, avec les mêmes réglages |
+
+Un clic s'applique tout de suite et ne touche pas aux autres clés de `config.json`. Si le fichier contient une erreur, la page le signale et n'écrit rien. `Ctrl+Page suivante` et `Ctrl+Page précédente` passent d'une page à l'autre.
 
 `"settings": "ii"` remet la fenêtre d'origine. Pour revenir, `ii-machines edit` ouvre le fichier et `"theme"` rétablit celle du kit.
 
@@ -192,7 +199,7 @@ ii-machines apply
 ii-machines theme aurore
 ```
 
-Le fichier créé dans `~/.config/ii-machines/themes` contient déjà un panorama animé, visible dans les cinq popups. Il est aussi réinstallé à chaque sauvegarde du dossier. Dans les Paramètres, un thème personnel est représenté par ses couleurs. Un thème qui ne compile pas est laissé de côté avec une notification, les autres restent. Pour l'ajouter au dépôt, il suffit de le déplacer dans `module/themes`, avec une vignette du même nom, en minuscules, dans `module/settings/thumbs`.
+Le fichier créé dans `~/.config/ii-machines/themes` contient déjà un panorama animé, visible dans les cinq popups. Il est aussi réinstallé à chaque sauvegarde du dossier. Dans les Paramètres, un thème personnel est représenté par ses couleurs. Un thème qui ne compile pas est laissé de côté avec une notification, les autres restent. Pour l'ajouter au dépôt, il suffit de le déplacer dans `module/themes`, avec une vignette de 640 x 360 du même nom, en minuscules, dans `module/settings/thumbs`, et de l'ajouter à une famille dans `module/settings/Gallery.qml` (sans famille, il apparaît sous Perso).
 
 Un thème minimal ne donne que ses couleurs :
 

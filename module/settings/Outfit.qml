@@ -20,17 +20,17 @@ Singleton {
         m3surfaceDim: shade(0),
         m3surfaceBright: shade(0.22),
         m3surfaceContainerLowest: shade(0),
-        m3surfaceContainerLow: shade(0.05),
-        m3surfaceContainer: shade(0.09),
-        m3surfaceContainerHigh: shade(0.14),
-        m3surfaceContainerHighest: shade(0.2),
+        m3surfaceContainerLow: shade(0.12),
+        m3surfaceContainer: shade(0.18),
+        m3surfaceContainerHigh: shade(0.2),
+        m3surfaceContainerHighest: shade(0.26),
         m3surfaceVariant: shade(0.2),
         m3surfaceTint: skin.glow,
         m3onSurface: shade(1),
-        m3onSurfaceVariant: shade(0.8),
+        m3onSurfaceVariant: shade(0.86),
         m3inverseSurface: shade(1),
         m3inverseOnSurface: shade(0),
-        m3outline: shade(0.55),
+        m3outline: shade(0.74),
         m3outlineVariant: shade(0.28),
         m3primary: skin.glow,
         m3onPrimary: skin.facing(skin.glow),
@@ -39,7 +39,7 @@ Singleton {
         m3inversePrimary: glint(0.5),
         m3secondary: glint(0.7),
         m3onSecondary: shade(0),
-        m3secondaryContainer: shade(0.16),
+        m3secondaryContainer: shade(0.2),
         m3onSecondaryContainer: shade(1),
         m3tertiary: skin.rise,
         m3onTertiary: skin.facing(skin.rise),
@@ -90,20 +90,13 @@ Singleton {
     }
 
     Instantiator {
-        model: ["main", "title", "numbers"]
+        model: [["smaller", 14], ["smallie", 15], ["small", 16], ["normal", 17], ["large", 18], ["larger", 20], ["huge", 24], ["hugeass", 24]]
         delegate: Binding {
-            required property string modelData
+            required property var modelData
             when: root.worn
-            target: Appearance.font.family
-            property: modelData
-            value: Style.family
+            target: Appearance.font.pixelSize
+            property: modelData[0]
+            value: modelData[1]
         }
-    }
-
-    Binding {
-        when: root.worn
-        target: Appearance.font.pixelSize
-        property: "small"
-        value: 13
     }
 }

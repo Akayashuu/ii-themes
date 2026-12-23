@@ -8,7 +8,7 @@ Flow {
 
     signal picked(var value)
 
-    spacing: 6
+    spacing: 8
 
     Repeater {
         model: root.options

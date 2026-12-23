@@ -14,7 +14,7 @@ Item {
     property real unfolding: open ? 1 : 0
     readonly property var skin: Style.skin
     readonly property bool hovered: area.containsMouse
-    readonly property color ground: Qt.tint(Style.barGround, Qt.alpha(skin.ink, area.enabled && hovered ? 0.2 : 0.1))
+    readonly property color ground: Qt.tint(Style.footing, Qt.alpha(skin.ink, area.enabled && hovered ? 0.2 : 0.1))
 
     signal clicked()
 
@@ -42,7 +42,7 @@ Item {
     MouseArea {
         id: area
         width: parent.width
-        height: 46
+        height: Style.roomy ? 62 : 46
         enabled: !root.hollow
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
@@ -50,7 +50,7 @@ Item {
 
         Item {
             id: badge
-            x: 6
+            x: Style.roomy ? 12 : 6
             anchors.verticalCenter: parent.verticalCenter
             width: 34
             height: 34
@@ -71,7 +71,7 @@ Item {
 
         Column {
             anchors.verticalCenter: parent.verticalCenter
-            x: badge.x + badge.width + 10
+            x: badge.x + badge.width + (Style.roomy ? 14 : 10)
             width: tail.x - x - 8
             spacing: 1
 
@@ -86,8 +86,8 @@ Item {
                 width: parent.width
                 visible: text !== ""
                 elide: Text.ElideRight
-                font.pixelSize: 11
-                color: root.lit ? root.skin.glow : root.skin.dim
+                font.pixelSize: Style.noteSize
+                color: root.lit && !Style.roomy ? root.skin.glow : Style.noteInk
                 text: root.note
             }
         }
@@ -95,7 +95,7 @@ Item {
 
     Row {
         id: tail
-        x: root.width - width - 10
+        x: root.width - width - (Style.roomy ? 16 : 10)
         y: (area.height - height) / 2
         spacing: 9
     }

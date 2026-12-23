@@ -10,13 +10,13 @@ MouseArea {
     property bool lit: false
     property bool lively: lit
     property bool quiet: false
-    property color ground: Style.barGround
+    property color ground: Style.footing
     property color tone: Style.skin.glow
     readonly property bool hovered: containsMouse
     readonly property color face: lit ? Style.skin.facing(tone) : Style.skin.ink
 
-    implicitWidth: line.implicitWidth + (text === "" ? 14 : 20)
-    implicitHeight: 30
+    implicitWidth: line.implicitWidth + (text === "" ? Style.controlHeight - 16 : Style.controlHeight - 10)
+    implicitHeight: Style.controlHeight
     opacity: enabled ? 1 : 0.4
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
@@ -45,7 +45,7 @@ MouseArea {
         KitLabel {
             anchors.verticalCenter: parent.verticalCenter
             visible: root.text !== ""
-            font.pixelSize: 12
+            font.pixelSize: Style.actionSize
             font.weight: Font.DemiBold
             color: root.face
             text: root.text

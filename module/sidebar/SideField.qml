@@ -12,9 +12,9 @@ Slab {
     signal submitted()
     signal abandoned()
 
-    implicitHeight: 28
+    implicitHeight: Style.roomy ? Style.controlHeight : 28
     raised: false
-    color: Qt.tint(Style.barGround, Qt.alpha(Style.skin.ink, typing ? 0.2 : 0.1))
+    color: Qt.tint(Style.footing, Qt.alpha(Style.skin.ink, typing ? 0.2 : 0.1))
 
     function take() {
         input.forceActiveFocus();
@@ -31,7 +31,7 @@ Slab {
         echoMode: masked ? TextInput.Password : TextInput.Normal
         inputMethodHints: masked ? Qt.ImhSensitiveData : Qt.ImhNone
         font.family: Style.family
-        font.pixelSize: 13
+        font.pixelSize: Style.bodySize
         color: Style.skin.ink
         onAccepted: root.submitted()
         Keys.onEscapePressed: event => {
@@ -44,7 +44,7 @@ Slab {
         KitLabel {
             anchors.verticalCenter: parent.verticalCenter
             visible: input.text === ""
-            color: Style.skin.dim
+            color: Style.noteInk
             text: root.label
         }
     }

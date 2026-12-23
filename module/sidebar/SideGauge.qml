@@ -13,7 +13,7 @@ Item {
     signal moved(real ratio)
 
     width: parent?.width ?? 0
-    implicitHeight: 40
+    implicitHeight: Style.roomy ? 54 : 40
     opacity: enabled ? 1 : 0.4
 
     function aim(position) {
@@ -39,15 +39,15 @@ Item {
     KitLabel {
         anchors.right: parent.right
         y: 2
-        color: Style.skin.dim
+        color: Style.noteInk
         text: root.value
     }
     Meter {
         id: meter
         x: 36
-        y: 24
+        y: Style.roomy ? 34 : 24
         width: parent.width - x
-        height: 12
+        height: Style.roomy ? 14 : 12
         ratio: root.ratio
         ink: root.ink
     }

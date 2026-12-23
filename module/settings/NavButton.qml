@@ -11,7 +11,7 @@ MouseArea {
     property bool slim: false
     readonly property color face: lit ? Style.skin.facing(Style.skin.glow) : Style.skin.ink
 
-    implicitHeight: 38
+    implicitHeight: 44
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
 
@@ -19,24 +19,24 @@ MouseArea {
         anchors.fill: parent
         opacity: root.lit || root.containsMouse ? 1 : 0
         pressed: root.pressed
-        color: root.lit ? Style.skin.glow : Qt.tint(Style.barGround, Qt.alpha(Style.skin.ink, 0.16))
+        color: root.lit ? Style.skin.glow : Outfit.shade(0.18)
     }
 
     KitIcon {
-        x: root.slim ? (root.width - width) / 2 : 21 - width / 2
+        x: root.slim ? (root.width - width) / 2 : 24 - width / 2
         anchors.verticalCenter: parent.verticalCenter
         name: root.icon
-        iconSize: 20
+        iconSize: 22
         lively: false
         color: root.face
     }
     KitLabel {
         visible: !root.slim
-        x: 42
+        x: 48
         width: parent.width - x - 8
         anchors.verticalCenter: parent.verticalCenter
         elide: Text.ElideRight
-        font.weight: Font.DemiBold
+        font.weight: root.lit ? Font.Bold : Font.Medium
         color: root.face
         text: root.text
     }

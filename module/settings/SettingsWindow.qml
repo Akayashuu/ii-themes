@@ -3,39 +3,38 @@ import QtQuick.Controls
 import Quickshell
 import qs.modules.common
 import qs.modules.common.functions
+import qs.modules.common.widgets
 import qs.modules.kit.core
 import qs.modules.kit.sidebar
-import qs.modules.kit.wallpaper
 
 ApplicationWindow {
     id: root
     property int current: 0
     property int shown: 0
     property bool copied: false
-    readonly property var skin: Style.skin
-    readonly property bool slim: width < 1000
-    readonly property int skyline: Math.min(Style.panoramic ? skin.clearing : 142, Math.round(height * 0.3))
+    readonly property bool slim: width < 1040
     readonly property string iiConfig: FileUtils.trimFileProtocol(Directories.shellConfigPath)
     readonly property string configPath: pages[current].own ? Settings.path : iiConfig
     readonly property var pages: [
-        { name: "Thème", icon: "palette", content: themePage, own: true },
-        { name: "Rapide", icon: "bolt", content: quickPage },
-        { name: "Général", icon: "apps", source: "GeneralConfig" },
-        { name: "Barre", icon: "video_settings", source: "BarConfig" },
-        { name: "Fond d'écran", icon: "wallpaper", source: "BackgroundConfig" },
-        { name: "Interface", icon: "desktop_windows", source: "InterfaceConfig" },
-        { name: "Services", icon: "settings", source: "ServicesConfig" },
-        { name: "Avancé", icon: "handyman", source: "AdvancedConfig" },
-        { name: "À propos", icon: "info", source: "About" }
+        { group: "Thème", name: "Galerie", icon: "palette", content: themePage, own: true },
+        { name: "Habillage", icon: "tune", content: outfitPage, own: true, note: "Ce qui porte le thème, et comment." },
+        { group: "Système", name: "Rapide", icon: "bolt", content: quickPage, note: "Les réglages qu'on change le plus souvent." },
+        { name: "Général", icon: "apps", source: "GeneralConfig", note: "Son, batterie, langue et heure." },
+        { name: "Barre", icon: "video_settings", source: "BarConfig", note: "Position, icônes et boutons." },
+        { name: "Fond d'écran", icon: "wallpaper", source: "BackgroundConfig", note: "Mouvement, horloge et météo." },
+        { name: "Interface", icon: "desktop_windows", source: "InterfaceConfig", note: "Dock, verrouillage, panneaux et vue d'ensemble." },
+        { name: "Services", icon: "settings", source: "ServicesConfig", note: "IA, musique, réseau et recherche." },
+        { name: "Avancé", icon: "handyman", source: "AdvancedConfig", note: "Couleurs générées pour les autres applications." },
+        { name: "À propos", icon: "info", source: "About", note: "Le système et ses liens utiles." }
     ]
 
     visible: true
     title: "illogical-impulse Settings"
     minimumWidth: 880
     minimumHeight: 500
-    width: 1180
-    height: 860
-    color: Style.card
+    width: 1280
+    height: 880
+    color: Outfit.base
     font.family: Style.family
     onClosing: {
         Settings.flush();
@@ -43,6 +42,7 @@ ApplicationWindow {
     }
     onCurrentChanged: turning.restart()
     Component.onCompleted: {
+        Style.roomy = true;
         Outfit.worn = true;
         Config.readWriteDelay = 0;
     }
@@ -63,6 +63,10 @@ ApplicationWindow {
     Component {
         id: themePage
         ThemePage {}
+    }
+    Component {
+        id: outfitPage
+        OutfitPage {}
     }
     Component {
         id: quickPage
@@ -110,81 +114,29 @@ ApplicationWindow {
         }
     }
 
-    Panorama {
+    Rectangle {
         anchors.fill: parent
-        radius: 0
-        vitals: Climate.vitals
-        relief: Climate.relief
-        module: "sidebar"
+        color: Outfit.base
 
-        Loader {
-            y: 52
-            width: parent.width
-            height: 90
-            active: !Style.panoramic
-            sourceComponent: KitScene {
-                module: "sidebar"
-                vitals: Climate.vitals
-            }
-        }
-
-        PixelText {
-            x: 22
-            y: 20
-            text: "Paramètres"
-            color: root.skin.sky
-            shade: root.skin.skyShade
-        }
-        PixelText {
-            x: 22
-            y: 46
-            pixelSize: 4
-            text: root.pages[root.current].name
-            color: root.skin.sky
-            shade: root.skin.skyShade
-        }
-
-        Row {
-            anchors.right: parent.right
-            anchors.rightMargin: 16
-            y: 14
-            spacing: 6
-
-            SideButton {
-                icon: "edit"
-                text: "Fichier de configuration"
-                hint: `Ouvrir ${root.configPath}`
-                onClicked: Qt.openUrlExternally(`file://${root.configPath}`)
-            }
-            SideButton {
-                icon: root.copied ? "check" : "content_copy"
-                text: root.copied ? "Copié" : "Copier le chemin"
-                hint: root.configPath
-                onClicked: {
-                    Quickshell.clipboardText = root.configPath;
-                    root.copied = true;
-                    forgetting.restart();
-                }
-            }
-            SideButton {
-                visible: Config.options.windows.showTitlebar
-                icon: "close"
-                hint: "Fermer"
-                tone: Style.alert
-                onClicked: root.close()
-            }
-        }
-
-        Plate {
+        Rectangle {
             id: rail
-            x: 16
-            y: root.skyline
-            width: root.slim ? 42 + root.skin.padding * 2 : 200
-            height: Math.min(implicitHeight, parent.height - y - 16)
+            width: root.slim ? 68 : 236
+            height: parent.height
+            color: Outfit.shade(0.04)
 
-            Sheet {
-                width: parent.width
-                height: Math.min(contentHeight, root.height - root.skyline - 16 - root.skin.padding * 2)
+            Rectangle {
+                anchors.right: parent.right
+                width: 1
+                height: parent.height
+                color: Outfit.shade(0.17)
+            }
+
+            StyledFlickable {
+                x: 12
+                y: 12
+                width: parent.width - 25
+                height: foot.y - y - 8
+                clip: true
                 contentHeight: entries.height
 
                 Column {
@@ -194,28 +146,126 @@ ApplicationWindow {
 
                     Repeater {
                         model: root.pages
-                        delegate: NavButton {
+                        delegate: Column {
+                            id: entry
                             required property var modelData
                             required property int index
                             width: entries.width
-                            icon: modelData.icon
-                            text: modelData.name
-                            slim: root.slim
-                            lit: root.current === index
-                            onClicked: root.current = index
+
+                            Item {
+                                visible: entry.modelData.group !== undefined
+                                width: parent.width
+                                height: root.slim ? entry.index === 0 ? 0 : 17 : 40
+
+                                KitLabel {
+                                    visible: !root.slim
+                                    x: 12
+                                    anchors.bottom: parent.bottom
+                                    anchors.bottomMargin: 8
+                                    font.pixelSize: Style.noteSize
+                                    font.weight: Font.DemiBold
+                                    color: Style.noteInk
+                                    text: entry.modelData.group ?? ""
+                                }
+                                Rectangle {
+                                    visible: root.slim && entry.index > 0
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: parent.width
+                                    height: 1
+                                    color: Outfit.shade(0.24)
+                                }
+                            }
+                            NavButton {
+                                width: parent.width
+                                icon: entry.modelData.icon
+                                text: entry.modelData.name
+                                slim: root.slim
+                                lit: root.current === entry.index
+                                onClicked: root.current = entry.index
+                            }
                         }
+                    }
+                }
+            }
+
+            Column {
+                id: foot
+                x: 12
+                y: parent.height - height - 12
+                width: parent.width - 25
+                spacing: 4
+
+                NavButton {
+                    width: parent.width
+                    icon: "edit"
+                    text: "Ouvrir la config"
+                    slim: root.slim
+                    onClicked: Qt.openUrlExternally(`file://${root.configPath}`)
+                }
+                NavButton {
+                    width: parent.width
+                    icon: root.copied ? "check" : "content_copy"
+                    text: root.copied ? "Chemin copié" : "Copier son chemin"
+                    slim: root.slim
+                    onClicked: {
+                        Quickshell.clipboardText = root.configPath;
+                        root.copied = true;
+                        forgetting.restart();
                     }
                 }
             }
         }
 
+        Banner {
+            id: banner
+            readonly property var page: root.pages[root.current]
+            anchors.left: rail.right
+            anchors.right: parent.right
+            height: implicitHeight
+            tall: root.current === 0
+            lead: Style.random ? "Au hasard, en ce moment" : "Thème actuel"
+            title: tall ? Gallery.labelOf(Style.name) : page.name
+            note: page.note ?? ""
+
+            SideButton {
+                icon: "chevron_left"
+                hint: "Thème précédent"
+                enabled: !Settings.invalid
+                onClicked: Gallery.step(-1)
+            }
+            SideButton {
+                icon: "chevron_right"
+                hint: "Thème suivant"
+                enabled: !Settings.invalid
+                onClicked: Gallery.step(1)
+            }
+            SideButton {
+                icon: "shuffle"
+                text: "Au hasard"
+                hint: "Change de thème tout seul"
+                lit: Style.random
+                enabled: !Settings.invalid
+                onClicked: Gallery.shuffle(!Style.random)
+            }
+        }
+
+        SideButton {
+            visible: Config.options.windows.showTitlebar
+            anchors.right: parent.right
+            anchors.margins: 14
+            anchors.top: parent.top
+            icon: "close"
+            hint: "Fermer"
+            onClicked: root.close()
+        }
+
         Loader {
             id: stage
             property real slide: 0
-            x: rail.x + rail.width + root.skin.gap
-            y: root.skyline + slide
-            width: parent.width - x - 16
-            height: parent.height - root.skyline
+            anchors.left: rail.right
+            anchors.right: parent.right
+            y: banner.height + slide
+            height: parent.height - banner.height
             active: Config.ready && Settings.ready
             sourceComponent: root.pages[root.shown].content ?? foreignPage
         }

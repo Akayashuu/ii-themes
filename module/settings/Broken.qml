@@ -2,7 +2,7 @@ import QtQuick
 import qs.modules.kit.core
 import qs.modules.kit.sidebar
 
-Plate {
+Panel {
     id: root
     visible: Settings.invalid
     hot: true

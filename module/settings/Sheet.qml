@@ -1,17 +1,18 @@
 import QtQuick
 import qs.modules.common.widgets
-import qs.modules.kit.core
 
 StyledFlickable {
     id: root
     default property alias content: stack.data
 
     clip: true
-    contentHeight: stack.implicitHeight + 16
+    contentHeight: stack.implicitHeight + 48
 
     Column {
         id: stack
-        width: root.width
-        spacing: Style.skin.gap
+        x: 28
+        y: 20
+        width: root.width - 56
+        spacing: 16
     }
 }
