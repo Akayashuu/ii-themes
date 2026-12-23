@@ -87,7 +87,11 @@ Cannot choose? `ii-themes theme random` draws one every time a popup opens, ever
 
 ![The overview in six themes](docs/overviews.webp)
 
-The sidebars, the search, the notifications, the lock screen, the session menu, the on-screen keyboard, the wallpaper picker and the Settings window follow too. So do the window borders, kitty, fuzzel and the GTK applications.
+**The terminal.** kitty wears the landscape, starship takes the shapes and colours of the theme, and each new window opens on an animated postcard.
+
+![The terminal in six themes](docs/terminals.webp)
+
+The sidebars, the search, the notifications, the lock screen, the session menu, the on-screen keyboard, the wallpaper picker and the Settings window follow too. So do the window borders, fuzzel and the GTK applications.
 
 ## Install
 

@@ -32,6 +32,11 @@ Theme {
             portfolio: Lang.tr("Jackpot")
         })
     }
+    prompt: TerminalPrompt {
+        edge: "blocks"
+        glyph: "●"
+        trouble: "○"
+    }
 
     component Rail: Item {
         id: rail

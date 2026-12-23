@@ -103,6 +103,9 @@ Theme {
             portfolio: Lang.tr("Koban chest")
         })
     }
+    prompt: TerminalPrompt {
+        glyph: "❀"
+    }
 
     Override {
         slot: "kit.backdrop"

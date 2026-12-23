@@ -87,7 +87,7 @@ A theme of the kit also needs its clip for the README, `docs/gallery/<name>.webp
 
 ```json
 {
-  "api": 2,
+  "api": 3,
   "title": "Aurora",
   "author": "Your name",
   "groups": ["Space"]
@@ -230,6 +230,30 @@ Override {
 `BarMark` is the base of `promethee.mark` and of the emblems of the extensions, a canvas of 22 by 18 cells painted in `onDrawn`. `disc`, `flame` and `stamp` draw, `engrave` carves a symbol. Pauses and alerts are added on their own. Without these slots, the original logos stay.
 
 ![The emblems of each theme](marks.png)
+
+## Terminal
+
+The landscape and the postcard of the terminal are taken from `kit.backdrop` and the wallpaper, there is nothing to draw. `prompt` shapes the line where commands are typed:
+
+```qml
+prompt: TerminalPrompt {
+    edge: "flames"
+    linked: true
+    glyph: "♆"
+    trouble: "☠"
+    inks: ["#d8401c", "#ffb338"]
+}
+```
+
+| Property | Role | Default |
+|---|---|---|
+| `edge` | ends of the segments: `dither`, `pills`, `arrows`, `slants`, `flames`, `pixels` or `blocks`. `brackets` and `plain` have no fill | `dither` |
+| `linked` | joins the two lines of the prompt with a thin rail | `false` |
+| `glyph` | sign before the command | `❯` |
+| `trouble` | same sign after a failure | `✕` |
+| `inks` | colours of the folder and of the branch | `skin.frame` |
+
+Choose signs one column wide: an emoji takes two and shifts the line. The colours are lightened or darkened when they would be hard to read.
 
 ## Wallpaper
 

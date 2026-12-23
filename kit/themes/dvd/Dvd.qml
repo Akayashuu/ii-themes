@@ -55,6 +55,10 @@ Theme {
             portfolio: Lang.tr("Video library")
         })
     }
+    prompt: TerminalPrompt {
+        edge: "pills"
+        glyph: "◉"
+    }
 
     component Logo: Item {
         id: logo

@@ -6,6 +6,10 @@ Theme {
     card: "#262626"
     accent: "#df633a"
     text: "#f2f2f2"
+    prompt: TerminalPrompt {
+        edge: "pills"
+        glyph: "▲"
+    }
     inset: "#303030"
     band: "#202020"
     track: "#3d3d3d"

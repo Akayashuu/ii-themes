@@ -52,6 +52,11 @@ Theme {
             portfolio: Lang.tr("Kibble")
         })
     }
+    prompt: TerminalPrompt {
+        edge: "pills"
+        glyph: "»"
+        inks: [theme.accent, theme.text]
+    }
 
     component Ear: Rectangle {
         width: 13

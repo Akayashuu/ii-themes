@@ -32,6 +32,11 @@ Theme {
             portfolio: Lang.tr("Treasure of Ys")
         })
     }
+    prompt: TerminalPrompt {
+        edge: "slants"
+        glyph: "✚"
+        inks: ["#f1f1ec", theme.accent]
+    }
 
     readonly property var ermine: ["..#..", "#.#.#", "..#..", ".###.", "#.#.#"]
 

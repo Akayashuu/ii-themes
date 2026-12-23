@@ -60,6 +60,12 @@ Theme {
             portfolio: "/mnt/coffre"
         })
     }
+    prompt: TerminalPrompt {
+        edge: "brackets"
+        linked: true
+        glyph: "$"
+        trouble: "!"
+    }
 
     Override {
         slot: "kit.backdrop"

@@ -45,6 +45,10 @@ Theme {
             portfolio: Lang.tr("Casino safe")
         })
     }
+    prompt: TerminalPrompt {
+        edge: "slants"
+        glyph: "▸"
+    }
 
     readonly property var neon: ["#ff5fa2", "#5ee7ff", "#ffc15e", "#a0ff8a", "#c084ff", "#ff8a5e"]
 

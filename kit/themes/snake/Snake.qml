@@ -40,6 +40,11 @@ Theme {
             portfolio: Lang.tr("Pantry")
         })
     }
+    prompt: TerminalPrompt {
+        edge: "blocks"
+        glyph: "■"
+        trouble: "□"
+    }
 
     Override {
         slot: "kit.meter"

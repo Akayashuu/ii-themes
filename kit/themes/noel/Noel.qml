@@ -110,6 +110,10 @@ Theme {
             portfolio: Lang.tr("Santa's sack")
         })
     }
+    prompt: TerminalPrompt {
+        edge: "pills"
+        glyph: "❄"
+    }
 
     Override {
         slot: "kit.plate"

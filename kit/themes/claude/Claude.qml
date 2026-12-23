@@ -63,6 +63,11 @@ Theme {
             portfolio: Lang.tr("Portfolio")
         })
     }
+    prompt: TerminalPrompt {
+        edge: "plain"
+        glyph: "✳"
+        trouble: "✻"
+    }
 
     component Frame: Rectangle {
         property bool hot: false

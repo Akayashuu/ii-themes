@@ -145,6 +145,9 @@ Theme {
             portfolio: Lang.tr("Cargo hold")
         })
     }
+    prompt: TerminalPrompt {
+        glyph: "✦"
+    }
 
     Override {
         slot: "kit.plate"

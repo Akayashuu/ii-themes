@@ -87,7 +87,11 @@ Tu hésites ? `ii-themes theme random` en tire un à chaque ouverture d'un popup
 
 ![La vue d'ensemble dans six thèmes](docs/overviews.webp)
 
-Les panneaux latéraux, la recherche, les notifications, l'écran de verrouillage, le menu de session, le clavier à l'écran, le choix du fond d'écran et la fenêtre des paramètres suivent aussi. Pareil pour les bordures des fenêtres, kitty, fuzzel et les applis GTK.
+**Le terminal.** kitty porte le paysage, starship prend les formes et les couleurs du thème, et chaque nouvelle fenêtre s'ouvre sur une carte postale animée.
+
+![Le terminal dans six thèmes](docs/terminals.webp)
+
+Les panneaux latéraux, la recherche, les notifications, l'écran de verrouillage, le menu de session, le clavier à l'écran, le choix du fond d'écran et la fenêtre des paramètres suivent aussi. Pareil pour les bordures des fenêtres, fuzzel et les applis GTK.
 
 ## Installation
 

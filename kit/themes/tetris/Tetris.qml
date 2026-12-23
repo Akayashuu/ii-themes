@@ -44,6 +44,11 @@ Theme {
             portfolio: "Hi-score"
         })
     }
+    prompt: TerminalPrompt {
+        edge: "blocks"
+        glyph: "▙"
+        trouble: "▚"
+    }
 
     component Block: Item {
         property color ink

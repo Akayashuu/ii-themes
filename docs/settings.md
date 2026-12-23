@@ -53,12 +53,21 @@
 | `polkit` | Administrator password |
 | `session` | Session menu |
 | `shell` | Rest of the shell |
+| `terminal` | Terminal |
 
 <!-- /surfaces -->
 
 `assistant` keeps the conversation of the shell, so it needs `shell` on `theme` too.
 
-`applications` goes beyond the shell. It colours the window borders, kitty and the terminals that read the sequences of the shell, fuzzel and GTK. The originals are kept in `~/.local/state/ii-themes/applications` and come back with `ii` or `ii-themes uninstall`. A file changed by something else in the meantime is left alone. The switches of the shell for applications and terminals are followed. An open GTK application changes when it restarts, and Qt applications keep the colours of the wallpaper.
+`terminal` dresses kitty and the terminals that read the sequences of the shell:
+
+- the colours, and in kitty the landscape of the theme behind the text, veiled so that the text stays readable;
+- the prompt, when `~/.config/starship.toml` exists;
+- in fish and kitty, an animated postcard at the top of each new window of at least 80 columns and 22 lines. Your own `~/.config/fish/functions/fish_greeting.fish` wins over it.
+
+Without a value, `terminal` follows `applications`. The landscape is drawn a few seconds after a theme change and kept in `~/.local/state/ii-themes/terminal`. Your options in `kitty.conf` win when they come after the generated file.
+
+`applications` colours the window borders, fuzzel and GTK. For both, the originals are kept in `~/.local/state/ii-themes/applications` and come back with `ii` or `ii-themes uninstall`. A file changed by something else in the meantime is left alone. The switches of the shell for applications and terminals are followed. An open GTK application changes when it restarts, and Qt applications keep the colours of the wallpaper.
 
 If the Settings window is on `ii`, `ii-themes edit` opens the file to go back.
 

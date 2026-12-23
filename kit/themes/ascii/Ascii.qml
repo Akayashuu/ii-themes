@@ -56,6 +56,11 @@ Theme {
             portfolio: Lang.tr("Treasure chest")
         })
     }
+    prompt: TerminalPrompt {
+        edge: "brackets"
+        glyph: "~"
+        trouble: "x"
+    }
 
     Override {
         slot: "kit.backdrop"
