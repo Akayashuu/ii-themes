@@ -7,5 +7,6 @@ kit=modules/kit
 upstream_dir=$state_dir/upstream
 units_dir=$config_home/systemd/user
 units=(ii-themes.path ii-themes.service)
+required_programs=(jq python3 rsync diff)
 work_dir=
 staging=

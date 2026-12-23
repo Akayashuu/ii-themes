@@ -1,3 +1,13 @@
+require_programs() {
+    local program missing=()
+    for program in "${required_programs[@]}"; do
+        command -v "$program" >/dev/null || missing+=("$program")
+    done
+    ((${#missing[@]} == 0)) && return
+    text "Install these programs first: %1" "${missing[*]}" >&2
+    exit 1
+}
+
 expose_to_scanner() {
     local candidate=$1 name
     for name in shell settings welcome; do

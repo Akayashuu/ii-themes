@@ -1,6 +1,7 @@
+import shutil
 import unittest
 
-from sandbox import FRENCH, SandboxedTest
+from sandbox import FRENCH, ROOT, SandboxedTest
 
 
 class ThemeCommandTest(SandboxedTest):
@@ -45,6 +46,18 @@ class NewCommandTest(SandboxedTest):
         for name in ("grok", "random", "two words", "9lives", ""):
             with self.subTest(name):
                 self.assertEqual(self.sandbox.kit("new", name).returncode, 2)
+
+
+class RequirementTest(SandboxedTest):
+    def test_missing_programs_are_named_before_anything_starts(self):
+        available = self.sandbox.home / "available"
+        available.mkdir()
+        for name in ("bash", "dirname", "readlink", "jq"):
+            (available / name).symlink_to(shutil.which(name))
+        self.sandbox.environment["PATH"] = str(available)
+        refused = self.sandbox.run(shutil.which("bash"), str(ROOT / "ii-themes"), "theme", "japan")
+        self.assertEqual((refused.returncode, refused.stderr), (1, "Install these programs first: python3 rsync diff\n"))
+        self.assertEqual(self.sandbox.read_config()["theme"], "grok")
 
 
 class LanguageTest(SandboxedTest):

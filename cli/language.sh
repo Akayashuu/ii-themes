@@ -9,6 +9,7 @@ shell_language() {
 
 load_translations() {
     local language folder catalogue key value
+    command -v jq >/dev/null || return 0
     language=$(shell_language)
     for folder in "$source_dir/kit/translations" "$settings_dir/translations"; do
         for catalogue in "$folder/${language%%_*}.json" "$folder/$language.json"; do

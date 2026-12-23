@@ -6,6 +6,7 @@ for part in environment language former extensions kit checks staging publishing
     source "$source_dir/cli/$part.sh"
 done
 load_translations
+require_programs
 
 usage() {
     text "Usage: ii-themes install | apply | uninstall | edit" >&2

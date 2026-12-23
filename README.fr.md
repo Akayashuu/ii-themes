@@ -91,7 +91,7 @@ Les panneaux latéraux, la recherche, les notifications, l'écran de verrouillag
 
 ## Installation
 
-Il faut un [illogical-impulse](https://github.com/end-4/dots-hyprland) qui fonctionne, `jq`, `python3` et `rsync`.
+Il faut un [illogical-impulse](https://github.com/end-4/dots-hyprland) qui fonctionne, `jq`, `python3`, `rsync` et `diffutils`.
 
 ```sh
 git clone https://github.com/Akayashuu/ii-themes ~/.local/share/ii-themes

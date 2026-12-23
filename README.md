@@ -91,7 +91,7 @@ The sidebars, the search, the notifications, the lock screen, the session menu, 
 
 ## Install
 
-You need a working [illogical-impulse](https://github.com/end-4/dots-hyprland), `jq`, `python3` and `rsync`.
+You need a working [illogical-impulse](https://github.com/end-4/dots-hyprland), `jq`, `python3`, `rsync` and `diffutils`.
 
 ```sh
 git clone https://github.com/Akayashuu/ii-themes ~/.local/share/ii-themes

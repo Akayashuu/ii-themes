@@ -88,7 +88,7 @@ Singleton {
 
     FileView {
         id: wallpaperColours
-        path: Directories.materialThemePath
+        path: Directories.materialThemePath ?? Directories.generatedMaterialThemePath
         printErrors: false
         onLoaded: root.undress()
     }
