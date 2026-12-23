@@ -66,6 +66,7 @@ apply() {
     is_illogical_impulse || { text "illogical-impulse was not found in %1" "$shell_dir"; return; }
     [[ -n ${WAYLAND_DISPLAY:-} ]] || { text "No Wayland session, nothing is changed"; return; }
     take_the_lock
+    mkdir -p "$shell_settings_dir"
     wait_until_upgrade_settles || { notify "An upgrade is still running, run \"ii-themes apply\" afterwards."; return; }
     open_staging
     if ! compiles "$staging"; then

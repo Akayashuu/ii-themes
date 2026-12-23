@@ -3,6 +3,7 @@ settings_dir=$config_home/ii-themes
 config_file=$settings_dir/config.json
 state_dir=${XDG_STATE_HOME:-$HOME/.local/state}/ii-themes
 shell_dir=$config_home/quickshell/ii
+shell_settings_dir=$config_home/illogical-impulse
 kit=modules/kit
 upstream_dir=$state_dir/upstream
 units_dir=$config_home/systemd/user

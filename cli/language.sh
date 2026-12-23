@@ -2,7 +2,7 @@ declare -A translations=()
 
 shell_language() {
     local chosen
-    chosen=$(jq -r '.language.ui // "auto"' "$config_home/illogical-impulse/config.json" 2>/dev/null) || chosen=auto
+    chosen=$(jq -r '.language.ui // "auto"' "$shell_settings_dir/config.json" 2>/dev/null) || chosen=auto
     [[ -n $chosen && $chosen != auto ]] || chosen=${LC_ALL:-${LC_MESSAGES:-${LANG:-en_US}}}
     echo "${chosen%%.*}"
 }
