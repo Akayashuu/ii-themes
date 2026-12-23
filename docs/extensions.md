@@ -56,7 +56,7 @@ my-repository/
 
 ```json
 {
-  "api": 2,
+  "api": 3,
   "title": "Weather",
   "icon": "partly_cloudy_day",
   "requires": ["curl"],
@@ -75,7 +75,7 @@ my-repository/
 
 | Key | Value |
 |---|---|
-| `api` | version of the contract the extension was written for, required, `2` today. `1` is still accepted |
+| `api` | version of the contract the extension was written for, required, `3` today. `1` and `2` are still accepted |
 | `title` | name in the Settings window |
 | `icon` | Material symbol, for its tab and its switches |
 | `requires` | commands it needs, looked for in `~/.local/bin`, `~/.cargo/bin`, then the `PATH`. A missing one is reported. `modules.<name>.binary` in `config.json` replaces the first one, and `Commands.of(module, command, arguments)` finds it with the same rules. Open an application with `Quickshell.execDetached`: a `Process` would close it each time the shell reloads |

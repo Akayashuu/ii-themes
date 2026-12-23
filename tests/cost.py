@@ -48,7 +48,7 @@ def open_bus():
 
 def measure(themes, vertical):
     costs = {}
-    with headless_compositor() as display, tempfile.TemporaryDirectory(prefix="iim-") as folder:
+    with headless_compositor() as display, tempfile.TemporaryDirectory(prefix="iim-", ignore_cleanup_errors=True) as folder:
         sandbox = Sandbox(folder, ENGLISH)
         bus, address = open_bus()
         sandbox.environment.update(display, DBUS_SESSION_BUS_ADDRESS=address)

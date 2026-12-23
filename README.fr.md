@@ -75,7 +75,7 @@ Tu hésites ? `ii-themes theme random` en tire un à chaque ouverture d'un popup
 
 ## Ce qu'un thème change
 
-**La barre.** Chaque thème a son paysage, son horloge, ses espaces de travail et ses jauges.
+**La barre.** Chaque thème a son paysage, son horloge, ses espaces de travail et ses jauges, et sa propre forme : une bande pleine, des îlots, une capsule compacte, ou aucun bord quand la barre se fond dans le fond d'écran. Elle se pose sur n'importe quel côté de l'écran.
 
 ![La barre verticale dans douze thèmes](docs/bars.webp)
 
