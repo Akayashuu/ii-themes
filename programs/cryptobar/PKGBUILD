@@ -1,0 +1,48 @@
+# Maintainer: Akayashuu <https://github.com/Akayashuu>
+pkgname=cryptobar
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Cryptocurrency prices for your bar, the terminal and the desktop"
+arch=('x86_64' 'aarch64')
+url="https://github.com/Akayashuu/ii-themes"
+_tag=cryptobar-v$pkgver
+_folder=ii-themes-$_tag/programs/cryptobar
+license=('MIT')
+depends=('gtk4')
+makedepends=('cargo')
+optdepends=('waybar: taskbar module'
+            'hyprland: window rules provided'
+            'libnotify: price alert notifications')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/$_tag.tar.gz")
+sha256sums=('SKIP')
+
+prepare() {
+  cd "$_folder"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$_folder"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+check() {
+  cd "$_folder"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo test --frozen --all-features
+}
+
+package() {
+  cd "$_folder"
+  install -Dm755 "target/release/$pkgname" "$pkgdir/usr/bin/$pkgname"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+  install -Dm644 waybar/crypto.jsonc "$pkgdir/usr/share/doc/$pkgname/waybar/crypto.jsonc"
+  install -Dm644 waybar/style.css "$pkgdir/usr/share/doc/$pkgname/waybar/style.css"
+  install -Dm644 hypr/cryptobar.conf "$pkgdir/usr/share/doc/$pkgname/hypr/cryptobar.conf"
+  install -Dm644 CHANGELOG.md "$pkgdir/usr/share/doc/$pkgname/CHANGELOG.md"
+  install -Dm644 hypr/cryptobar.lua "$pkgdir/usr/share/doc/$pkgname/hypr/cryptobar.lua"
+}
