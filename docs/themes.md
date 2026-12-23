@@ -182,7 +182,7 @@ Theme {
 
 ### Keep it light
 
-The landscape is on screen all day, so a theme should stay under 15 % of one core with the horizontal bar. `tests/cost.py aurora` measures it on an invisible screen, `--vertical` with the vertical bar, and `tests/cost.py` alone measures all the themes of the kit.
+The landscape is on screen all day, so a theme should stay under 15 % of one core with the horizontal bar. `tests/cost.py aurora` measures it on an invisible screen, `--vertical` with the vertical bar, and `tests/cost.py` alone measures all the themes of the kit. It tells apart the seconds spent when the theme arrives and the share it uses afterwards. `--panels` also opens each panel, which may use up to 25 % while it is open.
 
 | When | Do |
 |---|---|
