@@ -19,7 +19,7 @@ GridLayout {
             values: Plugs.into("bar")
         }
         delegate: Loader {
-            id: entry
+            id: berth
             required property string modelData
             Layout.fillWidth: root.vertical
             sourceComponent: Style.dressed ? root.vertical ? panelled : bare : root.vertical ? stacked : grouped
@@ -29,7 +29,7 @@ GridLayout {
                 BarGroup {
                     Plug {
                         Layout.alignment: Qt.AlignVCenter
-                        module: entry.modelData
+                        module: berth.modelData
                         outlet: "bar"
                     }
                 }
@@ -38,7 +38,7 @@ GridLayout {
             Component {
                 id: bare
                 Plug {
-                    module: entry.modelData
+                    module: berth.modelData
                     outlet: "bar"
                 }
             }
@@ -52,7 +52,7 @@ GridLayout {
                         id: panel
                         Plug {
                             width: parent.width
-                            module: entry.modelData
+                            module: berth.modelData
                             outlet: "bar"
                         }
                     }
@@ -73,7 +73,7 @@ GridLayout {
                     }
                     Plug {
                         Layout.fillWidth: true
-                        module: entry.modelData
+                        module: berth.modelData
                         outlet: "bar"
                     }
                 }

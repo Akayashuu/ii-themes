@@ -14,6 +14,11 @@ class KitTest(ScenarioTest):
         self.assertNotIn("pkexec", self.sandbox.calls.read_text())
 
 
+class BarTest(ScenarioTest):
+    def test_the_bar_draws_every_extension(self):
+        self.play("BarScenario")
+
+
 class BareKitTest(ScenarioTest):
     def prepare(self):
         self.sandbox.write_config({"theme": "grok", "modules": {name: {"binary": f"/nowhere/{name}"} for name in ("crypto", "promethee")}})
