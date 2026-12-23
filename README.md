@@ -75,7 +75,7 @@ Cannot choose? `ii-themes theme random` draws one every time a popup opens, ever
 
 ## What a theme changes
 
-**The bar.** Each theme has its own landscape, clock, workspaces and gauges.
+**The bar.** Each theme has its own landscape, clock, workspaces and gauges, and its own form: a full band, islands, a compact capsule, or no edge at all when the bar melts into the wallpaper. It stands on any side of the screen.
 
 ![The vertical bar in twelve themes](docs/bars.webp)
 

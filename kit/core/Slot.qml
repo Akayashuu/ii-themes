@@ -45,8 +45,14 @@ Item {
             outdated = false;
             const previous = shown;
             shown = instantiate(override) ?? instantiate(fallback);
-            previous?.destroy();
+            if (previous)
+                dismiss(previous);
         }
         refreshing = false;
+    }
+
+    function dismiss(item) {
+        item.parent = null;
+        item.destroy();
     }
 }

@@ -16,6 +16,12 @@ class InstallTest(ShellTest):
     def installed(self, path):
         return (self.sandbox.shell / path).exists()
 
+    def drop_the_former_widgets_of_this_machine(self):
+        if self.installed("modules/ii/bar/PrometheeWidget.qml") or self.installed("modules/ii/bar/CryptoWidget.qml"):
+            self.sandbox.kit("apply")
+            self.sandbox.kit("uninstall")
+            self.sandbox.settle()
+
     def dress_a_window_this_version_no_longer_dresses(self, pristine):
         retired = "modules/ii/bar/Workspaces.qml"
         original = self.sandbox.home / "state" / "ii-themes" / "upstream" / retired
@@ -25,6 +31,7 @@ class InstallTest(ShellTest):
         self.sandbox.settle()
 
     def test_the_kit_survives_upgrades_and_leaves_no_trace(self):
+        self.drop_the_former_widgets_of_this_machine()
         pristine = self.sandbox.home / "pristine"
         shutil.copytree(self.sandbox.shell, pristine, symlinks=True)
 

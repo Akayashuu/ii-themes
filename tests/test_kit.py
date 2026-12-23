@@ -19,6 +19,9 @@ class BarTest(ScenarioTest):
     def test_the_bar_draws_every_extension(self):
         self.play("BarScenario")
 
+    def test_the_bar_takes_the_form_of_the_theme_or_the_chosen_one(self):
+        self.play("BarFormScenario")
+
 
 class LaunchTest(ScenarioTest):
     def prepare(self):

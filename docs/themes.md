@@ -96,7 +96,7 @@ A theme of the kit also needs its clip for the README, `docs/gallery/<name>.webp
 
 | Key | Value |
 |---|---|
-| `api` | version of the contract the theme was written for, required, `2` today. `1` is still accepted |
+| `api` | version of the contract the theme was written for, required, `3` today. `1` and `2` are still accepted |
 | `title` | name in the gallery |
 | `author` | credit in the gallery |
 | `groups` | filters of the gallery. A new name creates a new filter |
@@ -221,7 +221,37 @@ Override {
 
 ## Bar
 
-![The vertical bar](bars.webp)
+![The bar in twelve themes](bars.webp)
+
+The bar belongs to the kit and stands on any edge of the screen. The theme chooses its form, and [`barLook`](settings.md#surfaces) can impose one on every theme:
+
+```qml
+bar: BarLayout {
+    form: "islands"
+    radius: 12
+}
+```
+
+| Form | Look |
+|---|---|
+| `strip` | full band along the edge, the default |
+| `islands` | three plates, with the scenery in the windows between them |
+| `horizon` | no edge: the bar melts into the wallpaper, and the scenery clears around the widgets |
+| `capsule` | one compact plate, centred, with the wallpaper on both sides |
+
+`radius` rounds the plates of `islands` and `capsule`, `skin.radius` by default.
+
+![The four forms, worn by the Christmas theme](bar-forms.webp)
+
+Three slots draw the scenery:
+
+| Slot | Shown |
+|---|---|
+| `bar.world` | in the vertical bar, except in a `capsule` |
+| `kit.strand` | in the horizontal bar, except in a `capsule`. The ground of the panorama by default |
+| `bar.horizon` | in the `horizon` form only, in both directions, in place of the two others |
+
+`bar.horizon` receives `clusters`, the three groups of widgets as `{ from, to }` in pixels along the bar. `Brink` uses it to open a black hole behind the clock, on the edge of the screen: `tint` and `blaze` colour it, `middle`, `reach` and `swirl` tell where it stands and how far it has turned.
 
 `Style.vertical` tells the direction of the bar and `Style.dressed` whether it is the one of the kit.
 
