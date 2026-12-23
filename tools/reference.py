@@ -8,7 +8,8 @@ GALLERY_COLUMNS = 3
 
 
 def read_manifests(root):
-    return [json.loads(path.read_text()) for path in sorted(root.glob("kit/*/module.json"))]
+    manifests = [path for home in ("kit", "extensions") for path in sorted(root.glob(f"{home}/*/module.json"))]
+    return [json.loads(path.read_text()) for path in manifests]
 
 
 def received(place):

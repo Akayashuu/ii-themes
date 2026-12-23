@@ -33,7 +33,7 @@ Sheet {
             wrapMode: Text.WrapAnywhere
             font.family: "monospace"
             color: Style.skin.glow
-            text: "ii-themes extension add https://github.com/Akayashuu/cryptobar"
+            text: "ii-themes extension add https://example.org/weather"
         }
         KitButton {
             icon: "info"

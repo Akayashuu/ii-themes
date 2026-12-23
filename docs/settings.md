@@ -67,7 +67,7 @@ If the Settings window is on `ii`, `ii-themes edit` opens the file to go back.
 | Key | Value |
 |---|---|
 | `bar` | modules and [extensions](extensions.md) of the bar, in order. Without it, all of them show |
-| `modules` | options of each module: `promethee.socket` and `promethee.binary`, read when the shell starts, and those of your extensions |
+| `modules` | options of each module: `promethee.socket`, `promethee.binary` and `crypto.binary`, read when the shell starts, and those of your extensions |
 | `modules.<name>.places` | places where an extension is turned off, for example `{ "lock": false }` |
 
 ## Machines

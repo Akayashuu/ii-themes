@@ -159,14 +159,14 @@ class PackagesTest(unittest.TestCase):
         self.write("kit/tide/dresses/Grok.qml", 'Dress { Override { slot: "kit.tile" } }')
         self.assertEqual(self.rejections(), {"tide": "it dresses a slot that is not its own"})
 
-    def test_an_extension_comes_after_the_kit_and_never_replaces_it(self):
+    def test_the_kit_comes_first_then_shipped_extensions_then_the_others(self):
         self.write("kit/promethee/module.json", {"api": 2})
-        self.write_tide(root="elsewhere")
+        self.write("elsewhere/abacus/module.json", {"api": 2})
         self.write("impostor/core/module.json", {"api": 2})
-        refused = packages.gather(self.kit, self.personal, [self.kit.parent / "elsewhere" / "tide", self.kit.parent / "impostor" / "core"])
+        refused = packages.gather(self.kit, self.personal, [self.kit.parent / "elsewhere" / "abacus", self.kit.parent / "impostor" / "core"])
         self.assertEqual([(str(folder), str(reason)) for folder, reason in refused], [("core", "its name is already taken")])
         self.assertEqual(self.rejections(), {})
-        self.assertEqual(list(self.modules()), ["core", "promethee", "tide"])
+        self.assertEqual(list(self.modules()), ["core", "promethee", "abacus"])
 
     def test_a_theme_for_an_absent_extension_is_accepted(self):
         self.write_theme(source='Theme { Override { slot: "tide.badge" } }')

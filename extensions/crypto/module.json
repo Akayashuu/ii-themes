@@ -1,0 +1,40 @@
+{
+  "api": 2,
+  "title": "Crypto",
+  "icon": "monitoring",
+  "requires": [
+    "cryptobar"
+  ],
+  "layout": "crypto",
+  "plugs": {
+    "bar": "CryptoWidget.qml",
+    "sidebar.right": "CryptoBoard.qml",
+    "overview": "CryptoAnswer.qml",
+    "lock": "CryptoLockLine.qml",
+    "settings": "CryptoActions.qml"
+  },
+  "slots": {
+    "crypto.badge": {
+      "purpose": "crypto in the bar, clicks already handled",
+      "receives": []
+    },
+    "crypto.mark": {
+      "purpose": "crypto coin of the vertical bar",
+      "receives": [
+        "symbol",
+        "tone",
+        "alarmed"
+      ]
+    },
+    "crypto.popup": {
+      "purpose": "whole crypto popup",
+      "receives": []
+    },
+    "crypto.scene": {
+      "purpose": "animation of the crypto popup, standard look",
+      "receives": [
+        "vitals"
+      ]
+    }
+  }
+}

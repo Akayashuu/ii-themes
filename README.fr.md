@@ -122,15 +122,14 @@ Le popup des ressources peut suivre plusieurs machines, par exemple un fixe et u
 
 Une extension amène une autre appli dans le shell et se branche où elle veut : barre, panneau de droite, recherche, fenêtre de la date, écran de verrouillage, bureau. Elle suit le thème, et la fenêtre des paramètres choisit où elle s'affiche.
 
-```sh
-ii-themes extension add https://github.com/Akayashuu/cryptobar
-```
+Deux sont fournies avec ii-themes, dessinées par chaque thème animé. Chacune apparaît dès que sa commande est installée, après un `ii-themes apply` :
 
-| Extension | Contenu |
-|---|---|
-| [cryptobar](https://github.com/Akayashuu/cryptobar) | cours, graphiques, portefeuille et alertes, avec un dessin pour chaque thème animé |
+| Extension | Contenu | Commande |
+|---|---|---|
+| [Crypto](extensions/crypto/README.md) | cours, graphiques, portefeuille et alertes | [`programs/cryptobar/install.sh`](programs/cryptobar/README.md) |
+| [Promethee](extensions/promethee/README.md) | sessions de concentration, niveau et temps du jour | [promethee-linux](https://github.com/Akayashuu/promethee-linux) |
 
-[En écrire une](docs/extensions.md) demande un manifeste et un fichier QML. Le kit affiche aussi les sessions de concentration de [promethee-linux](https://github.com/Akayashuu/promethee-linux) : active-les dans la page Extensions.
+`ii-themes extension add <adresse>` amène les autres, et [en écrire une](docs/extensions.md) demande un manifeste et un fichier QML.
 
 ## Étendre le kit
 

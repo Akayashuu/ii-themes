@@ -12,6 +12,8 @@
 | `kit/<module>` | one module each, with its `module.json` |
 | `kit/themes/<name>` | one theme each, with its `theme.json` |
 | `kit/translations` | catalogues |
+| `extensions/<name>` | extensions that come with ii-themes, same contract as any other |
+| `programs/cryptobar` | Rust program behind the crypto extension, with its own checks and releases |
 | `overlay/` | files that replace those of the shell |
 | `systemd/` | units that apply the kit after an update |
 | `templates/` | starting points of `ii-themes new` and `ii-themes extension new` |
@@ -26,7 +28,7 @@
 4. The copy is compiled. A theme or a personal module that fails is removed, a Settings window that fails gives way to the one of the shell.
 5. Only the files that passed are published. The running shell never sees a half installed kit.
 
-Extensions follow the same path, one by one. Those of a git address are cloned into `~/.local/share/ii-themes/extensions`, those of a folder are read in place.
+Extensions follow the same path, one by one. Those of `extensions/` are left out while the command they need is missing. Those of a git address are cloned into `~/.local/share/ii-themes/extensions`, those of a folder are read in place.
 
 ## Slots, outlets and surfaces
 

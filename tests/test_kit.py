@@ -14,6 +14,16 @@ class KitTest(ScenarioTest):
         self.assertNotIn("pkexec", self.sandbox.calls.read_text())
 
 
+class BareKitTest(ScenarioTest):
+    def prepare(self):
+        self.sandbox.write_config({"theme": "grok", "modules": {name: {"binary": f"/nowhere/{name}"} for name in ("crypto", "promethee")}})
+
+    def test_the_kit_stands_without_the_extensions_it_ships(self):
+        self.assertFalse((self.sandbox.shell / "modules" / "kit" / "promethee").exists())
+        self.assertFalse((self.sandbox.shell / "modules" / "kit" / "crypto").exists())
+        self.play("BareKitScenario")
+
+
 @unittest.skipUnless(find_spec("dbus") and find_spec("gi"), "needs dbus-python and python-gobject")
 class TouchTest(ScenarioTest):
     def test_keyboard_player_and_notifications_answer_the_pointer(self):

@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parent.parent
 FAKE = ROOT / "tests" / "fakes" / "silent"
 INSTALLED_SHELL = Path(os.environ.get("II_SHELL", Path.home() / ".config" / "quickshell" / "ii"))
 FAKED = """
-    bluetoothctl brightnessctl ddcutil gsettings hyprctl hyprlock hyprpicker hyprsunset killall kwriteconfig6
-    loginctl matugen nmcli notify-send pkexec pkill rfkill ssh sudo systemctl warp-cli wl-copy xdg-open ydotool
+    bluetoothctl brightnessctl cryptobar ddcutil gsettings hyprctl hyprlock hyprpicker hyprsunset killall kwriteconfig6
+    loginctl matugen nmcli notify-send pkexec pkill promethee rfkill ssh sudo systemctl warp-cli wl-copy xdg-open ydotool
 """.split()
 FRENCH = "fr_FR.UTF-8"
 ENGLISH = "en_US.UTF-8"

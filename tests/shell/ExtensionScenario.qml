@@ -63,11 +63,15 @@ ShellRoot {
             return descendants(overview).find(item => item.answer);
         }
 
+        function tabOf(name) {
+            return board.tabs.findIndex(tab => tab.name === name);
+        }
+
         steps: [
             () => Settings.save({ theme: "grok" }),
             () => {
                 expect("an extension is offered wherever it declares a plug", ["bar", "clock", "desktop", "sidebar.right", "overview"].every(outlet => Plugs.shows("probe", outlet)));
-                expect("an extension comes after the kit in the bar", JSON.stringify(Plugs.into("bar")) === '["promethee","probe"]');
+                expect("an added extension comes last in the bar", JSON.stringify(Plugs.into("bar")) === '["promethee","probe"]');
                 expect("a plug receives what its place gives", answer()?.text === "= one");
                 root.query = "two";
             },
@@ -75,11 +79,11 @@ ShellRoot {
                 expect("a plug follows what its place gives", answer()?.text === "= two");
                 expect("a plug that lacks a property is left out alone", lock.implicitHeight === 0);
                 expect("a plug of the date window is framed", clock.implicitHeight > 0);
-                expect("a plug of the right panel is a tab", board.tabs.length === 4 && board.tabs[3].name === "Probe");
-                board.memory.tab = 3;
+                expect("a plug of the right panel is a tab", tabOf("Probe") === board.tabs.length - 1);
+                board.memory.tab = tabOf("Probe");
             },
             () => {
-                expect("the tab of an extension opens", board.tab === 3 && descendants(board).some(item => item.text === "Probe" && item.module === undefined && item.clicked === undefined));
+                expect("the tab of an extension opens", board.tab === tabOf("Probe") && descendants(board).some(item => item.text === "Probe" && item.module === undefined && item.clicked === undefined));
                 expect("a service starts with the shell and its feed restarts", Probe.beats > 1);
                 expect("a feed reports a line that is not JSON", Probe.garbled > 0);
                 expect("a dress replaces a slot of the extension", badge.shown?.wears === "grok" && badge.shown?.lit === true);

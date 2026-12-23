@@ -2,6 +2,9 @@
   "api": 2,
   "title": "Promethee",
   "icon": "timer",
+  "requires": [
+    "promethee"
+  ],
   "layout": "promethee",
   "plugs": {
     "bar": "PrometheeWidget.qml"

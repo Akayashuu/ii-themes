@@ -1,6 +1,7 @@
 extensions_list=$settings_dir/extensions
 checkouts_dir=${XDG_DATA_HOME:-$HOME/.local/share}/ii-themes/extensions
 extension_home=ii-themes
+programs_dir=$source_dir/programs
 
 is_remote() {
     [[ $1 =~ ^(https|ssh)://|^git@ ]]
@@ -48,7 +49,22 @@ packages_in() {
     done
 }
 
-extension_packages() {
+shipped_extensions() {
+    dirname -- "$source_dir"/extensions/*/module.json
+}
+
+usable_shipped_extensions() {
+    local package
+    while IFS= read -r package; do
+        [[ -n $(missing_commands "$package") ]] || echo "$package"
+    done < <(shipped_extensions)
+}
+
+is_shipped() {
+    [[ -n $1 && -f $source_dir/extensions/$1/module.json ]]
+}
+
+added_extensions() {
     local name origin package
     while IFS=$'\t' read -r name origin; do
         is_installer "$origin" && continue
@@ -69,17 +85,27 @@ plugs_of() {
     jq -r '((if .widget then { bar: .widget } else {} end) + (.plugs // {})) | keys_unsorted | join(", ")' "$1/module.json"
 }
 
+chosen_binary() {
+    jq -r --arg name "$1" '.modules[$name].binary // empty' "$config_file" 2>/dev/null || true
+}
+
+required_commands() {
+    jq -r --arg binary "$(chosen_binary "${1##*/}")" \
+        '.requires // [] | if $binary != "" and . != [] then .[0] = $binary else . end | .[]' "$1/module.json"
+}
+
 missing_commands() {
     local command
     while IFS= read -r command; do
-        PATH=$PATH:$HOME/.local/bin command -v -- "$command" >/dev/null || echo "$command"
-    done < <(jq -r '.requires // [] | .[]' "$1/module.json")
+        PATH=$HOME/.local/bin:$HOME/.cargo/bin:$PATH command -v -- "$command" >/dev/null || echo "$command"
+    done < <(required_commands "$1")
 }
 
 report_missing_commands() {
     local name=$1 command
     while IFS= read -r command; do
         text "%1 needs the %2 command, which is not installed" "$name" "$command"
+        [[ ! -x $programs_dir/$command/install.sh ]] || text "To install it: %1" "$programs_dir/$command/install.sh"
     done < <(missing_commands "$2")
 }
 
@@ -94,7 +120,7 @@ take_out_of_bar() {
 }
 
 is_free_name() {
-    [[ ! -d $source_dir/kit/$1 && ! -d $settings_dir/modules/$1 && -z $(source_of "$1") ]]
+    ! is_shipped "$1" && [[ ! -d $source_dir/kit/$1 && ! -d $settings_dir/modules/$1 && -z $(source_of "$1") ]]
 }
 
 fetch() {
@@ -110,6 +136,11 @@ fetch() {
 
 register() {
     local name=$1 origin=$2 package
+    if is_shipped "$name"; then
+        text "%1 already comes with ii-themes" "$name" >&2
+        report_missing_commands "$name" "$source_dir/extensions/$name" >&2
+        return 2
+    fi
     if ! is_free_name "$name"; then
         text "The name %1 is already taken" "$name" >&2
         return 2
@@ -139,7 +170,7 @@ add_extension() {
     fi
     text "An extension runs with your rights: only add those you trust."
     for name in $names; do
-        register "$name" "$origin" || return
+        register "$name" "$origin" || { forget_checkout "$origin"; return 2; }
     done
     apply
 }
@@ -159,6 +190,10 @@ reject_unknown_extension() {
 
 remove_extension() {
     local name=${1:-} origin kept
+    if is_shipped "$name"; then
+        text "%1 comes with ii-themes: the Extensions page of the settings chooses where it shows" "$name" >&2
+        return 2
+    fi
     origin=$(source_of "$name")
     [[ -n $origin ]] || { reject_unknown_extension "$name"; return; }
     kept=$(awk -v name="$name" '$1 != name' "$extensions_list")
@@ -179,14 +214,21 @@ update_extensions() {
     apply
 }
 
+describe_extension() {
+    local name=$1 origin=$2 package=$3
+    echo "$name  $origin"
+    [[ -n $package ]] || return 0
+    echo "  $(plugs_of "$package")"
+    report_missing_commands "$name" "$package" | sed 's/^/  /'
+}
+
 list_extensions() {
     local name origin package
+    while IFS= read -r package; do
+        describe_extension "${package##*/}" "$(text "comes with ii-themes")" "$package"
+    done < <(shipped_extensions)
     while IFS=$'\t' read -r name origin; do
-        package=$(package_of "$name" "$origin")
-        echo "$name  $origin"
-        [[ -n $package ]] || continue
-        echo "  $(plugs_of "$package")"
-        report_missing_commands "$name" "$package" | sed 's/^/  /'
+        describe_extension "$name" "$origin" "$(package_of "$name" "$origin")"
     done < <(registered_extensions)
 }
 

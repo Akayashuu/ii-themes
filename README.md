@@ -122,15 +122,14 @@ The resources popup can follow several machines, for example a desktop and a lap
 
 An extension brings another application into the shell, and plugs in where it wants: bar, right panel, search, date window, lock screen, desktop. It follows the theme, and the Settings window chooses where it shows.
 
-```sh
-ii-themes extension add https://github.com/Akayashuu/cryptobar
-```
+Two come with ii-themes, drawn by every animated theme. Each one shows up as soon as its command is installed, then `ii-themes apply` picks it up:
 
-| Extension | Content |
-|---|---|
-| [cryptobar](https://github.com/Akayashuu/cryptobar) | prices, charts, portfolio and alerts, with its own drawing for every animated theme |
+| Extension | Content | Command |
+|---|---|---|
+| [Crypto](extensions/crypto/README.md) | prices, charts, portfolio and alerts | [`programs/cryptobar/install.sh`](programs/cryptobar/README.md) |
+| [Promethee](extensions/promethee/README.md) | focus sessions, level and time of the day | [promethee-linux](https://github.com/Akayashuu/promethee-linux) |
 
-[Writing one](docs/extensions.md) takes a manifest and a QML file. The kit also shows the focus sessions of [promethee-linux](https://github.com/Akayashuu/promethee-linux): switch it on in the Extensions page.
+`ii-themes extension add <address>` brings the others, and [writing one](docs/extensions.md) takes a manifest and a QML file.
 
 ## Extend
 

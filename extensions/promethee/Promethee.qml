@@ -17,11 +17,6 @@ Singleton {
         return `${runtime}/promethee/control.sock`;
     }
 
-    readonly property string binary: {
-        const configured = Settings.option("promethee", "binary");
-        return configured.length > 0 ? configured : `${Quickshell.env("HOME")}/.local/bin/promethee`;
-    }
-
     readonly property bool available: root.live
     property bool live: false
     property bool authenticated: false
@@ -274,7 +269,7 @@ Singleton {
     }
 
     function launch() {
-        launchProc.command = [root.binary];
+        launchProc.command = Commands.of("promethee", "promethee");
         launchProc.running = true;
     }
 

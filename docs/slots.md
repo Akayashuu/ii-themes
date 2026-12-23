@@ -113,15 +113,6 @@ The tables come from the `module.json` files. Run `tools/reference.py` after cha
 |---|---|---|
 | `polkit.sheet` | whole administrator password dialog: plea carries the message and prompt, plea.answer(text) submits, plea.cancel() gives up | `plea` |
 
-### Promethee
-
-| Slot | Content | Receives |
-|---|---|---|
-| `promethee.badge` | Promethee in the bar, clicks already handled | `pressed`, `holdDuration` |
-| `promethee.mark` | Promethee emblem of the vertical bar | `lit`, `halted`, `progress` |
-| `promethee.popup` | whole Promethee popup | nothing |
-| `promethee.scene` | animation of the Promethee popup, standard look | `vitals` |
-
 ### Session menu
 
 | Slot | Content | Receives |
@@ -139,5 +130,23 @@ The tables come from the `module.json` files. Run `tools/reference.py` after cha
 | Slot | Content | Receives |
 |---|---|---|
 | `capture.frame` | frame around the area being captured | `size`, `taken` |
+
+### Crypto
+
+| Slot | Content | Receives |
+|---|---|---|
+| `crypto.badge` | crypto in the bar, clicks already handled | nothing |
+| `crypto.mark` | crypto coin of the vertical bar | `symbol`, `tone`, `alarmed` |
+| `crypto.popup` | whole crypto popup | nothing |
+| `crypto.scene` | animation of the crypto popup, standard look | `vitals` |
+
+### Promethee
+
+| Slot | Content | Receives |
+|---|---|---|
+| `promethee.badge` | Promethee in the bar, clicks already handled | `pressed`, `holdDuration` |
+| `promethee.mark` | Promethee emblem of the vertical bar | `lit`, `halted`, `progress` |
+| `promethee.popup` | whole Promethee popup | nothing |
+| `promethee.scene` | animation of the Promethee popup, standard look | `vitals` |
 
 <!-- /slots -->

@@ -41,10 +41,10 @@ install_overlays() {
 }
 
 install_packages() {
-    local target=$1 name reason rejected added=()
+    local target=$1 name reason rejected extensions=()
     cp -r "$source_dir/kit" "$target/$kit" || return 1
-    mapfile -t added < <(extension_packages)
-    rejected=$(python3 "$source_dir/tools/packages.py" gather "$target/$kit" "$settings_dir" "${added[@]}") || return 1
+    mapfile -t extensions < <(usable_shipped_extensions; added_extensions)
+    rejected=$(python3 "$source_dir/tools/packages.py" gather "$target/$kit" "$settings_dir" "${extensions[@]}") || return 1
     while IFS=$'\t' read -r name reason; do
         [[ -z $name ]] || notify "%1 is ignored: %2." "$name" "$(text "$reason")"
     done <<<"$rejected"

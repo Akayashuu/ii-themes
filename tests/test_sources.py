@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 import lint
-from projects import Extension, Kit
+from projects import Extension
 from sources import Script
 
 
@@ -38,7 +38,7 @@ class ScriptTest(unittest.TestCase):
 
 class ProjectTest(unittest.TestCase):
     def test_the_project_follows_its_own_rules(self):
-        self.assertEqual(lint.problems(Kit()), [])
+        self.assertEqual(lint.shipped_problems(), [])
 
 
 class ExtensionRulesTest(unittest.TestCase):
