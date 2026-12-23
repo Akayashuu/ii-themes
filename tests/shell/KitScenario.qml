@@ -4,8 +4,10 @@
 
 import QtQuick
 import Quickshell
+import qs.modules.common
 import qs.modules.kit.core
 import qs.modules.kit.notices
+import qs.modules.kit.outfit
 import qs.modules.kit.overview
 
 ShellRoot {
@@ -46,6 +48,20 @@ ShellRoot {
         }
 
         steps: [
+            () => {
+                Outfit.worn = true;
+                Settings.save({ theme: "japan" });
+            },
+            () => {},
+            () => {
+                expect("the shell wears the colours of the theme", Qt.colorEqual(Appearance.m3colors.m3primary, Style.skin.glow));
+                Settings.save({ theme: "shell" });
+            },
+            () => {},
+            () => {
+                expect("a theme that follows the shell gives the wallpaper colours back", Qt.colorEqual(Appearance.m3colors.m3primary, "#123456"));
+                expect("a theme that follows the shell wears them", Qt.colorEqual(Style.accent, "#123456"));
+            },
             () => {
                 const plain = "see https://example.org/a?b=1 and http://localhost:3000";
                 expect("ordinary links give their site", JSON.stringify(Foreign.sites(plain)) === '["https://example.org","http://localhost:3000"]');

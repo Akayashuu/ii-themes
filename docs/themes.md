@@ -43,11 +43,13 @@ All machines share one landscape. Memory shapes the relief, the processor sets t
 | `tetris` | one shared well | the pieces |
 | `invaders` | one fleet, one bunker per disk | the fleet and the ship |
 | `pong` | one shared court, memory and processor as score | the ball |
-| `promethee` | plain dark card, no landscape | nothing |
+| `promethee` | plain dark card, a volcano as wallpaper | the lava |
 
 A machine that is offline falls asleep under a veil. When all of them are, the landscape turns grey. It turns red when a memory warning is reached.
 
-![Promethee and crypto in six themes](modules.webp)
+[The README](../README.md#the-themes) shows them all in motion.
+
+![The crypto popup in six themes](crypto.webp)
 
 ## Write a theme
 
@@ -76,6 +78,8 @@ aurora/
 | `translations/` | words of the theme, see [Translations](translations.md) |
 
 Other `.qml` files of the folder are private components of the theme.
+
+A theme of the kit also needs its clip for the README, `docs/gallery/<name>.webp`, 640 x 360. `python3 tools/reference.py` then adds it to the table.
 
 ### Manifest
 
@@ -109,7 +113,7 @@ Theme {
 }
 ```
 
-The other tones (`inset`, `band`, `line`, `track`, `muted`, `neutral`, `faint`, `alert`, `positive`) derive from these three and can be set one by one. `family` sets the font. `scene` adds a strip of pixel art to the standard look.
+The other tones (`inset`, `band`, `line`, `track`, `muted`, `neutral`, `faint`, `alert`, `positive`) derive from these three and can be set one by one. `family` sets the font. `scene` adds a strip of pixel art to the standard look. `followsShell: true` is for a theme whose colours come from the wallpaper, like `shell`: the kit then leaves the colours of the shell and of the applications alone.
 
 ## Draw a panorama
 

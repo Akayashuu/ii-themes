@@ -8,7 +8,7 @@ import qs.modules.kit.outfit
 
 Scope {
     id: root
-    readonly property bool themed: Surfaces.themed("applications")
+    readonly property bool themed: Surfaces.themed("applications") && !Style.theme.followsShell
     readonly property string brush: Quickshell.shellPath("modules/kit/applications/paint.py")
     readonly property string generated: `${Directories.state}/user/generated`
     readonly property string colours: JSON.stringify(Object.entries(Outfit.palette).filter(([, tone]) => typeof tone !== "boolean").reduce((named, [name, tone]) => {

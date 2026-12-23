@@ -2,13 +2,16 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.modules.common
 import qs.modules.kit.core
+import qs.services
 
 Singleton {
     id: root
     property bool worn: false
     property bool narrow: false
+    readonly property bool dyed: worn && !Style.theme.followsShell
     readonly property var skin: Style.skin
     readonly property color base: Style.barGround
     readonly property bool square: worn && Style.pixelated
@@ -56,7 +59,7 @@ Singleton {
     })
     readonly property var corners: ["unsharpen", "unsharpenmore", "verysmall", "small", "normal", "large", "verylarge", "full", "windowRounding"]
 
-    onWornChanged: dress()
+    onDyedChanged: dyed ? dress() : wallpaperColours.reload()
     onPaletteChanged: Qt.callLater(dress)
 
     function shade(strength) {
@@ -72,10 +75,22 @@ Singleton {
     }
 
     function dress() {
-        if (!worn)
+        if (!dyed)
             return;
         for (const [name, tone] of Object.entries(palette))
             Appearance.m3colors[name] = tone;
+    }
+
+    function undress() {
+        if (!dyed && wallpaperColours.text())
+            MaterialThemeLoader.applyColors(wallpaperColours.text());
+    }
+
+    FileView {
+        id: wallpaperColours
+        path: Directories.materialThemePath
+        printErrors: false
+        onLoaded: root.undress()
     }
 
     Connections {

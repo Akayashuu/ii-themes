@@ -53,6 +53,11 @@ class Sandbox:
         self.settings.mkdir(parents=True, exist_ok=True)
         self.config.write_text(json.dumps(content))
 
+    def write_wallpaper_colours(self, colours):
+        generated = self.home / "state" / "quickshell" / "user" / "generated"
+        generated.mkdir(parents=True, exist_ok=True)
+        (generated / "colors.json").write_text(json.dumps(colours))
+
     def read_config(self):
         return json.loads(self.config.read_text())
 

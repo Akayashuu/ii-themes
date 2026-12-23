@@ -1,9 +1,9 @@
 {
-  "theme": "promethee",
+  "theme": "japan",
   "random": { "themes": [], "every": "popup" },
-  "accent": "#df633a",
+  "accent": "",
   "animations": true,
-  "bar": ["promethee", "crypto"],
+  "bar": [],
   "barLook": "theme",
   "barWidth": 64,
   "sidebar": "theme",

@@ -11,6 +11,7 @@ import qs.services
 
 Theme {
     id: theme
+    followsShell: true
     card: Appearance.m3colors.m3surfaceContainer
     accent: Appearance.m3colors.m3primary
     text: Appearance.m3colors.m3onSurface

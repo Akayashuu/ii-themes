@@ -1,31 +1,131 @@
-# ii-machines
+<p align="center"><img src="docs/hero.webp" alt="Six of the themes side by side, all moving"></p>
 
-[Français](README.fr.md)
+<h1 align="center">ii-machines</h1>
 
-Themes and modules for [illogical-impulse](https://github.com/end-4/dots-hyprland) (Quickshell). One theme redraws the whole shell, from the bar to the lock screen, and colours the window borders, the terminal and the applications. The kit reinstalls itself after every update of the shell.
+<p align="center">
+27 animated themes for <a href="https://github.com/end-4/dots-hyprland">illogical-impulse</a>, the Quickshell desktop for Hyprland.<br>
+One command changes everything: wallpaper, bar, panels, notifications, lock screen, terminal and applications.
+</p>
 
-![The animated themes](docs/themes.webp)
+<p align="center">
+<a href="#install">Install</a> · <a href="#the-themes">Themes</a> · <a href="#what-a-theme-changes">What changes</a> · <a href="docs/themes.md">Write your own</a> · <a href="README.fr.md">Français</a>
+</p>
+
+## The themes
+
+Everything below is drawn live by the shell, pixel by pixel. There is no video and no picture behind it. Click a theme to enlarge it.
+
+<!-- gallery -->
+
+<table>
+<tr>
+<td align="center"><a href="docs/gallery/claude.webp"><img src="docs/gallery/claude.webp" alt="Claude"></a><br><b>Claude</b> <code>claude</code></td>
+<td align="center"><a href="docs/gallery/deepseek.webp"><img src="docs/gallery/deepseek.webp" alt="DeepSeek"></a><br><b>DeepSeek</b> <code>deepseek</code></td>
+<td align="center"><a href="docs/gallery/gemini.webp"><img src="docs/gallery/gemini.webp" alt="Gemini"></a><br><b>Gemini</b> <code>gemini</code></td>
+</tr>
+<tr>
+<td align="center"><a href="docs/gallery/gpt.webp"><img src="docs/gallery/gpt.webp" alt="GPT"></a><br><b>GPT</b> <code>gpt</code></td>
+<td align="center"><a href="docs/gallery/grok.webp"><img src="docs/gallery/grok.webp" alt="Grok"></a><br><b>Grok</b> <code>grok</code></td>
+<td align="center"><a href="docs/gallery/llama.webp"><img src="docs/gallery/llama.webp" alt="Llama"></a><br><b>Llama</b> <code>llama</code></td>
+</tr>
+<tr>
+<td align="center"><a href="docs/gallery/mistral.webp"><img src="docs/gallery/mistral.webp" alt="Mistral"></a><br><b>Mistral</b> <code>mistral</code></td>
+<td align="center"><a href="docs/gallery/singularity.webp"><img src="docs/gallery/singularity.webp" alt="Singularity"></a><br><b>Singularity</b> <code>singularity</code></td>
+<td align="center"><a href="docs/gallery/invaders.webp"><img src="docs/gallery/invaders.webp" alt="Invaders"></a><br><b>Invaders</b> <code>invaders</code></td>
+</tr>
+<tr>
+<td align="center"><a href="docs/gallery/pong.webp"><img src="docs/gallery/pong.webp" alt="Pong"></a><br><b>Pong</b> <code>pong</code></td>
+<td align="center"><a href="docs/gallery/snake.webp"><img src="docs/gallery/snake.webp" alt="Snake"></a><br><b>Snake</b> <code>snake</code></td>
+<td align="center"><a href="docs/gallery/tetris.webp"><img src="docs/gallery/tetris.webp" alt="Tetris"></a><br><b>Tetris</b> <code>tetris</code></td>
+</tr>
+<tr>
+<td align="center"><a href="docs/gallery/bretagne.webp"><img src="docs/gallery/bretagne.webp" alt="Brittany"></a><br><b>Brittany</b> <code>bretagne</code></td>
+<td align="center"><a href="docs/gallery/campfire.webp"><img src="docs/gallery/campfire.webp" alt="Campfire"></a><br><b>Campfire</b> <code>campfire</code></td>
+<td align="center"><a href="docs/gallery/chaaaaa.webp"><img src="docs/gallery/chaaaaa.webp" alt="Chaaaaa"></a><br><b>Chaaaaa</b> <code>chaaaaa</code></td>
+</tr>
+<tr>
+<td align="center"><a href="docs/gallery/city.webp"><img src="docs/gallery/city.webp" alt="City"></a><br><b>City</b> <code>city</code></td>
+<td align="center"><a href="docs/gallery/france.webp"><img src="docs/gallery/france.webp" alt="France"></a><br><b>France</b> <code>france</code></td>
+<td align="center"><a href="docs/gallery/japan.webp"><img src="docs/gallery/japan.webp" alt="Japan"></a><br><b>Japan</b> <code>japan</code></td>
+</tr>
+<tr>
+<td align="center"><a href="docs/gallery/noel.webp"><img src="docs/gallery/noel.webp" alt="Christmas"></a><br><b>Christmas</b> <code>noel</code></td>
+<td align="center"><a href="docs/gallery/promethee.webp"><img src="docs/gallery/promethee.webp" alt="Promethee"></a><br><b>Promethee</b> <code>promethee</code></td>
+<td align="center"><a href="docs/gallery/ascii.webp"><img src="docs/gallery/ascii.webp" alt="ASCII"></a><br><b>ASCII</b> <code>ascii</code></td>
+</tr>
+<tr>
+<td align="center"><a href="docs/gallery/dvd.webp"><img src="docs/gallery/dvd.webp" alt="DVD"></a><br><b>DVD</b> <code>dvd</code></td>
+<td align="center"><a href="docs/gallery/matrix.webp"><img src="docs/gallery/matrix.webp" alt="Matrix"></a><br><b>Matrix</b> <code>matrix</code></td>
+<td align="center"><a href="docs/gallery/shell.webp"><img src="docs/gallery/shell.webp" alt="Plain"></a><br><b>Plain</b> <code>shell</code></td>
+</tr>
+<tr>
+<td align="center"><a href="docs/gallery/tux.webp"><img src="docs/gallery/tux.webp" alt="Tux"></a><br><b>Tux</b> <code>tux</code></td>
+<td align="center"><a href="docs/gallery/rainbow.webp"><img src="docs/gallery/rainbow.webp" alt="Rainbow"></a><br><b>Rainbow</b> <code>rainbow</code></td>
+<td align="center"><a href="docs/gallery/space.webp"><img src="docs/gallery/space.webp" alt="Space"></a><br><b>Space</b> <code>space</code></td>
+</tr>
+</table>
+
+<!-- /gallery -->
+
+Cannot choose? `ii-machines theme random` draws one every time a popup opens, every hour or every day.
+
+## What a theme changes
+
+**The bar.** Each theme has its own landscape, clock, workspaces and gauges.
+
+![The vertical bar in twelve themes](docs/bars.webp)
+
+**The popups.** The same date and the same song, told by six themes.
+
+![Date and music popups in six themes](docs/popups.webp)
+
+**The overview.** Windows orbit a black hole, line a railway, play on old televisions or live in a tower.
+
+![The overview in six themes](docs/overviews.webp)
+
+The sidebars, the search, the notifications, the lock screen, the session menu, the on-screen keyboard, the wallpaper picker and the Settings window follow too. So do the window borders, kitty, fuzzel and the GTK applications.
 
 ## Install
 
+You need a working [illogical-impulse](https://github.com/end-4/dots-hyprland), `jq`, `python3` and `rsync`.
+
 ```sh
-./ii-machines install
+git clone https://github.com/Akayashuu/ii-machines ~/.local/share/ii-machines
+mkdir -p ~/.local/bin
+ln -s ~/.local/share/ii-machines/ii-machines ~/.local/bin/
+ii-machines install
 ```
 
-`jq`, `python3` and a working illogical-impulse are required. `./ii-machines uninstall` puts every original file back.
+The kit is compiled in a copy of your shell before anything is published. What does not work with your version is left out, and the rest keeps running. It also reinstalls itself after every update of illogical-impulse.
+
+| To | Run |
+|---|---|
+| update the kit | `git -C ~/.local/share/ii-machines pull && ii-machines apply` |
+| put every original file back | `ii-machines uninstall` |
 
 ## Use
+
+`Super+I` opens the settings, theme gallery included. The same things are available from the terminal:
 
 | Command | Effect |
 |---|---|
 | `ii-machines theme` | lists the themes; `theme city` picks one, `theme next` moves on |
 | `ii-machines theme random` | draws a theme; `theme random space japan hour` draws among two, every hour |
 | `ii-machines new aurora` | creates the `aurora` theme and prints its folder |
-| `ii-machines edit` | opens the settings, applied when saved |
+| `ii-machines edit` | opens the settings file, applied when saved |
 | `ii-machines extensions` | opens the list of other extensions to reinstall |
 | `ii-machines apply` | reinstalls what is missing, does nothing otherwise |
 
-`Super+I` opens the same settings in a window, theme gallery included.
+The resources popup can follow several machines, for example a desktop and a laptop reached by `ssh`. The interface speaks English and French.
+
+### Optional modules
+
+Two modules bring other applications into the bar. Install the application, then add its module to `bar` in the settings file: `"bar": ["promethee", "crypto"]`.
+
+| Module | Application |
+|---|---|
+| `promethee` | focus sessions, with [promethee-linux](https://github.com/Akayashuu/promethee-linux) |
+| `crypto` | prices and charts, with [cryptobar](https://github.com/Akayashuu/cryptobar) |
 
 ## Extend
 
@@ -33,18 +133,17 @@ A theme or a module is a folder with a JSON manifest. Drop it in `~/.config/ii-m
 
 | Page | Content |
 |---|---|
-| [Themes](docs/themes.md) | the 27 themes, and how to write one |
+| [Themes](docs/themes.md) | what each theme draws, and how to write one |
 | [Slots](docs/slots.md) | every part a theme can redraw |
 | [Modules](docs/modules.md) | adding a module, replacing a piece of the shell |
 | [Translations](docs/translations.md) | adding or correcting a language |
 | [Settings](docs/settings.md) | every key of `config.json`, and what each surface does |
 | [Architecture](docs/architecture.md) | folders, installation, checks and tests |
 
-The interface follows the language of the shell. English and French are complete.
+Before sending a change, run `tools/lint.py` and `tests/run`. The tests start a real shell on an invisible screen and never touch your session.
 
-## Check a change
+## Credits and licence
 
-```sh
-tools/lint.py
-tests/run
-```
+ii-machines runs inside [illogical-impulse](https://github.com/end-4/dots-hyprland) by end-4 and is published under the same licence, [GPL-3.0](LICENSE).
+
+The themes are fan art. The products, games and characters they refer to belong to their owners, who have no part in this project.

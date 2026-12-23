@@ -26,7 +26,7 @@ REJECTION = re.compile(r'Rejection\("([^"]+)"\)|read_json\(\w[^,]*, "([^"]+)"\)'
 TRANSLATED_BY_VARIABLE = {"Command", "Custom", "Now", "Yesterday"}
 SURFACE = re.compile(r'\bsurface: "(\w+)"|\bSurfaces\.themed\("(\w+)"\)')
 PLACE = re.compile(r"%\d")
-LINK = re.compile(r"\]\(([^)#\s]*)(?:#[^)]*)?\)")
+LINK = re.compile(r'(?:\]\(|\b(?:src|href)=")([^)"#\s]*)(?:#[^)"]*)?[)"]')
 
 Problem = namedtuple("Problem", "path line message")
 

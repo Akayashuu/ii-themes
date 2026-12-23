@@ -8,7 +8,8 @@ MEDIA_CALLS = ("Paused", "Playing", "next", "previous", "set Shuffle True", "rai
 
 
 class KitTest(ScenarioTest):
-    def test_foreign_content_is_harmless_and_animations_share_one_pulse(self):
+    def test_colours_foreign_content_and_animations(self):
+        self.sandbox.write_wallpaper_colours({"primary": "#123456"})
         self.play("KitScenario")
         self.assertNotIn("pkexec", self.sandbox.calls.read_text())
 

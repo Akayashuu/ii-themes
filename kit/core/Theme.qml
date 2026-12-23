@@ -3,6 +3,7 @@ import QtQuick
 QtObject {
     property Component scene: null
     property bool pixelated: scene !== null
+    property bool followsShell: false
     default property list<Override> overrides
     property Skin skin: Skin {}
     property string outlook: "machines"
