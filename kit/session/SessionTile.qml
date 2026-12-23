@@ -6,6 +6,7 @@ MouseArea {
     id: root
     required property var departure
     required property int place
+    property color stone: Qt.tint(Style.barGround, Qt.alpha(Style.skin.ink, 0.2))
     readonly property var entry: departure?.choices[place] ?? { icon: "", title: "" }
     readonly property bool chosen: departure?.chosen === place
     readonly property bool lit: chosen || containsMouse
@@ -25,7 +26,7 @@ MouseArea {
     Slab {
         anchors.fill: parent
         pressed: root.pressed
-        color: root.chosen ? Style.skin.glow : Qt.tint(Style.barGround, Qt.alpha(Style.skin.ink, root.containsMouse ? 0.36 : 0.2))
+        color: root.chosen ? Style.skin.glow : root.containsMouse ? Qt.tint(root.stone, Qt.alpha(Style.skin.ink, 0.2)) : root.stone
     }
     KitIcon {
         anchors.centerIn: parent

@@ -37,6 +37,8 @@ All machines share one landscape. Memory shapes the relief, the processor sets t
 | `claude` | one terminal, one prompt | the mascots |
 | `grok` | black hole and accretion disk | the astronaut |
 | `singularity` | warm variant of `grok`, molten disk | a station in orbit |
+| `pandemonium` | gothic capital of Hell on a lake of lava, one pit per machine | the horned idol, the lava falls, the chained souls and the imps |
+| `pandemoniumSupabase` | possessed variant of `pandemonium`, databases for towers. A parody, not affiliated with Supabase | the horned bolt and its tail, the chained elephants |
 | `matrix` | rain of glyphs and a terminal | the white rabbit |
 | `dvd` | living room, one television per machine | the logo bounces between screens |
 | `snake` | LCD screen | a snake circles the machines |
@@ -164,6 +166,8 @@ Theme {
 | `PixelSprite`, `PixelText` | animated character, text in pixels |
 | `Beat` | rhythm of an animation, in place of a repeating `Timer`: `interval`, `running` and `onTriggered`. All beats share one metronome and stop with the animations |
 | `BlackHole`, `Accretion` | chunky pixel shaders, set by `centre`, `girth`, `lean`, `heat` and `grain` |
+| `Inferno` | sky of embers over a lake of lava, set by the six colours of `blaze`, from pitch to white, `shore`, `hearth`, `heat` and `grain` |
+| `Idol` | sculpted horned head, set by `blaze`, `centre`, `girth`, `gaze`, `waking`, `fury`, `roar` and `grain`. `possessed` turns it into a bolt |
 
 `vitals` holds `awake`, `asleep`, `level`, `agitation` and `stormy`, and `hue` when the module shown has a colour of its own.
 

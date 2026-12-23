@@ -117,7 +117,7 @@ The tables come from the `module.json` files. Run `tools/reference.py` after cha
 
 | Slot | Content | Receives |
 |---|---|---|
-| `session.stage` | whole session menu: draws one SessionTile per entry of departure.choices, and the farewell once departure.leaving is true | `departure`, `vitals` |
+| `session.stage` | whole session menu: draws one SessionTile per entry of departure.choices, whose colour is its stone, and the farewell once departure.leaving is true | `departure`, `vitals` |
 
 ### Right sidebar
 

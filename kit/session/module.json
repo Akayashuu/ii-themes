@@ -8,7 +8,7 @@
   },
   "slots": {
     "session.stage": {
-      "purpose": "whole session menu: draws one SessionTile per entry of departure.choices, and the farewell once departure.leaving is true",
+      "purpose": "whole session menu: draws one SessionTile per entry of departure.choices, whose colour is its stone, and the farewell once departure.leaving is true",
       "receives": [
         "departure",
         "vitals"

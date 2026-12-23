@@ -3,7 +3,7 @@
 <h1 align="center">ii-themes</h1>
 
 <p align="center">
-27 animated themes for <a href="https://github.com/end-4/dots-hyprland">illogical-impulse</a>, the Quickshell desktop for Hyprland.<br>
+29 animated themes for <a href="https://github.com/end-4/dots-hyprland">illogical-impulse</a>, the Quickshell desktop for Hyprland.<br>
 One command changes everything: wallpaper, bar, panels, notifications, lock screen, terminal and applications.
 </p>
 
@@ -39,27 +39,31 @@ Everything below is drawn live by the shell, pixel by pixel. There is no video a
 <td align="center"><a href="docs/gallery/tetris.webp"><img src="docs/gallery/tetris.webp" alt="Tetris"></a><br><b>Tetris</b> <code>tetris</code></td>
 </tr>
 <tr>
+<td align="center"><a href="docs/gallery/pandemonium.webp"><img src="docs/gallery/pandemonium.webp" alt="Pandemonium"></a><br><b>Pandemonium</b> <code>pandemonium</code></td>
+<td align="center"><a href="docs/gallery/pandemoniumSupabase.webp"><img src="docs/gallery/pandemoniumSupabase.webp" alt="Pandemonium x Supabase"></a><br><b>Pandemonium x Supabase</b> <code>pandemoniumSupabase</code></td>
 <td align="center"><a href="docs/gallery/bretagne.webp"><img src="docs/gallery/bretagne.webp" alt="Brittany"></a><br><b>Brittany</b> <code>bretagne</code></td>
+</tr>
+<tr>
 <td align="center"><a href="docs/gallery/campfire.webp"><img src="docs/gallery/campfire.webp" alt="Campfire"></a><br><b>Campfire</b> <code>campfire</code></td>
 <td align="center"><a href="docs/gallery/chaaaaa.webp"><img src="docs/gallery/chaaaaa.webp" alt="Chaaaaa"></a><br><b>Chaaaaa</b> <code>chaaaaa</code></td>
+<td align="center"><a href="docs/gallery/city.webp"><img src="docs/gallery/city.webp" alt="City"></a><br><b>City</b> <code>city</code></td>
 </tr>
 <tr>
-<td align="center"><a href="docs/gallery/city.webp"><img src="docs/gallery/city.webp" alt="City"></a><br><b>City</b> <code>city</code></td>
 <td align="center"><a href="docs/gallery/france.webp"><img src="docs/gallery/france.webp" alt="France"></a><br><b>France</b> <code>france</code></td>
 <td align="center"><a href="docs/gallery/japan.webp"><img src="docs/gallery/japan.webp" alt="Japan"></a><br><b>Japan</b> <code>japan</code></td>
+<td align="center"><a href="docs/gallery/noel.webp"><img src="docs/gallery/noel.webp" alt="Christmas"></a><br><b>Christmas</b> <code>noel</code></td>
 </tr>
 <tr>
-<td align="center"><a href="docs/gallery/noel.webp"><img src="docs/gallery/noel.webp" alt="Christmas"></a><br><b>Christmas</b> <code>noel</code></td>
 <td align="center"><a href="docs/gallery/promethee.webp"><img src="docs/gallery/promethee.webp" alt="Promethee"></a><br><b>Promethee</b> <code>promethee</code></td>
 <td align="center"><a href="docs/gallery/ascii.webp"><img src="docs/gallery/ascii.webp" alt="ASCII"></a><br><b>ASCII</b> <code>ascii</code></td>
+<td align="center"><a href="docs/gallery/dvd.webp"><img src="docs/gallery/dvd.webp" alt="DVD"></a><br><b>DVD</b> <code>dvd</code></td>
 </tr>
 <tr>
-<td align="center"><a href="docs/gallery/dvd.webp"><img src="docs/gallery/dvd.webp" alt="DVD"></a><br><b>DVD</b> <code>dvd</code></td>
 <td align="center"><a href="docs/gallery/matrix.webp"><img src="docs/gallery/matrix.webp" alt="Matrix"></a><br><b>Matrix</b> <code>matrix</code></td>
 <td align="center"><a href="docs/gallery/shell.webp"><img src="docs/gallery/shell.webp" alt="Plain"></a><br><b>Plain</b> <code>shell</code></td>
+<td align="center"><a href="docs/gallery/tux.webp"><img src="docs/gallery/tux.webp" alt="Tux"></a><br><b>Tux</b> <code>tux</code></td>
 </tr>
 <tr>
-<td align="center"><a href="docs/gallery/tux.webp"><img src="docs/gallery/tux.webp" alt="Tux"></a><br><b>Tux</b> <code>tux</code></td>
 <td align="center"><a href="docs/gallery/rainbow.webp"><img src="docs/gallery/rainbow.webp" alt="Rainbow"></a><br><b>Rainbow</b> <code>rainbow</code></td>
 <td align="center"><a href="docs/gallery/space.webp"><img src="docs/gallery/space.webp" alt="Space"></a><br><b>Space</b> <code>space</code></td>
 </tr>
