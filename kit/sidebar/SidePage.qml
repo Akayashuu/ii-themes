@@ -15,7 +15,6 @@ FocusScope {
     property string program: ""
     property real travel: show ? 1 : 0
     readonly property var skin: Style.skin
-    readonly property int skyline: Style.panoramic ? skin.clearing : 142
 
     signal dismiss()
 
@@ -31,36 +30,29 @@ FocusScope {
         }
     }
 
+    WingPlan {
+        id: plan
+        width: root.width
+        height: root.height
+    }
+
     MouseArea {
         width: parent.width
-        height: root.skyline
+        height: plan.crown
         onClicked: root.dismiss()
     }
 
-    PixelText {
-        x: 18
-        y: 20
+    WingHeading {
+        plan: plan
         opacity: root.travel
-        text: root.status
-        color: root.skin.sky
-        shade: root.skin.skyShade
-    }
-    PixelText {
-        x: 18
-        y: 46
-        opacity: root.travel
-        pixelSize: 4
-        text: root.title
-        color: root.skin.sky
-        shade: root.skin.skyShade
+        reserved: plan.terse ? 150 : 36
+        status: root.status
+        title: root.title
     }
 
-    Row {
-        anchors.right: parent.right
-        anchors.rightMargin: 14
-        y: 14
+    WingTools {
+        plan: plan
         opacity: root.travel
-        spacing: 6
 
         KitButton {
             visible: root.program !== ""
@@ -73,17 +65,17 @@ FocusScope {
         }
         KitButton {
             icon: "chevron_left"
-            text: Lang.tr("Back")
-            hint: Lang.tr("Esc")
+            text: plan.railed ? "" : Lang.tr("Back")
+            hint: plan.railed ? Lang.tr("Back") : Lang.tr("Esc")
             onClicked: root.dismiss()
         }
     }
 
     StyledFlickable {
-        x: 12 + (1 - root.travel) * 48
-        y: root.skyline
-        width: parent.width - 24
-        height: parent.height - y - 12
+        x: plan.desk.x + (1 - root.travel) * 48
+        y: plan.desk.y
+        width: plan.desk.width
+        height: plan.desk.height
         opacity: root.travel
         clip: true
         contentHeight: stack.implicitHeight

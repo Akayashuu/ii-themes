@@ -15,7 +15,7 @@ Plate {
         { icon: "schedule", name: Lang.tr("Timer"), page: timer },
         ...Plugs.into("sidebar.right").map(module => ({ icon: Modules.iconOf(module), name: Modules.titleOf(module), page: extension, module }))
     ]
-    readonly property bool crowded: tabs.length > 4
+    readonly property bool crowded: tabs.length > (width < 400 ? 3 : 4)
 
     clip: true
 

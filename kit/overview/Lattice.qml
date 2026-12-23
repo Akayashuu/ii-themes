@@ -30,7 +30,7 @@ Realm {
     Bezel {
         id: board
         x: Math.round((root.width - width) / 2)
-        y: 100
+        y: Math.max(100, root.atlas.lift + 6)
         visible: !root.searching
         width: root.options.columns * (root.cellWidth + root.seam) - root.seam + depth * 2
         height: root.options.rows * (root.cellHeight + root.seam) - root.seam + depth * 2

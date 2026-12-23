@@ -4,8 +4,9 @@ import qs.modules.common
 import qs.modules.ii.sidebarLeft
 import qs.modules.kit.controls
 import qs.modules.kit.core
+import qs.modules.kit.sidebar
 
-Hall {
+Wing {
     id: root
     required property var scopeRoot
     readonly property bool animated: Config.options.policies.weeb !== 0
@@ -16,11 +17,25 @@ Hall {
         { icon: "bookmark_heart", name: Lang.tr("Anime"), told: animated && !closeted, page: anime }
     ].filter(chapter => chapter.told)
 
-    radius: Appearance.rounding.screenRounding - Appearance.sizes.hyprlandGapsOut + 1
+    readonly property var plate: placePlate(plan.desk, plan.gap, tabs.visible ? tabs.height : 0)
+
+    leftward: true
     visible: Conversation.open
     vitals: Conversation.vitals
-    title: Style.skin.word("assistant", Lang.tr("Assistant"))
-    status: Conversation.interlocutor
+    porthole: {
+        const { x, y, width, height } = plan.desk;
+        const depth = Math.min(plan.skyline, Math.round(height * 0.24));
+        return Qt.rect(x, y + height - depth, width, depth);
+    }
+
+    function placePlate(desk, gap, shelf) {
+        const apart = shelf > 0 ? shelf + gap : 0;
+        if (plan.form === "islands")
+            return Qt.rect(desk.x, desk.y + apart, desk.width, desk.height - apart);
+        if (plan.form === "capsule")
+            return Qt.rect(desk.x, desk.y, desk.width, desk.height - porthole.height - gap - apart);
+        return desk;
+    }
 
     function focusActiveItem() {
         swipeView.currentItem?.item?.forceActiveFocus();
@@ -31,8 +46,11 @@ Hall {
     }
 
     Slot {
-        width: parent.width
-        height: root.skyline
+        x: root.view.x
+        y: root.view.y
+        width: root.view.width
+        height: root.view.height
+        visible: height >= 120
         name: "assistant.signal"
         given: ({ vitals: root.vitals, ground: root.surfaceAt(root.width / 2) })
         fallback: Component {
@@ -40,12 +58,15 @@ Hall {
         }
     }
 
+    WingHeading {
+        plan: root.plan
+        status: Conversation.interlocutor
+        title: Style.skin.word("assistant", Lang.tr("Assistant"))
+    }
+
     FocusScope {
         id: desk
-        x: 12
-        y: root.skyline
-        width: parent.width - 24
-        height: parent.height - y - 12
+        anchors.fill: parent
         focus: true
         Keys.onPressed: event => {
             const places = { [Qt.Key_PageDown]: 1, [Qt.Key_PageUp]: -1 }[event.key];
@@ -56,7 +77,11 @@ Hall {
         }
 
         Rectangle {
-            anchors.fill: parent
+            x: root.plate.x
+            y: root.plate.y
+            width: root.plate.width
+            height: root.plate.height
+            visible: !root.plan.railed
             radius: Style.skin.radius
             color: Style.barGround
             border.width: Math.max(1, Style.skin.border)
@@ -65,9 +90,11 @@ Hall {
 
         KitTabs {
             id: tabs
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: 10
+            readonly property bool inlaid: root.plan.form === "horizon"
+            x: root.plan.railed ? (root.plan.rail - width) / 2 : (parent.width - width) / 2
+            y: ({ islands: root.plan.desk.y, capsule: root.plate.y + root.plate.height + root.plan.gap, strip: 14 })[root.plan.form] ?? root.plate.y + 10
             visible: root.chapters.length > 1
+            vertical: root.plan.railed
             tabs: root.chapters
             current: swipeView.currentIndex
             onPicked: index => swipeView.setCurrentIndex(index)
@@ -75,9 +102,12 @@ Hall {
 
         SwipeView {
             id: swipeView
-            anchors.fill: parent
-            anchors.margins: 6
-            anchors.topMargin: tabs.visible ? tabs.y + tabs.height + 6 : 6
+            readonly property int margin: root.plan.railed ? 0 : 6
+            readonly property real shelf: tabs.visible && tabs.inlaid ? tabs.height + 10 : 0
+            x: root.plate.x + margin
+            y: root.plate.y + margin + shelf
+            width: root.plate.width - margin * 2
+            height: root.plate.height - margin * 2 - shelf
             clip: true
             focus: true
 
@@ -91,7 +121,8 @@ Hall {
         }
 
         KitLabel {
-            anchors.centerIn: parent
+            x: root.plate.x + (root.plate.width - width) / 2
+            y: root.plate.y + (root.plate.height - height) / 2
             visible: root.chapters.length === 0
             color: Style.skin.dim
             text: Lang.tr("Nothing")

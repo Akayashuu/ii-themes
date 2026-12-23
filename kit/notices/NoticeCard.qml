@@ -1,7 +1,5 @@
 import QtQuick
 import Quickshell
-import qs.services
-import qs.modules.common.widgets
 import qs.modules.kit.controls
 import qs.modules.kit.core
 
@@ -15,9 +13,11 @@ Item {
     readonly property var latest: notices[0] ?? null
     readonly property bool critical: notices.some(Notices.isCritical)
     readonly property bool hovered: hovering.hovered
-    readonly property var skin: Style.skin
-    readonly property string body: Notices.bodyOf(root.latest)
-    readonly property var actions: (latest?.actions ?? []).filter(action => action.text !== "").slice(0, 3)
+    readonly property string form: Style.panelForm
+    readonly property string application: group?.appName || Lang.tr("System")
+    readonly property string aside: notices.length > 1 ? `×${notices.length}` : Notices.momentOf(group)
+    readonly property int margin: ({ capsule: 14, strip: 16 })[form] ?? Style.skin.padding
+    readonly property int crown: form === "capsule" ? 40 : margin
     readonly property var vitals: ({
         awake: true,
         asleep: false,
@@ -60,89 +60,55 @@ Item {
         held: root.hovered
     }
 
-    Plate {
+    Item {
         id: card
         x: swipe.shift
         width: parent.width
         height: parent.height
-        place: root.index
-        hot: root.critical
+        implicitHeight: root.crown + Math.max(emblem.implicitHeight, words.implicitHeight) + (gauge.visible ? gauge.height + 7 : 0) + root.margin
 
-        Item {
-            width: parent.width
-            height: Math.max(emblem.implicitHeight, words.implicitHeight)
+        NoticeFrame {
+            anchors.fill: parent
+            form: root.form
+            hot: root.critical
+            place: root.index
+            timed: root.countdown.timer !== null
+            ratio: root.countdown.ratio
+            title: root.application
+            aside: root.aside
+        }
 
-            Porthole {
-                id: emblem
-                vitals: root.vitals
-                picture: root.latest?.image ?? ""
-                icon: root.group?.appIcon ?? ""
-                summary: root.latest?.summary ?? ""
+        Porthole {
+            id: emblem
+            x: root.margin
+            y: root.crown
+            scenic: root.form === "horizon"
+            vitals: root.vitals
+            picture: root.latest?.image ?? ""
+            icon: root.group?.appIcon ?? ""
+            summary: root.latest?.summary ?? ""
+        }
+
+        Column {
+            id: words
+            x: emblem.x + emblem.implicitWidth + 12
+            y: root.crown + Math.max(0, root.form === "islands" ? (emblem.implicitHeight - implicitHeight) / 2 : 0)
+            width: parent.width - x - root.margin
+
+            NoticeWords {
+                visible: !root.expanded
+                width: parent.width
+                latest: root.latest
+                application: root.application
+                aside: root.aside
+                critical: root.critical
+                form: root.form
             }
 
             Column {
-                id: words
-                x: emblem.implicitWidth + 12
-                width: parent.width - x
+                visible: root.expanded
+                width: parent.width
                 spacing: 5
-
-                Item {
-                    width: parent.width
-                    height: 18
-
-                    KitLabel {
-                        anchors.left: parent.left
-                        anchors.right: moment.left
-                        anchors.rightMargin: 8
-                        elide: Text.ElideRight
-                        font.weight: Font.Bold
-                        color: root.critical ? Style.alert : root.skin.glow
-                        text: root.group?.appName || Lang.tr("System")
-                    }
-                    KitLabel {
-                        id: moment
-                        anchors.right: parent.right
-                        color: root.skin.dim
-                        text: root.notices.length > 1 ? `×${root.notices.length}` : Notices.momentOf(root.group)
-                    }
-                }
-                KitLabel {
-                    visible: !root.expanded
-                    width: parent.width
-                    elide: Text.ElideRight
-                    font.pixelSize: 14
-                    font.weight: Font.Bold
-                    color: root.skin.ink
-                    text: root.latest?.summary ?? ""
-                }
-                StyledText {
-                    visible: !root.expanded && root.body !== ""
-                    width: parent.width
-                    wrapMode: Text.Wrap
-                    maximumLineCount: 2
-                    elide: Text.ElideRight
-                    textFormat: Text.StyledText
-                    font.family: Style.family
-                    font.pixelSize: 13
-                    color: Qt.tint(Style.barGround, Qt.alpha(root.skin.ink, 0.8))
-                    linkColor: root.skin.glow
-                    text: root.body
-                }
-                Flow {
-                    visible: !root.expanded && root.actions.length > 0
-                    width: parent.width
-                    spacing: 6
-
-                    Repeater {
-                        model: root.actions
-                        delegate: KitButton {
-                            required property var modelData
-                            implicitHeight: 26
-                            text: modelData.text
-                            onClicked: Notifications.attemptInvokeAction(root.latest.notificationId, modelData.identifier)
-                        }
-                    }
-                }
 
                 Repeater {
                     model: ScriptModel {
@@ -160,9 +126,12 @@ Item {
         }
 
         Meter {
-            visible: root.countdown.timer !== null
-            width: parent.width
-            ink: root.critical ? Style.alert : root.skin.glow
+            id: gauge
+            visible: root.countdown.timer !== null && (root.form === "horizon" || root.form === "capsule")
+            x: root.margin
+            y: parent.height - root.margin - height
+            width: parent.width - root.margin * 2
+            ink: root.critical ? Style.alert : Style.skin.glow
             ratio: root.countdown.ratio
         }
     }

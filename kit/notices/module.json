@@ -14,7 +14,7 @@
       ]
     },
     "notices.emblem": {
-      "purpose": "whole picture beside a notification, about 78 pixels high",
+      "purpose": "whole picture beside a notification, about 78 pixels high, `horizon` form only",
       "receives": [
         "vitals",
         "picture",

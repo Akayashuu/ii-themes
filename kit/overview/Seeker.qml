@@ -76,8 +76,23 @@ Item {
         event.accepted = true;
     }
 
-    Bezel {
+    component Slate: Item {
+        required property real from
+        required property real to
+        y: from
+        width: panel.width
+        height: to - from
+
+        Bezel {
+            anchors.fill: parent
+        }
+    }
+
+    Item {
         id: panel
+        readonly property int depth: line.form === "islands" ? 8 : 10
+        readonly property bool parted: line.form === "islands"
+        readonly property real seam: parted ? 44 + depth * 2 : 0
         x: root.margin
         y: root.margin
         width: line.implicitWidth + depth * 2
@@ -89,6 +104,16 @@ Item {
                 duration: 180
                 easing.type: Easing.OutCubic
             }
+        }
+
+        Slate {
+            from: 0
+            to: panel.parted ? panel.seam : panel.height
+        }
+        Slate {
+            visible: panel.parted
+            from: panel.seam + 6
+            to: panel.height
         }
 
         SeekerLine {

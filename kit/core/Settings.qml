@@ -20,6 +20,7 @@ Singleton {
         accent: "",
         bar: null,
         barLook: "theme",
+        panelLook: "theme",
         barWidth: 64,
         sidebar: "theme",
         wallpaper: "theme",

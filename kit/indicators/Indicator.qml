@@ -20,8 +20,11 @@ Item {
         stormy: value > 1
     })
 
-    implicitWidth: 310
-    implicitHeight: panel.implicitHeight + 20
+    readonly property color tone: vitals.stormy ? Style.alert : silent ? skin.dim : skin.glow
+    readonly property string figure: `${Math.round(value * 100)}`
+
+    implicitWidth: panel.implicitWidth
+    implicitHeight: panel.implicitHeight
 
     Behavior on shown {
         enabled: Style.animated
@@ -31,57 +34,33 @@ Item {
         }
     }
 
-    Plate {
+    Loader {
         id: panel
-        x: 10
-        y: 10
-        width: parent.width - 20
+        sourceComponent: ({ islands: pill, capsule: score, strip: ribbon })[Style.panelForm] ?? vista
+    }
 
-        KitScene {
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: 270
-            height: 78
-            module: "indicators"
-            vitals: root.vitals
+    Component {
+        id: vista
+        IndicatorVista {
+            source: root
         }
-
-        Item {
-            width: parent.width
-            height: 26
-
-            KitIcon {
-                id: mark
-                anchors.verticalCenter: parent.verticalCenter
-                name: root.icon
-                iconSize: 22
-                lively: false
-                color: root.silent ? root.skin.dim : root.skin.glow
-            }
-            KitLabel {
-                anchors.left: mark.right
-                anchors.leftMargin: 10
-                anchors.right: figure.left
-                anchors.verticalCenter: parent.verticalCenter
-                elide: Text.ElideRight
-                font.pixelSize: 14
-                font.weight: Font.Bold
-                color: root.skin.ink
-                text: root.name
-            }
-            PixelText {
-                id: figure
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                pixelSize: 3
-                color: root.vitals.stormy ? Style.alert : root.silent ? root.skin.dim : root.skin.glow
-                text: `${Math.round(root.value * 100)}`
-            }
+    }
+    Component {
+        id: pill
+        IndicatorPill {
+            source: root
         }
-
-        Meter {
-            width: parent.width
-            ink: root.vitals.stormy ? Style.alert : root.skin.glow
-            ratio: root.silent ? 0 : root.shown
+    }
+    Component {
+        id: score
+        IndicatorScore {
+            source: root
+        }
+    }
+    Component {
+        id: ribbon
+        IndicatorRibbon {
+            source: root
         }
     }
 }

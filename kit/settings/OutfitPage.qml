@@ -48,6 +48,18 @@ Sheet {
             onPicked: barLook => Settings.save({ barLook })
         }
         PickRow {
+            name: Lang.tr("Panels")
+            value: root.values.panelLook
+            options: [
+                { value: "theme", text: Lang.tr("From the theme") },
+                { value: "strip", text: Lang.tr("Strip") },
+                { value: "islands", text: Lang.tr("Islands") },
+                { value: "horizon", text: Lang.tr("Horizon") },
+                { value: "capsule", text: Lang.tr("Capsule") }
+            ]
+            onPicked: panelLook => Settings.save({ panelLook })
+        }
+        PickRow {
             name: Lang.tr("Right panel")
             value: root.values.sidebar
             options: root.looks

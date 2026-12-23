@@ -9,10 +9,11 @@ Slot {
     required property string picture
     required property string icon
     required property string summary
+    property bool scenic: true
 
-    name: "notices.emblem"
+    name: scenic ? "notices.emblem" : ""
     given: ({ vitals, picture, icon, summary })
-    fallback: Style.scene ? animated : plain
+    fallback: scenic && Style.scene ? animated : plain
 
     property Component animated: Component {
         ClippingRectangle {
