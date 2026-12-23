@@ -78,7 +78,7 @@ my-repository/
 | `api` | version of the contract the extension was written for, required, `2` today. `1` is still accepted |
 | `title` | name in the Settings window |
 | `icon` | Material symbol, for its tab and its switches |
-| `requires` | commands it needs, looked for in `~/.local/bin`, `~/.cargo/bin`, then the `PATH`. A missing one is reported. `modules.<name>.binary` in `config.json` replaces the first one, and `Commands.of(module, command, arguments)` runs it with the same rules |
+| `requires` | commands it needs, looked for in `~/.local/bin`, `~/.cargo/bin`, then the `PATH`. A missing one is reported. `modules.<name>.binary` in `config.json` replaces the first one, and `Commands.of(module, command, arguments)` finds it with the same rules. Open an application with `Quickshell.execDetached`: a `Process` would close it each time the shell reloads |
 | `plugs` | where it plugs in: one QML file per [outlet](#outlets) |
 | `slots` | parts a theme can redraw, each with its `purpose` and the properties it `receives` |
 | `outlets` | places it opens to other extensions, see [Open an outlet](modules.md#open-an-outlet) |

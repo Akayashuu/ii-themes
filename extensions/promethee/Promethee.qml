@@ -269,8 +269,7 @@ Singleton {
     }
 
     function launch() {
-        launchProc.command = Commands.of("promethee", "promethee");
-        launchProc.running = true;
+        Quickshell.execDetached(Commands.of("promethee", "promethee"));
     }
 
     function activate() {
@@ -319,9 +318,5 @@ Singleton {
         interval: 1000
         repeat: true
         onTriggered: root.recomputeElapsed()
-    }
-
-    Process {
-        id: launchProc
     }
 }

@@ -1,3 +1,4 @@
+import time
 import unittest
 from importlib.util import find_spec
 
@@ -17,6 +18,18 @@ class KitTest(ScenarioTest):
 class BarTest(ScenarioTest):
     def test_the_bar_draws_every_extension(self):
         self.play("BarScenario")
+
+
+class LaunchTest(ScenarioTest):
+    def prepare(self):
+        programs = self.sandbox.home / ".local" / "bin"
+        programs.mkdir(parents=True)
+        (programs / "promethee").symlink_to(ROOT / "tests" / "fakes" / "lasting")
+
+    def test_promethee_outlives_the_shell_that_launched_it(self):
+        self.play("LaunchScenario")
+        time.sleep(6)
+        self.assertIn("promethee outlived the shell", self.sandbox.calls.read_text().splitlines())
 
 
 class BareKitTest(ScenarioTest):
